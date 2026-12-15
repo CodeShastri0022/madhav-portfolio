@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Madhav Sharma portfolio</title>
-<meta name="claude:search" content="A dark, fiery video editor and photographer portfolio page for pitching creator and influencer teams. It shows a showreel area you can load a video into, services for reels, long-form, color, sound and motion, before and after grade sliders, workflow and a contact section. Styled like a cinematic editing studio site with ember reds and flame orange.">
+<title>Madhav Sharma · Video Editor for Creators</title>
+<meta name="description" content="Madhav Sharma edits reels, Shorts and YouTube videos for creators. Raw phone clips turned into scroll-stopping edits with pacing, color, sound and motion. DM on Instagram or WhatsApp.">
+<meta name="theme-color" content="#140605">
+<link rel="canonical" href="https://codeshastri0022.github.io/madhav-portfolio/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Madhav Sharma · Video Editor for Creators">
+<meta property="og:description" content="Raw phone clips into reels that stop the scroll. Reels, Shorts, YouTube, color, sound and motion.">
+<meta property="og:url" content="https://codeshastri0022.github.io/madhav-portfolio/">
+<meta property="og:image" content="https://codeshastri0022.github.io/madhav-portfolio/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Madhav Sharma","jobTitle":"Video Editor","url":"https://codeshastri0022.github.io/madhav-portfolio/","sameAs":["https://www.instagram.com/madhav12142020/"],"knowsAbout":["Video editing","Color grading","Sound design","Motion graphics","Short-form content"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -85,7 +96,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);ma
 @keyframes slide{to{transform:translateX(-50%)}}
 
 /* services */
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .svc{background:var(--panel);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:transform .25s}
 .svc:hover{transform:translateY(-4px)}
 .svc svg{width:44px;height:44px;margin-bottom:14px}
@@ -95,7 +106,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);ma
 .svc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--fire),var(--hot));transform:scaleX(0);transform-origin:left;transition:transform .35s}
 .svc:hover::after{transform:scaleX(1)}
 
-.feed{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.feed{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .post{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:var(--ink);transition:transform .25s}
 .post:hover{transform:scale(1.03)}
 .post svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
@@ -173,15 +184,52 @@ textarea{min-height:110px;resize:vertical}
 .wa{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:pulse 2.4s infinite}
 footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--mute);font-size:14px}
 
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.embers{display:none}.head{left:38%}}
+/* upgrade */
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(var(--sp,0));background:linear-gradient(90deg,var(--fire),var(--hot),var(--core));z-index:40}
+.avail{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;background:rgba(37,211,102,.12);color:#9ff0bd;padding:6px 14px;border-radius:999px;margin:0 0 18px}
+.avail i{width:9px;height:9px;border-radius:50%;background:#25d366;box-shadow:0 0 10px #25d366;animation:rec 1.6s infinite}
+.proof{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:10px 22px}
+.proof li{display:grid;font-size:14px;color:var(--mute)}
+.proof b{font:400 22px Anton,sans-serif;color:var(--ink)}
+.anat{display:grid;gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch}
+@media(max-width:860px){.anat{grid-template-columns:minmax(0,1fr)}}
+.curve{position:relative;background:#120403;border-radius:18px;padding:18px 18px 54px;box-shadow:inset 0 0 0 1px var(--line)}
+.curve svg{width:100%;height:220px;display:block}
+.marks{position:absolute;left:18px;right:18px;bottom:12px;height:40px}
+.marks button{position:absolute;transform:translateX(-50%);min-width:44px;height:36px;border-radius:999px;border:0;background:var(--panel);color:var(--ink);font:800 13px Manrope,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);padding:0 10px}
+.marks button[aria-pressed=true]{background:linear-gradient(90deg,var(--fire),var(--hot));color:#1a0604}
+.beat{background:var(--panel);border-radius:18px;padding:24px}
+.beat small{color:var(--hot);font-weight:800;font-size:14px}
+.beat h3{font-size:30px;margin:6px 0 10px}
+.beat p{color:var(--mute)}
+.beat .tech{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.beat .tech span{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:#3a120c}
+.skills{margin-top:22px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.skills div{border-radius:14px;padding:16px 18px;background:var(--bg)}
+.skills b{display:block;font-weight:800;margin-bottom:4px}
+.skills span{font-size:14px;color:var(--mute)}
+.why{background:linear-gradient(180deg,var(--bg),#2a0805)}
+.whys{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.whys article{padding:24px;border-radius:18px;background:rgba(255,74,20,.08);box-shadow:inset 0 0 0 1px var(--line)}
+.whys b{display:block;font:400 46px Anton,sans-serif;line-height:1;background:linear-gradient(180deg,var(--core),var(--hot),var(--fire));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+.whys h3{margin-bottom:6px}
+.whys p{color:var(--mute);font-size:15px;margin:0}
+.hirebar{display:none}
+@media(max-width:700px){.hirebar{display:flex;position:fixed;left:12px;right:84px;bottom:18px;z-index:29;min-height:52px;align-items:center;justify-content:center;border-radius:999px;font-weight:800;text-decoration:none;color:#1a0604;background:linear-gradient(90deg,var(--fire),var(--hot));box-shadow:0 10px 30px rgba(0,0,0,.5)}footer{padding-bottom:96px}}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,74,20,.13),transparent 65%);transform:translate(-50%,-50%);left:-999px;top:-999px}
+@media(hover:none){.glow{display:none}}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.glow{display:none}*,*::before,*::after{animation:none!important;transition:none!important}.embers{display:none}.head{left:38%}}
 </style>
 </head>
 <body>
 
+<div id="prog" aria-hidden="true"></div>
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>MADHAV SHARMA</a>
   <div class="links">
-    <a href="#feed">Feed</a><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a>
+    <a href="#work">Work</a><a href="#craft">Craft</a><a href="#feed">Feed</a><a href="#services">Services</a><a href="#process">Process</a>
   </div>
   <a class="btn" href="#contact">Contact</a>
 </div></nav>
@@ -190,8 +238,10 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   <div class="embers" id="embers"></div>
   <div class="wrap">
     <div>
+      <p class="avail"><i></i>Open to new creators · replies within hours</p>
       <h1>Edits that<span>set feeds on fire</span></h1>
-      <p class="lede">I turn random moments into content. Editor, photographer and road-trip shooter, cutting for creators and their teams. Scroll-stopping reels, long-form that holds retention, cinematic color and sound, delivered on a schedule a 300K-follower calendar can rely on.</p>
+      <p class="lede">I turn random moments into content. Give me raw phone clips and I hand back reels with a hook in the first second, pacing that holds, cinematic color and sound, on a schedule a 300K-follower calendar can rely on.</p>
+      <ul class="proof"><li><b>Phone to cinematic</b>no pro camera needed</li><li><b>24 to 48 h</b>reel turnaround</li><li><b>Rights-safe</b>licensed music, you own it all</li></ul>
       <div class="cta">
         <a class="btn" href="https://www.instagram.com/madhav12142020/">Open my Instagram</a>
         <a class="btn ghost" href="#feed">See my work</a>
@@ -232,6 +282,13 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 
 <div class="marq" aria-hidden="true"><div id="marq"></div></div>
 
+<section class="band" id="work"><div class="wrap">
+  <h2>Featured edits</h2>
+  <p class="lede">Edits from my Instagram. None of this was shot on a professional camera: it's raw phone clips, turned into finished edits with pacing, color, sound and text.</p>
+  <div class="reels" id="reels"></div>
+  <p class="note" style="margin-top:16px">If a reel doesn't load here, tap its title to watch it on Instagram.</p>
+</div></section>
+
 <section class="band alt" id="feed"><div class="wrap">
   <h2>From my feed</h2>
   <p class="lede">Photography, drives and reels I shot and cut myself. Each card opens the original post on Instagram.</p>
@@ -245,14 +302,22 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   <div class="grid" id="svc"></div>
 </div></section>
 
-<section class="band" id="work"><div class="wrap">
-  <h2>Featured edits</h2>
-  <p class="lede">Edits from my Instagram. None of this was shot on a professional camera: it's raw phone clips, turned into finished edits with pacing, color, sound and text.</p>
-  <div class="reels" id="reels"></div>
-  <p class="note" style="margin-top:16px">If a reel doesn't load here, tap its title to watch it on Instagram.</p>
+<section class="band alt" id="craft"><div class="wrap">
+  <h2>Anatomy of a reel that holds</h2>
+  <p class="lede">Every edit is built against the retention curve. Tap a marker to see what happens at that second and why it keeps people watching.</p>
+  <div class="anat">
+    <div class="curve"><svg id="curve" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"></svg><div class="marks" id="marks"></div></div>
+    <div class="beat" id="beat" aria-live="polite"></div>
+  </div>
+  <div class="skills" id="skills"></div>
 </div></section>
 
-<section class="band alt" id="process"><div class="wrap">
+<section class="band why" id="why"><div class="wrap">
+  <h2>Why teams hire me</h2>
+  <div class="whys" id="whys"></div>
+</div></section>
+
+<section class="band" id="process"><div class="wrap">
   <h2>How a project moves</h2>
   <p class="lede">A fixed rhythm your team can plan content around, with feedback windows built in.</p>
   <div class="steps" id="steps"></div>
@@ -286,6 +351,7 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   </form>
 </div></section>
 
+<a class="hirebar" href="#contact">Hire Madhav · DM in one tap</a>
 <footer><span>Madhav Sharma · Video editor, photographer, creator</span><span>Message or WhatsApp +91 68261 06640 · Instagram @madhav12142020</span></footer>
 <a class="wa" href="https://wa.me/916826106640" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
@@ -370,6 +436,45 @@ $('goWa').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='O
 $('goSms').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='Opening your messages app with the query ready to send.';location.href='sms:+916826106640?&body='+encodeURIComponent(dm())});
 const MAIL='';
 if(MAIL){$('goMail').hidden=false;$('goMail').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='Opening your email app with the query ready to send.';location.href='mailto:'+MAIL+'?subject='+encodeURIComponent('Editing query from portfolio')+'&body='+encodeURIComponent(dm())})}
+/* anatomy of a reel */
+const beats=[
+ [3,'0s','The hook','A face, a motion or a bold line of text before the thumb can move. No logos, no slow intros.',['Cold open','Text hook','Sound hit on frame 1']],
+ [17,'3s','Pattern interrupt','The first drop-off point. A punch-in, speed ramp or angle change resets attention.',['Punch-in zoom','Speed ramp','J-cut audio']],
+ [40,'10s','Build','Cuts land on the beat and every shot earns its place. B-roll covers jumps so the story never stalls.',['Beat-synced cuts','B-roll layering','Kinetic captions']],
+ [65,'20s','Payoff','The moment the viewer stayed for, graded and mixed to feel bigger than it was shot.',['Color grade','Risers and SFX','Slow-mo with frame blending']],
+ [94,'28s','Loop and CTA','The end flows back into the start so the reel replays, with a clean call to follow or comment.',['Seamless loop','End-card CTA','Loudness to platform spec']]
+];
+const svg=$('curve');
+const pts=[[0,30],[60,48],[100,90],[140,80],[300,105],[350,98],[520,120],[650,108],[800,130],[920,118],[1000,40]];
+const path=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+svg.innerHTML=`<defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff4a14" stop-opacity=".55"/><stop offset="1" stop-color="#ff4a14" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 30 C 200 200, 600 205, 1000 210" fill="none" stroke="#6b3a30" stroke-width="3" stroke-dasharray="8 8" vector-effect="non-scaling-stroke"/>
+<path d="${path} L1000 220 L0 220Z" fill="url(#cg)"/><path d="${path}" fill="none" stroke="#ffb020" stroke-width="4" vector-effect="non-scaling-stroke"/>
+<text x="990" y="200" text-anchor="end" fill="#e3bfae" font-size="22" font-family="Manrope">Typical drop-off</text>
+<text x="990" y="28" text-anchor="end" fill="#ffb020" font-size="22" font-family="Manrope">My edit: replays</text>`;
+const showBeat=i=>{const [,t,h,d,tech]=beats[i];$('beat').innerHTML=`<small>${t}</small><h3>${h}</h3><p>${d}</p><div class="tech">${tech.map(x=>`<span>${x}</span>`).join('')}</div>`;document.querySelectorAll('#marks button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
+$('marks').innerHTML=beats.map(([x,t],i)=>`<button type="button" style="left:${Math.min(Math.max(x,4),96)}%" id="beat${i}">${t}</button>`).join('');
+document.querySelectorAll('#marks button').forEach((b,i)=>b.addEventListener('click',()=>showBeat(i)));
+showBeat(0);
+let auto=0;const tick=setInterval(()=>{auto=(auto+1)%beats.length;showBeat(auto)},4000);
+$('marks').addEventListener('click',()=>clearInterval(tick),{once:true});
+const skills=[['Retention editing','Hooks, pattern interrupts and loops planned on the timeline'],['Color science','Log and phone footage graded with nodes, skin tones protected'],['Sound design','Dialogue cleanup, SFX layers, music edited to the cut'],['Motion and text','Keyframed titles, tracking, masks and kinetic captions'],['Phone-footage rescue','Stabilising, denoising and reframing raw mobile clips'],['Platform delivery','9:16, 16:9 and 1:1 masters, safe zones and loudness specs']];
+$('skills').innerHTML=skills.map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+const whys=[['0→1','Raw to ready','You send phone clips and voice notes. I hand back posts ready to schedule, captions and thumbnails included.'],['24h','Speed that fits a calendar','Reels in 24 to 48 hours, with timestamped feedback rounds so nothing waits on email threads.'],['100%','Your content, your rights','You keep full ownership. Licensed music only, NDA on request, no portfolio use without your OK.'],['1','One editor, one look','Same hands on every upload, so your channel looks and sounds like one brand everywhere.']];
+$('whys').innerHTML=whys.map(([b,h,p])=>`<article><b>${b}</b><h3>${h}</h3><p>${p}</p></article>`).join('');
+
+/* motion: progress bar, reveals, cursor glow */
+const pr=$('prog');addEventListener('scroll',()=>{const h=document.documentElement;pr.style.setProperty('--sp',(h.scrollTop/(h.scrollHeight-h.clientHeight)).toFixed(3))},{passive:true});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  document.documentElement.classList.add('js');
+  const els=document.querySelectorAll('section h2, .lede, .svc, .reel, .post, .step, .whys article, .skills div, .anat, .row');
+  els.forEach(e=>e.classList.add('rv'));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(e=>io.observe(e));
+  const g=document.createElement('div');g.className='glow';document.body.prepend(g);
+  addEventListener('pointermove',e=>{g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'},{passive:true});
+}
+
 }
 </script>
 </body>

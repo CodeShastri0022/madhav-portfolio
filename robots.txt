@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://codeshastri0022.github.io/madhav-portfolio/sitemap.xml
