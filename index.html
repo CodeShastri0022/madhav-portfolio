@@ -180,6 +180,7 @@ label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
 input[type=text],input[type=email],select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
 textarea{min-height:110px;resize:vertical}
 #sent{grid-column:1/-1;font-weight:600;color:var(--core);min-height:24px}
+.wa{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:pulse 2.4s infinite}
 footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--mute);font-size:14px}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.embers{display:none}.head{left:38%}}
@@ -192,7 +193,7 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   <div class="links">
     <a href="#feed">Feed</a><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a>
   </div>
-  <a class="btn" href="#contact">Book a call</a>
+  <a class="btn" href="#contact">Contact</a>
 </div></nav>
 
 <header class="hero band" id="top">
@@ -272,23 +273,25 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 
 <section class="band contact" id="contact"><div class="wrap">
   <h2>Let's make it burn</h2>
-  <p>Send the brief, a sample of raw footage, and your posting schedule. You get a test edit plan within 24 hours.</p>
+  <p>Have a question or a project? Send a query below and it lands straight on my WhatsApp. I reply fast.</p>
   <div class="cta">
-    <a class="btn" href="https://www.instagram.com/madhav12142020/">DM on Instagram</a>
-    <a class="btn ghost" href="#brief">Fill the brief</a>
+    <a class="btn" href="https://wa.me/918800934571?text=Hi%20Madhav%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20talk%20about%20editing." target="_blank" rel="noopener">WhatsApp me</a>
+    <a class="btn ghost" href="tel:+918800934571">Call +91 88009 34571</a>
+    <a class="btn ghost" href="https://www.instagram.com/madhav12142020/" target="_blank" rel="noopener">Instagram</a>
   </div>
   <form id="brief" novalidate>
     <label class="f">Your name or team<input type="text" id="fName" autocomplete="name"></label>
     <label class="f">Creator handle<input type="text" id="fHandle" placeholder="@yourchannel"></label>
     <label class="f">What you need<select id="fNeed"><option>Reels and Shorts</option><option>YouTube long-form</option><option>Ongoing editing</option><option>Color and sound only</option></select></label>
     <label class="f">Videos per month<select id="fQty"><option>4 to 8</option><option>8 to 15</option><option>15 to 30</option><option>30+</option></select></label>
-    <label class="f full">Brief<textarea id="fMsg" placeholder="Style references, deadlines, platforms"></textarea></label>
-    <button class="btn full" type="submit">Copy brief to send</button>
+    <label class="f full">Your query<textarea id="fMsg" placeholder="What do you need, references, deadlines, platforms"></textarea></label>
+    <button class="btn full" type="submit">Send query on WhatsApp</button>
     <p id="sent" aria-live="polite"></p>
   </form>
 </div></section>
 
-<footer><span>Madhav Sharma · Video editor, photographer, creator</span><span>Instagram @madhav12142020</span></footer>
+<footer><span>Madhav Sharma · Video editor, photographer, creator</span><span>WhatsApp / Call +91 88009 34571 · Instagram @madhav12142020</span></footer>
+<a class="wa" href="https://wa.me/918800934571" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
 <script>
 {
@@ -364,12 +367,13 @@ $('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><h3>${t}</h3><p>${d}<
 const tat=[['Reel or Short',24,'24 to 48 h'],['YouTube video (10 to 20 min)',60,'3 to 5 days'],['Color and sound only',35,'2 days'],['Brand intro or motion pack',100,'5 to 7 days']];
 $('tat').innerHTML=tat.map(([l,w,t])=>`<div class="row"><span>${l}</span><div class="bar"><i style="--w:${w}%"></i></div><b>${t}</b></div>`).join('');
 
-/* brief form */
-$('brief').addEventListener('submit',async e=>{
+/* query form to WhatsApp */
+$('brief').addEventListener('submit',e=>{
   e.preventDefault();
-  const txt=`Project brief\nName: ${$('fName').value}\nHandle: ${$('fHandle').value}\nNeed: ${$('fNeed').value}\nVideos per month: ${$('fQty').value}\nBrief: ${$('fMsg').value}`;
-  try{await navigator.clipboard.writeText(txt);$('sent').textContent='Brief copied. Paste it into an Instagram DM to @madhav12142020.'}
-  catch(err){$('sent').textContent='Copy was blocked here. Please DM the details on Instagram.'}
+  const txt=`Hi Madhav, query from your portfolio\nName: ${$('fName').value}\nHandle: ${$('fHandle').value}\nNeed: ${$('fNeed').value}\nVideos per month: ${$('fQty').value}\nQuery: ${$('fMsg').value}`;
+  const url='https://wa.me/918800934571?text='+encodeURIComponent(txt);
+  $('sent').textContent='Opening WhatsApp… if nothing opens, message +91 88009 34571.';
+  const w=window.open(url,'_blank');if(!w)location.href=url;
 });
 }
 </script>
