@@ -56,8 +56,8 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);ma
 .screen video{width:100%;height:100%;object-fit:cover;display:block}
 .screen svg{width:100%;height:100%;display:block}
 .drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
-.drop label{display:inline-flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font-weight:800;padding:14px 20px;border-radius:14px;background:rgba(20,6,5,.65);border:1px dashed var(--hot)}
-.drop label small{font-weight:600;color:var(--mute);font-size:13px}
+.drop a.go{text-decoration:none;color:var(--ink);display:inline-flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font-weight:800;padding:14px 20px;border-radius:14px;background:rgba(20,6,5,.65);border:1px dashed var(--hot)}
+.drop a.go small{font-weight:600;color:var(--mute);font-size:13px}
 .play{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--fire),var(--hot));display:grid;place-items:center;box-shadow:0 0 0 0 rgba(255,74,20,.6);animation:pulse 2s infinite}
 .play::after{content:"";border-left:20px solid #1a0604;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
 @keyframes pulse{70%{box-shadow:0 0 0 22px rgba(255,74,20,0)}100%{box-shadow:0 0 0 0 rgba(255,74,20,0)}}
@@ -83,26 +83,6 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);ma
 .marq span{margin:0 18px}
 .marq span::after{content:"✦";margin-left:36px;font-size:20px;vertical-align:middle}
 @keyframes slide{to{transform:translateX(-50%)}}
-
-/* feed */
-const posts=[
- ['reel','Reel','Dec 14, 2026','https://www.instagram.com/madhav12142020/reel/Dg8Gq2cSkHn/'],
- ['reel','Reel','Jun 5, 2026','https://www.instagram.com/madhav12142020/reel/DZNdOtUy4Id/'],
- ['reel','Reel','May 13, 2026','https://www.instagram.com/madhav12142020/reel/DYSySOWSrlX/'],
- ['p','Photo','May 7, 2026','https://www.instagram.com/madhav12142020/p/DYCWRJwEcSb/'],
- ['p','Photo','May 5, 2026','https://www.instagram.com/madhav12142020/p/DX98INWknWt/'],
- ['p','Photo','May 4, 2026','https://www.instagram.com/madhav12142020/p/DX72_1Ckqt8/'],
- ['p','Photo','Apr 11, 2026','https://www.instagram.com/madhav12142020/p/DW-41VzkSJP/'],
- ['reel','Reel','Mar 9, 2026','https://www.instagram.com/madhav12142020/reel/DVqs8rHkdLS/'],
- ['p','Photo','Jan 27, 2026','https://www.instagram.com/madhav12142020/p/DUAiDijEV2C/'],
- ['p','Photo','Jan 25, 2026','https://www.instagram.com/madhav12142020/p/DT7TQK8EUNE/']
-];
-const art=[
- '<rect width="80" height="100" fill="#2a0603"/><circle cx="56" cy="34" r="14" fill="#ffb020"/><path d="M0 70 Q30 52 80 64 V100 H0Z" fill="#7a1a08"/><path d="M30 100 L40 72 L44 72 L54 100Z" fill="#ff4a14"/>',
- '<rect width="80" height="100" fill="#3a0c05"/><path d="M0 100 L34 46 L46 46 L80 100Z" fill="#1a0604"/><path d="M39 52 h2 v8 h-2z M39 66 h2 v10 h-2z M38 82 h4 v14 h-4z" fill="#fff1b8"/><circle cx="40" cy="30" r="10" fill="#ff7a2a"/>',
- '<rect width="80" height="100" fill="#ff5a14"/><rect width="80" height="44" fill="#ffb347"/><path d="M0 60 L20 40 L36 56 L52 34 L80 62 V100 H0Z" fill="#5a1206"/><path d="M0 82 Q40 70 80 84 V100 H0Z" fill="#200604"/>'
-];
-$('feedg').innerHTML=posts.map(([k,t,d,u],i)=>`<a class="post" href="${u}"><svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[i%3]}</svg>${k==='reel'?'<em>Reel</em>':''}<div><b>${t}</b><span>${d} · open on Instagram</span></div></a>`).join('');
 
 /* services */
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
@@ -142,6 +122,14 @@ $('feedg').innerHTML=posts.map(([k,t,d,u],i)=>`<a class="post" href="${u}"><svg 
 .case dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;font-size:15px}
 .case dt{color:var(--mute)}.case dd{margin:0}
 
+.reels{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.reel{margin:0;background:var(--panel);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px -25px rgba(255,74,20,.6)}
+.reel iframe{display:block;width:100%;height:560px;border:0;background:#fff}
+.reel figcaption{padding:14px 16px;display:grid;gap:2px}
+.reel figcaption a{font:400 22px Anton,sans-serif;text-decoration:none;color:var(--hot)}
+.reel figcaption span{font-size:14px;color:var(--mute)}
+.ch{grid-column:1/-1;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.ch button{justify-content:center}
 /* metrics */
 .metrics{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .m{border-radius:16px;padding:22px;background:linear-gradient(160deg,#3a0f08,#220806);box-shadow:inset 0 0 0 1px var(--line)}
@@ -228,8 +216,7 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
         </svg>
         <span class="tc"><i></i><span id="tc">00:00:00:00</span></span>
         <div class="drop" id="drop">
-          <label for="reel"><span class="play"></span>Play showreel<small>Placeholder: tap to load your reel MP4 for a preview</small></label>
-          <input type="file" id="reel" accept="video/mp4,video/webm,video/*">
+          <a class="go" href="#work"><span class="play"></span>Watch my edits<small>Real phone footage, cut into finished reels</small></a>
         </div>
       </div>
       <div class="timeline" aria-hidden="true">
@@ -258,11 +245,11 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   <div class="grid" id="svc"></div>
 </div></section>
 
-<section class="band alt" id="work"><div class="wrap">
-  <h2>Before and after</h2>
-  <p class="lede">Drag across each frame to compare the raw footage with the finished grade. Swap these sample frames for stills from your own projects.</p>
-  <div class="cases" id="cases"></div>
-  <p class="note" style="margin-top:16px">Sample case studies with illustrated frames. Replace titles, briefs and outcomes with real projects.</p>
+<section class="band" id="work"><div class="wrap">
+  <h2>Featured edits</h2>
+  <p class="lede">Three edits from my Instagram. None of this was shot on a professional camera: it's raw phone clips, turned into finished edits with pacing, color, sound and text.</p>
+  <div class="reels" id="reels"></div>
+  <p class="note" style="margin-top:16px">If a reel doesn't load here, tap its title to watch it on Instagram.</p>
 </div></section>
 
 <section class="band alt" id="process"><div class="wrap">
@@ -275,27 +262,32 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 
 <section class="band contact" id="contact"><div class="wrap">
   <h2>Let's make it burn</h2>
-  <p>Have a question or a project? Send a query below as an Instagram DM or on WhatsApp. I reply fast.</p>
+  <p>Have a question or a project? Fill in the query once, then send it on whichever app you use: Instagram, WhatsApp, text or email.</p>
   <div class="cta">
-    <a class="btn" href="https://wa.me/918800934571?text=Hi%20Madhav%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20talk%20about%20editing." target="_blank" rel="noopener">WhatsApp me</a>
-    <a class="btn ghost" href="tel:+918800934571">Call +91 88009 34571</a>
-    <a class="btn ghost" href="https://ig.me/m/madhav12142020" target="_blank" rel="noopener">DM on Instagram</a>
+    <a class="btn" href="https://ig.me/m/madhav12142020" target="_blank" rel="noopener">DM on Instagram</a>
+    <a class="btn ghost" href="https://wa.me/916826106640" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn ghost" href="sms:+916826106640">Text message</a>
   </div>
+  <p class="note">Mobile +91 68261 06640, messages and WhatsApp only, no calls please.</p>
   <form id="brief" novalidate>
     <label class="f">Your name or team<input type="text" id="fName" autocomplete="name"></label>
     <label class="f">Creator handle<input type="text" id="fHandle" placeholder="@yourchannel"></label>
     <label class="f">What you need<select id="fNeed"><option>Reels and Shorts</option><option>YouTube long-form</option><option>Ongoing editing</option><option>Color and sound only</option></select></label>
     <label class="f">Videos per month<select id="fQty"><option>4 to 8</option><option>8 to 15</option><option>15 to 30</option><option>30+</option></select></label>
     <label class="f full">Your query<textarea id="fMsg" placeholder="What do you need, references, deadlines, platforms"></textarea></label>
-    <label class="consent full"><input type="checkbox" id="fOk"> I agree to share these details with Madhav Sharma and to be contacted back on Instagram or WhatsApp about this query.</label>
-    <button class="btn" type="submit" id="goIg">Send as Instagram DM</button>
-    <button class="btn ghost" type="button" id="goWa">Send on WhatsApp</button>
+    <label class="consent full"><input type="checkbox" id="fOk"> I agree to share these details with Madhav Sharma and to be contacted back about this query on the app I choose.</label>
+    <div class="ch">
+      <button class="btn" type="submit" id="goIg">Instagram DM</button>
+      <button class="btn ghost" type="button" id="goWa">WhatsApp</button>
+      <button class="btn ghost" type="button" id="goSms">Text message</button>
+      <button class="btn ghost" type="button" id="goMail" hidden>Email</button>
+    </div>
     <p id="sent" aria-live="polite"></p>
   </form>
 </div></section>
 
-<footer><span>Madhav Sharma · Video editor, photographer, creator</span><span>WhatsApp / Call +91 88009 34571 · Instagram @madhav12142020</span></footer>
-<a class="wa" href="https://wa.me/918800934571" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.5-.3z"/></svg></a>
+<footer><span>Madhav Sharma · Video editor, photographer, creator</span><span>Message or WhatsApp +91 68261 06640 · Instagram @madhav12142020</span></footer>
+<a class="wa" href="https://wa.me/916826106640" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
 <script>
 {
@@ -314,17 +306,29 @@ $('tA').innerHTML=seg([8,6,9]);
 let f=0;const tc=$('tc');
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{f++;const s=Math.floor(f/24),p=n=>String(n).padStart(2,'0');tc.textContent=`00:${p(Math.floor(s/60)%60)}:${p(s%60)}:${p(f%24)}`},1000/24)}
 
-/* local reel preview */
-$('reel').addEventListener('change',e=>{
-  const file=e.target.files[0];if(!file)return;
-  const v=document.createElement('video');v.src=URL.createObjectURL(file);v.controls=true;v.autoplay=true;v.playsInline=true;v.muted=false;
-  const s=$('screen');s.querySelector('svg').remove();$('drop').remove();s.prepend(v);
-  v.play().catch(()=>{});
-});
-
 /* marquee */
 const words=['Reels','Shorts','YouTube long-form','Color grading','Sound design','Motion graphics','Captions','Thumbnails'];
 const mq=words.map(w=>`<span>${w}</span>`).join('');$('marq').innerHTML=mq+mq;
+
+/* feed */
+const posts=[
+ ['reel','Reel','Dec 14, 2026','https://www.instagram.com/madhav12142020/reel/Dg8Gq2cSkHn/'],
+ ['reel','Reel','Jun 5, 2026','https://www.instagram.com/madhav12142020/reel/DZNdOtUy4Id/'],
+ ['reel','Reel','May 13, 2026','https://www.instagram.com/madhav12142020/reel/DYSySOWSrlX/'],
+ ['p','Photo','May 7, 2026','https://www.instagram.com/madhav12142020/p/DYCWRJwEcSb/'],
+ ['p','Photo','May 5, 2026','https://www.instagram.com/madhav12142020/p/DX98INWknWt/'],
+ ['p','Photo','May 4, 2026','https://www.instagram.com/madhav12142020/p/DX72_1Ckqt8/'],
+ ['p','Photo','Apr 11, 2026','https://www.instagram.com/madhav12142020/p/DW-41VzkSJP/'],
+ ['reel','Reel','Mar 9, 2026','https://www.instagram.com/madhav12142020/reel/DVqs8rHkdLS/'],
+ ['p','Photo','Jan 27, 2026','https://www.instagram.com/madhav12142020/p/DUAiDijEV2C/'],
+ ['p','Photo','Jan 25, 2026','https://www.instagram.com/madhav12142020/p/DT7TQK8EUNE/']
+];
+const art=[
+ '<rect width="80" height="100" fill="#2a0603"/><circle cx="56" cy="34" r="14" fill="#ffb020"/><path d="M0 70 Q30 52 80 64 V100 H0Z" fill="#7a1a08"/><path d="M30 100 L40 72 L44 72 L54 100Z" fill="#ff4a14"/>',
+ '<rect width="80" height="100" fill="#3a0c05"/><path d="M0 100 L34 46 L46 46 L80 100Z" fill="#1a0604"/><path d="M39 52 h2 v8 h-2z M39 66 h2 v10 h-2z M38 82 h4 v14 h-4z" fill="#fff1b8"/><circle cx="40" cy="30" r="10" fill="#ff7a2a"/>',
+ '<rect width="80" height="100" fill="#ff5a14"/><rect width="80" height="44" fill="#ffb347"/><path d="M0 60 L20 40 L36 56 L52 34 L80 62 V100 H0Z" fill="#5a1206"/><path d="M0 82 Q40 70 80 84 V100 H0Z" fill="#200604"/>'
+];
+$('feedg').innerHTML=posts.map(([k,t,d,u],i)=>`<a class="post" href="${u}"><svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[i%3]}</svg>${k==='reel'?'<em>Reel</em>':''}<div><b>${t}</b><span>${d} · open on Instagram</span></div></a>`).join('');
 
 /* services */
 const ico={
@@ -343,27 +347,9 @@ const svcs=[
 ];
 $('svc').innerHTML=svcs.map(([k,t,d,l])=>`<article class="svc"><svg viewBox="0 0 44 44" aria-hidden="true">${ico[k]}</svg><h3>${t}</h3><p>${d}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
 
-/* cases with illustrated frames */
-const scenes=[
- `<rect width="320" height="200" fill="#ff7a2a"/><rect width="320" height="110" fill="#ffb347"/><circle cx="230" cy="105" r="38" fill="#fff1b8"/><path d="M0 130 Q80 100 160 125 T320 115 V200 H0Z" fill="#8a2a0e"/><path d="M0 160 Q100 140 200 165 T320 150 V200 H0Z" fill="#3a0c05"/><path d="M90 200 L108 140 Q114 126 122 140 L140 200Z" fill="#160403"/><circle cx="115" cy="128" r="10" fill="#160403"/>`,
- `<rect width="320" height="200" fill="#1a1a2e"/><rect x="0" y="120" width="320" height="80" fill="#2b1608"/><rect x="40" y="40" width="70" height="80" fill="#ff8a1a" opacity=".9"/><rect x="130" y="25" width="60" height="95" fill="#ff4a14"/><rect x="210" y="55" width="75" height="65" fill="#ffb020"/><circle cx="160" cy="150" r="22" fill="#f1c7a6"/><rect x="138" y="168" width="44" height="32" rx="8" fill="#141414"/>`,
- `<rect width="320" height="200" fill="#0f2a3a"/><circle cx="80" cy="60" r="30" fill="#ffcf6b"/><path d="M0 150 Q60 110 120 140 T240 120 T320 130 V200 H0Z" fill="#1d5a4a"/><path d="M0 175 Q80 150 160 172 T320 160 V200 H0Z" fill="#0b2a22"/><rect x="200" y="80" width="80" height="50" rx="6" fill="#ff4a14"/><circle cx="215" cy="134" r="9" fill="#111"/><circle cx="265" cy="134" r="9" fill="#111"/>`
-];
-const cases=[
- ['Travel reel · 30s','Sunset trek cut for Reels',[['Brief','4 hours of trek footage into one 30s hook-first reel'],['Did','Speed ramps, beat cuts, warm cinematic grade'],['Delivered','48 hours']]],
- ['Talking head · YouTube','Studio podcast episode',[['Brief','Two-camera podcast, flat log footage'],['Did','Multicam, punch-ins, skin-tone grade, dialogue cleanup'],['Delivered','5 days']]],
- ['Brand collab · Shorts','Product drop for a sponsor',[['Brief','Sponsor-safe short with product hero shots'],['Did','Motion titles, SFX pass, brand-color grade'],['Delivered','3 days']]]
-];
-$('cases').innerHTML=cases.map(([k,t,d],i)=>`<article class="case">
- <div class="ba" style="--p:50%">
-  <div class="frame before"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${scenes[i]}</svg></div>
-  <div class="frame after"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${scenes[i]}</svg></div>
-  <span class="knob"></span><span class="tag l">Raw</span><span class="tag r">Graded</span>
-  <input type="range" min="0" max="100" value="50" id="ba${i}" aria-label="Compare raw and graded, ${t}">
- </div>
- <div class="body"><div class="kind">${k}</div><h3>${t}</h3><dl>${d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
-</article>`).join('');
-document.querySelectorAll('.ba input').forEach(r=>r.addEventListener('input',()=>r.parentElement.style.setProperty('--p',r.value+'%')));
+/* featured reels */
+const reels=[['Dg8Gq2cSkHn','Dec 14, 2026'],['DZNdOtUy4Id','Jun 5, 2026'],['DYSySOWSrlX','May 13, 2026']];
+$('reels').innerHTML=reels.map(([id,d],i)=>`<figure class="reel"><iframe src="https://www.instagram.com/reel/${id}/embed" loading="lazy" allowtransparency="true" allowfullscreen title="Edit ${i+1}"></iframe><figcaption><a href="https://www.instagram.com/madhav12142020/reel/${id}/" target="_blank" rel="noopener">Edit ${i+1} · ${d}</a><span>Raw phone clips into a finished edit</span></figcaption></figure>`).join('');
 
 /* workflow */
 const steps=[['Brief','Goals, references, platforms and posting dates locked on one call.'],['Rough cut','Story, hook and pacing assembled for first feedback.'],['Polish','Color, sound, captions and motion layered in.'],['Review','Two revision rounds via timestamped comments.'],['Deliver','Masters, platform crops, thumbnails and project files.']];
@@ -381,7 +367,10 @@ $('brief').addEventListener('submit',async e=>{
   $('sent').textContent=copied?'Your message is copied. Instagram is opening the chat with @madhav12142020: just paste and send.':'Instagram is opening the chat with @madhav12142020. Type your query there and send.';
   go('https://ig.me/m/madhav12142020');
 });
-$('goWa').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='Opening WhatsApp with your message ready to send.';go('https://wa.me/918800934571?text='+encodeURIComponent(dm()))});
+$('goWa').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='Opening WhatsApp with your message ready to send.';go('https://wa.me/916826106640?text='+encodeURIComponent(dm()))});
+$('goSms').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='Opening your messages app with the query ready to send.';location.href='sms:+916826106640?&body='+encodeURIComponent(dm())});
+const MAIL='';
+if(MAIL){$('goMail').hidden=false;$('goMail').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='Opening your email app with the query ready to send.';location.href='mailto:'+MAIL+'?subject='+encodeURIComponent('Editing query from portfolio')+'&body='+encodeURIComponent(dm())})}
 }
 </script>
 </body>
