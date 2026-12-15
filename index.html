@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madhav Sharma portfolio</title>
+<meta name="claude:search" content="A dark, fiery video editor and photographer portfolio page for pitching creator and influencer teams. It shows a showreel area you can load a video into, services for reels, long-form, color, sound and motion, before and after grade sliders, workflow, tools and a contact section. Styled like a cinematic editing studio site with ember reds and flame orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140605;--bg2:#1f0907;--panel:#2a0d09;--ink:#fff3ea;--mute:#e3bfae;--fire:#ff4a14;--hot:#ffb020;--core:#fff1b8;--line:#4a1a12}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(34px,5vw,52px);margin-bottom:10px}
+h3{font-size:24px}
+p{margin:0 0 12px;max-width:62ch}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;margin-bottom:28px}
+.note{font-size:13px;color:var(--mute);opacity:.85}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font:800 16px Manrope,sans-serif;text-decoration:none;cursor:pointer;background:linear-gradient(90deg,var(--fire),var(--hot));color:#1a0604}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--core);outline-offset:3px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(20,6,5,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+.logo{font:400 26px Anton,sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--fire);box-shadow:0 0 12px var(--fire);animation:rec 1.4s infinite}
+.links{display:flex;gap:18px;margin-left:auto;overflow-x:auto}
+.links a{text-decoration:none;color:var(--mute);font-weight:600;white-space:nowrap;padding:10px 0}
+.links a:hover{color:var(--hot)}
+@media(max-width:760px){.links{display:none}nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 70% 110%,#7a1406 0%,#3a0b06 40%,var(--bg) 75%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:center;position:relative;z-index:2}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(48px,7.2vw,96px);text-transform:uppercase}
+.hero h1 span{display:block;background:linear-gradient(180deg,var(--core),var(--hot) 45%,var(--fire));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lede{margin:18px 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.handle{margin-top:22px;font-weight:600;color:var(--mute)}
+.embers{position:absolute;inset:0;z-index:1;pointer-events:none}
+.embers b{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:var(--hot);box-shadow:0 0 10px var(--fire);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx),-110vh);opacity:0}}
+@keyframes rec{50%{opacity:.25}}
+
+/* monitor */
+.monitor{background:#0b0302;border-radius:18px;padding:12px;box-shadow:0 30px 80px -20px rgba(255,74,20,.45),inset 0 0 0 1px var(--line)}
+.screen{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+.screen video{width:100%;height:100%;object-fit:cover;display:block}
+.screen svg{width:100%;height:100%;display:block}
+.drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+.drop label{display:inline-flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;font-weight:800;padding:14px 20px;border-radius:14px;background:rgba(20,6,5,.65);border:1px dashed var(--hot)}
+.drop label small{font-weight:600;color:var(--mute);font-size:13px}
+.play{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--fire),var(--hot));display:grid;place-items:center;box-shadow:0 0 0 0 rgba(255,74,20,.6);animation:pulse 2s infinite}
+.play::after{content:"";border-left:20px solid #1a0604;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+@keyframes pulse{70%{box-shadow:0 0 0 22px rgba(255,74,20,0)}100%{box-shadow:0 0 0 0 rgba(255,74,20,0)}}
+#reel{position:absolute;opacity:0;width:1px;height:1px}
+.tc{position:absolute;top:10px;left:12px;font:600 13px Manrope,monospace;color:var(--core);background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px}
+.tc i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fire);margin-right:6px;animation:rec 1.2s infinite}
+.timeline{position:relative;margin-top:12px;padding:10px 0 4px}
+.track{display:flex;gap:3px;height:22px;margin-bottom:5px}
+.track span{border-radius:4px;flex:var(--w) 1 0}
+.v span{background:linear-gradient(180deg,#ff6a2a,#c42a0a)}
+.v span:nth-child(3n){background:linear-gradient(180deg,#ffb020,#d9760a)}
+.a span{background:repeating-linear-gradient(90deg,#3d7a5a 0 2px,#2a5a42 2px 4px);height:100%}
+.t span{background:#6b2bd1;opacity:.85}
+.t span:nth-child(odd){background:transparent}
+.head{position:absolute;top:0;bottom:0;width:2px;background:var(--core);box-shadow:0 0 10px var(--hot);left:0;animation:scrub 9s linear infinite}
+.head::before{content:"";position:absolute;top:-6px;left:-6px;border:7px solid transparent;border-top-color:var(--core)}
+@keyframes scrub{to{left:100%}}
+.tl-lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+
+/* marquee */
+.marq{background:linear-gradient(90deg,var(--fire),var(--hot));color:#1a0604;overflow:hidden;white-space:nowrap;padding:14px 0}
+.marq div{display:inline-block;font:400 30px Anton,sans-serif;text-transform:uppercase;animation:slide 28s linear infinite}
+.marq span{margin:0 18px}
+.marq span::after{content:"✦";margin-left:36px;font-size:20px;vertical-align:middle}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* feed */
+const posts=[
+ ['reel','Reel','Dec 14, 2026','https://www.instagram.com/madhav12142020/reel/Dg8Gq2cSkHn/'],
+ ['reel','Reel','Jun 5, 2026','https://www.instagram.com/madhav12142020/reel/DZNdOtUy4Id/'],
+ ['reel','Reel','May 13, 2026','https://www.instagram.com/madhav12142020/reel/DYSySOWSrlX/'],
+ ['p','Photo','May 7, 2026','https://www.instagram.com/madhav12142020/p/DYCWRJwEcSb/'],
+ ['p','Photo','May 5, 2026','https://www.instagram.com/madhav12142020/p/DX98INWknWt/'],
+ ['p','Photo','May 4, 2026','https://www.instagram.com/madhav12142020/p/DX72_1Ckqt8/'],
+ ['p','Photo','Apr 11, 2026','https://www.instagram.com/madhav12142020/p/DW-41VzkSJP/'],
+ ['reel','Reel','Mar 9, 2026','https://www.instagram.com/madhav12142020/reel/DVqs8rHkdLS/'],
+ ['p','Photo','Jan 27, 2026','https://www.instagram.com/madhav12142020/p/DUAiDijEV2C/'],
+ ['p','Photo','Jan 25, 2026','https://www.instagram.com/madhav12142020/p/DT7TQK8EUNE/']
+];
+const art=[
+ '<rect width="80" height="100" fill="#2a0603"/><circle cx="56" cy="34" r="14" fill="#ffb020"/><path d="M0 70 Q30 52 80 64 V100 H0Z" fill="#7a1a08"/><path d="M30 100 L40 72 L44 72 L54 100Z" fill="#ff4a14"/>',
+ '<rect width="80" height="100" fill="#3a0c05"/><path d="M0 100 L34 46 L46 46 L80 100Z" fill="#1a0604"/><path d="M39 52 h2 v8 h-2z M39 66 h2 v10 h-2z M38 82 h4 v14 h-4z" fill="#fff1b8"/><circle cx="40" cy="30" r="10" fill="#ff7a2a"/>',
+ '<rect width="80" height="100" fill="#ff5a14"/><rect width="80" height="44" fill="#ffb347"/><path d="M0 60 L20 40 L36 56 L52 34 L80 62 V100 H0Z" fill="#5a1206"/><path d="M0 82 Q40 70 80 84 V100 H0Z" fill="#200604"/>'
+];
+$('feedg').innerHTML=posts.map(([k,t,d,u],i)=>`<a class="post" href="${u}"><svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[i%3]}</svg>${k==='reel'?'<em>Reel</em>':''}<div><b>${t}</b><span>${d} · open on Instagram</span></div></a>`).join('');
+
+/* services */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.svc{background:var(--panel);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:transform .25s}
+.svc:hover{transform:translateY(-4px)}
+.svc svg{width:44px;height:44px;margin-bottom:14px}
+.svc h3{margin-bottom:8px}
+.svc p{color:var(--mute);font-size:15px}
+.svc ul{margin:0;padding-left:18px;font-size:15px}
+.svc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--fire),var(--hot));transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.svc:hover::after{transform:scaleX(1)}
+
+.feed{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.post{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:var(--ink);transition:transform .25s}
+.post:hover{transform:scale(1.03)}
+.post svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.post div{position:relative;z-index:1;background:linear-gradient(transparent,rgba(0,0,0,.75));margin:-14px;padding:40px 14px 14px}
+.post b{display:block;font:400 22px Anton,sans-serif}
+.post span{font-size:13px;color:var(--mute)}
+.post em{position:absolute;top:12px;right:12px;z-index:1;font-style:normal;font-size:13px;font-weight:800;background:var(--fire);color:#1a0604;padding:2px 10px;border-radius:999px}
+/* cases */
+.alt{background:var(--bg2)}
+.cases{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.case{background:var(--panel);border-radius:18px;overflow:hidden}
+.ba{position:relative;aspect-ratio:16/10;overflow:hidden;user-select:none}
+.ba .frame{position:absolute;inset:0}
+.ba .after{clip-path:inset(0 0 0 var(--p,50%))}
+.ba svg{width:100%;height:100%;display:block}
+.ba .before svg{filter:saturate(.35) contrast(.8) brightness(1.08)}
+.ba .knob{position:absolute;top:0;bottom:0;left:var(--p,50%);width:3px;background:var(--core);pointer-events:none;box-shadow:0 0 12px var(--hot)}
+.ba .knob::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:var(--core);color:#1a0604;display:grid;place-items:center;font-weight:800}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.tag{position:absolute;top:10px;font-size:13px;font-weight:800;background:rgba(0,0,0,.6);padding:3px 10px;border-radius:999px;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px;color:var(--hot)}
+.case .body{padding:18px 20px 22px}
+.case .kind{color:var(--hot);font-weight:800;font-size:14px}
+.case dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;font-size:15px}
+.case dt{color:var(--mute)}.case dd{margin:0}
+
+/* metrics */
+.metrics{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.m{border-radius:16px;padding:22px;background:linear-gradient(160deg,#3a0f08,#220806);box-shadow:inset 0 0 0 1px var(--line)}
+.m b{display:block;font:400 clamp(44px,6vw,64px) Anton,sans-serif;line-height:1;background:linear-gradient(180deg,var(--core),var(--hot),var(--fire));-webkit-background-clip:text;background-clip:text;color:transparent}
+.m span{display:block;margin-top:8px;font-weight:600}
+.m small{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
+.ph{display:inline-block;margin-bottom:18px;font-size:13px;font-weight:800;color:#1a0604;background:var(--hot);padding:4px 12px;border-radius:999px}
+
+/* workflow */
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));counter-reset:s}
+.step{border-left:3px solid var(--fire);padding:6px 0 6px 16px}
+.step h3{font-size:22px;margin-bottom:6px}
+.step p{color:var(--mute);font-size:15px}
+.tat{margin-top:34px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:14px;align-items:center}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .bar{grid-column:1/-1;order:3}}
+.bar{height:14px;border-radius:999px;background:#3a120c;overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w);border-radius:999px;background:linear-gradient(90deg,var(--fire),var(--hot));animation:grow 1.4s ease-out both}
+@keyframes grow{from{width:0}}
+.row b{font-weight:800;color:var(--hot);white-space:nowrap}
+
+/* tools */
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools span{padding:10px 16px;border-radius:12px;background:var(--panel);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.tools span b{color:var(--hot);font-weight:800;margin-right:6px}
+
+/* contact */
+.contact{background:radial-gradient(90% 120% at 50% 120%,#a51e06,#3a0b06 55%,var(--bg));text-align:center}
+.contact h2{font-size:clamp(44px,7vw,88px);text-transform:uppercase}
+.contact p{margin:14px auto 26px;color:var(--mute)}
+.contact .cta{justify-content:center}
+form{max-width:640px;margin:34px auto 0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);text-align:left}
+form .full{grid-column:1/-1}
+@media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
+input[type=text],input[type=email],select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+#sent{grid-column:1/-1;font-weight:600;color:var(--core);min-height:24px}
+footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--mute);font-size:14px}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.embers{display:none}.head{left:38%}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>MADHAV SHARMA</a>
+  <div class="links">
+    <a href="#feed">Feed</a><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#tools">Tools</a>
+  </div>
+  <a class="btn" href="#contact">Book a call</a>
+</div></nav>
+
+<header class="hero band" id="top">
+  <div class="embers" id="embers"></div>
+  <div class="wrap">
+    <div>
+      <h1>Edits that<span>set feeds on fire</span></h1>
+      <p class="lede">I turn random moments into content. Editor, photographer and road-trip shooter, cutting for creators and their teams. Scroll-stopping reels, long-form that holds retention, cinematic color and sound, delivered on a schedule a 300K-follower calendar can rely on.</p>
+      <div class="cta">
+        <a class="btn" href="https://www.instagram.com/madhav12142020/">Open my Instagram</a>
+        <a class="btn ghost" href="#feed">See my work</a>
+      </div>
+      <p class="handle">Instagram · <a href="https://www.instagram.com/madhav12142020/">@madhav12142020</a></p>
+    </div>
+
+    <div class="monitor" aria-label="Showreel player">
+      <div class="screen" id="screen">
+        <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0603"/><stop offset="1" stop-color="#ff5a14"/></linearGradient>
+            <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset="1" stop-color="#ffb020"/></linearGradient>
+          </defs>
+          <rect width="640" height="360" fill="url(#sky)"/>
+          <circle cx="430" cy="250" r="90" fill="url(#sun)"/>
+          <path d="M0 260 Q120 200 240 240 T480 230 T640 220 V360 H0Z" fill="#5a1206"/>
+          <path d="M0 300 Q160 250 320 290 T640 270 V360 H0Z" fill="#2a0703"/>
+          <path d="M150 360 L190 250 Q200 225 214 250 L250 360Z" fill="#120403"/>
+          <circle cx="202" cy="228" r="16" fill="#120403"/>
+          <rect x="0" y="0" width="640" height="34" fill="#000"/><rect x="0" y="326" width="640" height="34" fill="#000"/>
+        </svg>
+        <span class="tc"><i></i><span id="tc">00:00:00:00</span></span>
+        <div class="drop" id="drop">
+          <label for="reel"><span class="play"></span>Play showreel<small>Placeholder: tap to load your reel MP4 for a preview</small></label>
+          <input type="file" id="reel" accept="video/mp4,video/webm,video/*">
+        </div>
+      </div>
+      <div class="timeline" aria-hidden="true">
+        <div class="track t" id="tT"></div>
+        <div class="track v" id="tV"></div>
+        <div class="track a" id="tA"></div>
+        <div class="head"></div>
+      </div>
+      <div class="tl-lab"><span>Showreel 2026 · 60s</span><span>4K · 24fps · Rec.709</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="marq" aria-hidden="true"><div id="marq"></div></div>
+
+<section class="band alt" id="feed"><div class="wrap">
+  <h2>From my feed</h2>
+  <p class="lede">Photography, drives and reels I shot and cut myself. Each card opens the original post on Instagram.</p>
+  <div class="feed" id="feedg"></div>
+  <p class="note" style="margin-top:16px">Live links to my Instagram posts. Artwork on each card is a stand-in until the real stills are added.</p>
+</div></section>
+
+<section class="band" id="services"><div class="wrap">
+  <h2>What I cut</h2>
+  <p class="lede">One editor for the whole pipeline, so the look, pace and sound stay consistent across every platform you post on.</p>
+  <div class="grid" id="svc"></div>
+</div></section>
+
+<section class="band alt" id="work"><div class="wrap">
+  <h2>Before and after</h2>
+  <p class="lede">Drag across each frame to compare the raw footage with the finished grade. Swap these sample frames for stills from your own projects.</p>
+  <div class="cases" id="cases"></div>
+  <p class="note" style="margin-top:16px">Sample case studies with illustrated frames. Replace titles, briefs and outcomes with real projects.</p>
+</div></section>
+
+<section class="band alt" id="process"><div class="wrap">
+  <h2>How a project moves</h2>
+  <p class="lede">A fixed rhythm your team can plan content around, with feedback windows built in.</p>
+  <div class="steps" id="steps"></div>
+  <div class="tat" id="tat"></div>
+  <p class="note" style="margin-top:14px">Turnaround measured from receiving all raw footage and the brief. Rush delivery available on request.</p>
+</div></section>
+
+<section class="band alt" id="tools"><div class="wrap">
+  <h2>The kit</h2>
+  <p class="lede">Industry-standard software, so project files hand off cleanly to any team.</p>
+  <div class="tools" id="kit"></div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="wrap">
+  <h2>Let's make it burn</h2>
+  <p>Send the brief, a sample of raw footage, and your posting schedule. You get a test edit plan within 24 hours.</p>
+  <div class="cta">
+    <a class="btn" href="https://www.instagram.com/madhav12142020/">DM on Instagram</a>
+    <a class="btn ghost" href="#brief">Fill the brief</a>
+  </div>
+  <form id="brief" novalidate>
+    <label class="f">Your name or team<input type="text" id="fName" autocomplete="name"></label>
+    <label class="f">Creator handle<input type="text" id="fHandle" placeholder="@yourchannel"></label>
+    <label class="f">What you need<select id="fNeed"><option>Reels and Shorts</option><option>YouTube long-form</option><option>Ongoing editing</option><option>Color and sound only</option></select></label>
+    <label class="f">Videos per month<select id="fQty"><option>4 to 8</option><option>8 to 15</option><option>15 to 30</option><option>30+</option></select></label>
+    <label class="f full">Brief<textarea id="fMsg" placeholder="Style references, deadlines, platforms"></textarea></label>
+    <button class="btn full" type="submit">Copy brief to send</button>
+    <p id="sent" aria-live="polite"></p>
+  </form>
+</div></section>
+
+<footer><span>Madhav Sharma · Video editor, photographer, creator</span><span>Instagram @madhav12142020</span></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* embers */
+$('embers').innerHTML=Array.from({length:26},(_,i)=>`<b style="left:${(i*37)%100}%;--dx:${(i%2?1:-1)*(20+i*3)}px;animation-duration:${6+(i%7)}s;animation-delay:${(i*0.6)%8}s;transform:scale(${.5+(i%4)*.3})"></b>`).join('');
+
+/* timeline tracks */
+const seg=(arr)=>arr.map(w=>`<span style="--w:${w}"></span>`).join('');
+$('tT').innerHTML=seg([3,2,4,2,2,3,5,2]);
+$('tV').innerHTML=seg([2,1,3,1,1,2,4,1,2,3,1,2]);
+$('tA').innerHTML=seg([8,6,9]);
+
+/* timecode */
+let f=0;const tc=$('tc');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{f++;const s=Math.floor(f/24),p=n=>String(n).padStart(2,'0');tc.textContent=`00:${p(Math.floor(s/60)%60)}:${p(s%60)}:${p(f%24)}`},1000/24)}
+
+/* local reel preview */
+$('reel').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;
+  const v=document.createElement('video');v.src=URL.createObjectURL(file);v.controls=true;v.autoplay=true;v.playsInline=true;v.muted=false;
+  const s=$('screen');s.querySelector('svg').remove();$('drop').remove();s.prepend(v);
+  v.play().catch(()=>{});
+});
+
+/* marquee */
+const words=['Reels','Shorts','YouTube long-form','Color grading','Sound design','Motion graphics','Captions','Thumbnails'];
+const mq=words.map(w=>`<span>${w}</span>`).join('');$('marq').innerHTML=mq+mq;
+
+/* services */
+const ico={
+reel:'<rect x="12" y="4" width="20" height="36" rx="4" fill="none" stroke="#ff4a14" stroke-width="3"/><path d="M19 17l9 5-9 5z" fill="#ffb020"/>',
+yt:'<rect x="3" y="10" width="38" height="26" rx="7" fill="#ff4a14"/><path d="M18 17l10 6-10 6z" fill="#fff1b8"/>',
+color:'<circle cx="16" cy="18" r="11" fill="#ff4a14" opacity=".9"/><circle cx="28" cy="18" r="11" fill="#ffb020" opacity=".8"/><circle cx="22" cy="28" r="11" fill="#fff1b8" opacity=".7"/>',
+sound:'<path d="M4 22h4M12 14v16M18 8v28M24 16v12M30 10v24M36 18v8M40 22h2" stroke="#ffb020" stroke-width="3.2" stroke-linecap="round"/>',
+motion:'<path d="M6 34 Q16 4 26 22 T40 10" fill="none" stroke="#ff4a14" stroke-width="3"/><circle cx="6" cy="34" r="4" fill="#ffb020"/><circle cx="40" cy="10" r="4" fill="#fff1b8"/>'
+};
+const svcs=[
+ ['reel','Reels and Shorts','Hook in the first second, pattern interrupts every beat, captions styled to your brand.',['Trend-ready pacing','Animated captions','Platform-safe framing']],
+ ['yt','YouTube long-form','Story structure that keeps viewers past the drop-off points, with chapters and b-roll layered in.',['Retention-led cuts','B-roll and inserts','Chapter markers']],
+ ['color','Color grading','A signature look that makes every upload recognisable, matched across cameras and phones.',['Custom creator LUT','Skin-tone matching','HDR and SDR deliveries']],
+ ['sound','Sound design','Clean dialogue, punchy SFX and music edited to the cut so every transition lands.',['Noise and echo cleanup','SFX and risers','Loudness to platform spec']],
+ ['motion','Motion graphics','Titles, lower thirds, kinetic text and branded intros that move with the music.',['Branded templates','Kinetic typography','Logo and intro reveals']]
+];
+$('svc').innerHTML=svcs.map(([k,t,d,l])=>`<article class="svc"><svg viewBox="0 0 44 44" aria-hidden="true">${ico[k]}</svg><h3>${t}</h3><p>${d}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
+
+/* cases with illustrated frames */
+const scenes=[
+ `<rect width="320" height="200" fill="#ff7a2a"/><rect width="320" height="110" fill="#ffb347"/><circle cx="230" cy="105" r="38" fill="#fff1b8"/><path d="M0 130 Q80 100 160 125 T320 115 V200 H0Z" fill="#8a2a0e"/><path d="M0 160 Q100 140 200 165 T320 150 V200 H0Z" fill="#3a0c05"/><path d="M90 200 L108 140 Q114 126 122 140 L140 200Z" fill="#160403"/><circle cx="115" cy="128" r="10" fill="#160403"/>`,
+ `<rect width="320" height="200" fill="#1a1a2e"/><rect x="0" y="120" width="320" height="80" fill="#2b1608"/><rect x="40" y="40" width="70" height="80" fill="#ff8a1a" opacity=".9"/><rect x="130" y="25" width="60" height="95" fill="#ff4a14"/><rect x="210" y="55" width="75" height="65" fill="#ffb020"/><circle cx="160" cy="150" r="22" fill="#f1c7a6"/><rect x="138" y="168" width="44" height="32" rx="8" fill="#141414"/>`,
+ `<rect width="320" height="200" fill="#0f2a3a"/><circle cx="80" cy="60" r="30" fill="#ffcf6b"/><path d="M0 150 Q60 110 120 140 T240 120 T320 130 V200 H0Z" fill="#1d5a4a"/><path d="M0 175 Q80 150 160 172 T320 160 V200 H0Z" fill="#0b2a22"/><rect x="200" y="80" width="80" height="50" rx="6" fill="#ff4a14"/><circle cx="215" cy="134" r="9" fill="#111"/><circle cx="265" cy="134" r="9" fill="#111"/>`
+];
+const cases=[
+ ['Travel reel · 30s','Sunset trek cut for Reels',[['Brief','4 hours of trek footage into one 30s hook-first reel'],['Did','Speed ramps, beat cuts, warm cinematic grade'],['Delivered','48 hours']]],
+ ['Talking head · YouTube','Studio podcast episode',[['Brief','Two-camera podcast, flat log footage'],['Did','Multicam, punch-ins, skin-tone grade, dialogue cleanup'],['Delivered','5 days']]],
+ ['Brand collab · Shorts','Product drop for a sponsor',[['Brief','Sponsor-safe short with product hero shots'],['Did','Motion titles, SFX pass, brand-color grade'],['Delivered','3 days']]]
+];
+$('cases').innerHTML=cases.map(([k,t,d],i)=>`<article class="case">
+ <div class="ba" style="--p:50%">
+  <div class="frame before"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${scenes[i]}</svg></div>
+  <div class="frame after"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${scenes[i]}</svg></div>
+  <span class="knob"></span><span class="tag l">Raw</span><span class="tag r">Graded</span>
+  <input type="range" min="0" max="100" value="50" id="ba${i}" aria-label="Compare raw and graded, ${t}">
+ </div>
+ <div class="body"><div class="kind">${k}</div><h3>${t}</h3><dl>${d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>
+</article>`).join('');
+document.querySelectorAll('.ba input').forEach(r=>r.addEventListener('input',()=>r.parentElement.style.setProperty('--p',r.value+'%')));
+
+/* workflow */
+const steps=[['Brief','Goals, references, platforms and posting dates locked on one call.'],['Rough cut','Story, hook and pacing assembled for first feedback.'],['Polish','Color, sound, captions and motion layered in.'],['Review','Two revision rounds via timestamped comments.'],['Deliver','Masters, platform crops, thumbnails and project files.']];
+$('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><h3>${t}</h3><p>${d}</p></div>`).join('');
+const tat=[['Reel or Short',24,'24 to 48 h'],['YouTube video (10 to 20 min)',60,'3 to 5 days'],['Color and sound only',35,'2 days'],['Brand intro or motion pack',100,'5 to 7 days']];
+$('tat').innerHTML=tat.map(([l,w,t])=>`<div class="row"><span>${l}</span><div class="bar"><i style="--w:${w}%"></i></div><b>${t}</b></div>`).join('');
+
+/* tools */
+const kit=[['Edit','Premiere Pro'],['Edit','DaVinci Resolve'],['Edit','CapCut Desktop'],['Motion','After Effects'],['Color','DaVinci Resolve'],['Sound','Adobe Audition'],['Review','Frame.io'],['Design','Photoshop']];
+$('kit').innerHTML=kit.map(([a,b])=>`<span><b>${a}</b>${b}</span>`).join('');
+
+/* brief form */
+$('brief').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const txt=`Project brief\nName: ${$('fName').value}\nHandle: ${$('fHandle').value}\nNeed: ${$('fNeed').value}\nVideos per month: ${$('fQty').value}\nBrief: ${$('fMsg').value}`;
+  try{await navigator.clipboard.writeText(txt);$('sent').textContent='Brief copied. Paste it into an Instagram DM to @madhav12142020.'}
+  catch(err){$('sent').textContent='Copy was blocked here. Please DM the details on Instagram.'}
+});
+}
+</script>
+</body>
+</html>
