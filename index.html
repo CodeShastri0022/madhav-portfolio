@@ -180,6 +180,8 @@ label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
 input[type=text],input[type=email],select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
 textarea{min-height:110px;resize:vertical}
 #sent{grid-column:1/-1;font-weight:600;color:var(--core);min-height:24px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);cursor:pointer}
+.consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#ff4a14}
 .wa{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:pulse 2.4s infinite}
 footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:var(--mute);font-size:14px}
 
@@ -273,11 +275,11 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 
 <section class="band contact" id="contact"><div class="wrap">
   <h2>Let's make it burn</h2>
-  <p>Have a question or a project? Send a query below and it lands straight on my WhatsApp. I reply fast.</p>
+  <p>Have a question or a project? Send a query below as an Instagram DM or on WhatsApp. I reply fast.</p>
   <div class="cta">
     <a class="btn" href="https://wa.me/918800934571?text=Hi%20Madhav%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20talk%20about%20editing." target="_blank" rel="noopener">WhatsApp me</a>
     <a class="btn ghost" href="tel:+918800934571">Call +91 88009 34571</a>
-    <a class="btn ghost" href="https://www.instagram.com/madhav12142020/" target="_blank" rel="noopener">Instagram</a>
+    <a class="btn ghost" href="https://ig.me/m/madhav12142020" target="_blank" rel="noopener">DM on Instagram</a>
   </div>
   <form id="brief" novalidate>
     <label class="f">Your name or team<input type="text" id="fName" autocomplete="name"></label>
@@ -285,7 +287,9 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
     <label class="f">What you need<select id="fNeed"><option>Reels and Shorts</option><option>YouTube long-form</option><option>Ongoing editing</option><option>Color and sound only</option></select></label>
     <label class="f">Videos per month<select id="fQty"><option>4 to 8</option><option>8 to 15</option><option>15 to 30</option><option>30+</option></select></label>
     <label class="f full">Your query<textarea id="fMsg" placeholder="What do you need, references, deadlines, platforms"></textarea></label>
-    <button class="btn full" type="submit">Send query on WhatsApp</button>
+    <label class="consent full"><input type="checkbox" id="fOk"> I agree to share these details with Madhav Sharma and to be contacted back on Instagram or WhatsApp about this query.</label>
+    <button class="btn" type="submit" id="goIg">Send as Instagram DM</button>
+    <button class="btn ghost" type="button" id="goWa">Send on WhatsApp</button>
     <p id="sent" aria-live="polite"></p>
   </form>
 </div></section>
@@ -367,14 +371,17 @@ $('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><h3>${t}</h3><p>${d}<
 const tat=[['Reel or Short',24,'24 to 48 h'],['YouTube video (10 to 20 min)',60,'3 to 5 days'],['Color and sound only',35,'2 days'],['Brand intro or motion pack',100,'5 to 7 days']];
 $('tat').innerHTML=tat.map(([l,w,t])=>`<div class="row"><span>${l}</span><div class="bar"><i style="--w:${w}%"></i></div><b>${t}</b></div>`).join('');
 
-/* query form to WhatsApp */
-$('brief').addEventListener('submit',e=>{
-  e.preventDefault();
-  const txt=`Hi Madhav, query from your portfolio\nName: ${$('fName').value}\nHandle: ${$('fHandle').value}\nNeed: ${$('fNeed').value}\nVideos per month: ${$('fQty').value}\nQuery: ${$('fMsg').value}`;
-  const url='https://wa.me/918800934571?text='+encodeURIComponent(txt);
-  $('sent').textContent='Opening WhatsApp… if nothing opens, message +91 88009 34571.';
-  const w=window.open(url,'_blank');if(!w)location.href=url;
+/* query form: Instagram DM or WhatsApp, with consent */
+const dm=()=>`Hi Madhav, I came across your editing portfolio and would like to discuss a project.\n\nName / team: ${$('fName').value||'-'}\nCreator handle: ${$('fHandle').value||'-'}\nLooking for: ${$('fNeed').value}\nVideos per month: ${$('fQty').value}\nDetails: ${$('fMsg').value||'-'}\n\nI consent to being contacted back about this query.`;
+const ok=()=>{if($('fOk').checked)return true;$('sent').textContent='Please tick the consent box first.';$('fOk').focus();return false};
+const go=u=>{const w=window.open(u,'_blank');if(!w)location.href=u};
+$('brief').addEventListener('submit',async e=>{
+  e.preventDefault();if(!ok())return;
+  let copied=false;try{await navigator.clipboard.writeText(dm());copied=true}catch(err){}
+  $('sent').textContent=copied?'Your message is copied. Instagram is opening the chat with @madhav12142020: just paste and send.':'Instagram is opening the chat with @madhav12142020. Type your query there and send.';
+  go('https://ig.me/m/madhav12142020');
 });
+$('goWa').addEventListener('click',()=>{if(!ok())return;$('sent').textContent='Opening WhatsApp with your message ready to send.';go('https://wa.me/918800934571?text='+encodeURIComponent(dm()))});
 }
 </script>
 </body>
