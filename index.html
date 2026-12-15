@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Madhav Sharma portfolio</title>
-<meta name="claude:search" content="A dark, fiery video editor and photographer portfolio page for pitching creator and influencer teams. It shows a showreel area you can load a video into, services for reels, long-form, color, sound and motion, before and after grade sliders, workflow, tools and a contact section. Styled like a cinematic editing studio site with ember reds and flame orange.">
+<meta name="claude:search" content="A dark, fiery video editor and photographer portfolio page for pitching creator and influencer teams. It shows a showreel area you can load a video into, services for reels, long-form, color, sound and motion, before and after grade sliders, workflow and a contact section. Styled like a cinematic editing studio site with ember reds and flame orange.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -190,7 +190,7 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>MADHAV SHARMA</a>
   <div class="links">
-    <a href="#feed">Feed</a><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#tools">Tools</a>
+    <a href="#feed">Feed</a><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a>
   </div>
   <a class="btn" href="#contact">Book a call</a>
 </div></nav>
@@ -268,12 +268,6 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   <div class="steps" id="steps"></div>
   <div class="tat" id="tat"></div>
   <p class="note" style="margin-top:14px">Turnaround measured from receiving all raw footage and the brief. Rush delivery available on request.</p>
-</div></section>
-
-<section class="band alt" id="tools"><div class="wrap">
-  <h2>The kit</h2>
-  <p class="lede">Industry-standard software, so project files hand off cleanly to any team.</p>
-  <div class="tools" id="kit"></div>
 </div></section>
 
 <section class="band contact" id="contact"><div class="wrap">
@@ -369,10 +363,6 @@ const steps=[['Brief','Goals, references, platforms and posting dates locked on 
 $('steps').innerHTML=steps.map(([t,d])=>`<div class="step"><h3>${t}</h3><p>${d}</p></div>`).join('');
 const tat=[['Reel or Short',24,'24 to 48 h'],['YouTube video (10 to 20 min)',60,'3 to 5 days'],['Color and sound only',35,'2 days'],['Brand intro or motion pack',100,'5 to 7 days']];
 $('tat').innerHTML=tat.map(([l,w,t])=>`<div class="row"><span>${l}</span><div class="bar"><i style="--w:${w}%"></i></div><b>${t}</b></div>`).join('');
-
-/* tools */
-const kit=[['Edit','Premiere Pro'],['Edit','DaVinci Resolve'],['Edit','CapCut Desktop'],['Motion','After Effects'],['Color','DaVinci Resolve'],['Sound','Adobe Audition'],['Review','Frame.io'],['Design','Photoshop']];
-$('kit').innerHTML=kit.map(([a,b])=>`<span><b>${a}</b>${b}</span>`).join('');
 
 /* brief form */
 $('brief').addEventListener('submit',async e=>{
