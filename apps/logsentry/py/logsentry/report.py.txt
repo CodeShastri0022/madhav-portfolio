@@ -1,0 +1,38 @@
+"""Render alerts as text, JSON or JSON Lines."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from collections.abc import Sequence
+
+from .models import Alert
+
+
+def render_text(alerts: Sequence[Alert], event_count: int, rule_count: int) -> str:
+    lines = [f"Scanned {event_count} events with {rule_count} rules: {len(alerts)} alert(s)"]
+    if alerts:
+        counts = Counter(a.severity.value for a in alerts)
+        lines.append("  " + ", ".join(f"{sev}: {n}" for sev, n in counts.items()))
+    for alert in alerts:
+        mitre = f" [{', '.join(alert.mitre)}]" if alert.mitre else ""
+        lines += [
+            "",
+            f"{alert.severity.value.upper():<8} {alert.title}{mitre}",
+            f"  rule      {alert.rule_id}",
+            f"  what      {alert.description}",
+            f"  when      {alert.first_seen.isoformat()} -> {alert.last_seen.isoformat()}",
+            "  evidence",
+            *(f"    {line}" for line in alert.evidence),
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def render_json(alerts: Sequence[Alert], event_count: int, rule_count: int) -> str:
+    payload = {"events": event_count, "rules": rule_count, "alerts": [a.to_dict() for a in alerts]}
+    return json.dumps(payload, indent=2) + "\n"
+
+
+def render_jsonl(alerts: Sequence[Alert]) -> str:
+    """One alert per line, for shipping to a SIEM or log pipeline."""
+    return "".join(json.dumps(a.to_dict(), separators=(",", ":")) + "\n" for a in alerts)

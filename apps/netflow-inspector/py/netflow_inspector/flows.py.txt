@@ -1,0 +1,127 @@
+"""Group packets into bidirectional flows.
+
+A flow is keyed on the transport protocol and the two (address, port) endpoints,
+sorted so that both directions of a conversation land in the same flow. The
+endpoint that sent the first packet is recorded as the initiator.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+
+from .models import PacketRecord, Transport
+
+Endpoint = tuple[str, int | None]
+
+
+@dataclass(frozen=True, slots=True)
+class FlowKey:
+    transport: Transport
+    a: Endpoint
+    b: Endpoint
+
+    @classmethod
+    def from_packet(cls, packet: PacketRecord) -> FlowKey:
+        src: Endpoint = (packet.src, packet.sport)
+        dst: Endpoint = (packet.dst, packet.dport)
+        first, second = sorted((src, dst), key=_endpoint_sort_key)
+        return cls(packet.transport, first, second)
+
+
+def _endpoint_sort_key(endpoint: Endpoint) -> tuple[str, int]:
+    address, port = endpoint
+    return (address, -1 if port is None else port)
+
+
+@dataclass(slots=True)
+class Flow:
+    """Aggregated statistics for one bidirectional conversation."""
+
+    key: FlowKey
+    initiator: Endpoint
+    responder: Endpoint
+    first_seen: float
+    last_seen: float
+    packets_out: int = 0
+    packets_in: int = 0
+    bytes_out: int = 0
+    bytes_in: int = 0
+    tcp_flags_seen: set[str] = field(default_factory=set)
+
+    @property
+    def packets(self) -> int:
+        return self.packets_out + self.packets_in
+
+    @property
+    def bytes(self) -> int:
+        return self.bytes_out + self.bytes_in
+
+    @property
+    def duration(self) -> float:
+        return self.last_seen - self.first_seen
+
+    def add(self, packet: PacketRecord) -> None:
+        outbound = (packet.src, packet.sport) == self.initiator
+        if outbound:
+            self.packets_out += 1
+            self.bytes_out += packet.length
+        else:
+            self.packets_in += 1
+            self.bytes_in += packet.length
+        self.first_seen = min(self.first_seen, packet.timestamp)
+        self.last_seen = max(self.last_seen, packet.timestamp)
+        self.tcp_flags_seen.update(packet.tcp_flags)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "transport": self.key.transport.value,
+            "initiator": _format_endpoint(self.initiator),
+            "responder": _format_endpoint(self.responder),
+            "first_seen": self.first_seen,
+            "last_seen": self.last_seen,
+            "duration_s": round(self.duration, 6),
+            "packets": self.packets,
+            "bytes": self.bytes,
+            "bytes_out": self.bytes_out,
+            "bytes_in": self.bytes_in,
+        }
+
+
+def _format_endpoint(endpoint: Endpoint) -> str:
+    address, port = endpoint
+    if port is None:
+        return address
+    return f"[{address}]:{port}" if ":" in address else f"{address}:{port}"
+
+
+class FlowTable:
+    """Incrementally builds flows from a stream of packets."""
+
+    def __init__(self) -> None:
+        self._flows: dict[FlowKey, Flow] = {}
+
+    def add(self, packet: PacketRecord) -> Flow:
+        key = FlowKey.from_packet(packet)
+        flow = self._flows.get(key)
+        if flow is None:
+            flow = Flow(
+                key=key,
+                initiator=(packet.src, packet.sport),
+                responder=(packet.dst, packet.dport),
+                first_seen=packet.timestamp,
+                last_seen=packet.timestamp,
+            )
+            self._flows[key] = flow
+        flow.add(packet)
+        return flow
+
+    def extend(self, packets: Iterable[PacketRecord]) -> None:
+        for packet in packets:
+            self.add(packet)
+
+    def __len__(self) -> int:
+        return len(self._flows)
+
+    def flows(self) -> list[Flow]:
+        return list(self._flows.values())

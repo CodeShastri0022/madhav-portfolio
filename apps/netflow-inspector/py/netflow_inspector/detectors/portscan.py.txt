@@ -1,0 +1,112 @@
+"""Port-scan detection from connection-opening TCP SYN packets.
+
+Two patterns are tracked inside a sliding time window:
+
+* **Vertical scan**: one source probes many ports on one host.
+* **Horizontal scan**: one source probes the same port on many hosts.
+
+Only SYNs without ACK are counted, so normal established traffic and server
+responses do not contribute. Each (source, target) pair raises at most one
+alert, carrying the peak count seen in any window.
+"""
+
+from __future__ import annotations
+
+from collections import Counter, deque
+from dataclasses import dataclass, field
+
+from ..config import PortScanConfig
+from ..models import Alert, PacketRecord, Severity
+from .base import Detector
+
+
+@dataclass(slots=True)
+class _Window:
+    events: deque[tuple[float, object]] = field(default_factory=deque)
+    counts: Counter[object] = field(default_factory=Counter)
+    peak: int = 0
+    first_seen: float = 0.0
+    last_seen: float = 0.0
+
+    def push(self, ts: float, value: object, window: float) -> int:
+        if not self.events:
+            self.first_seen = ts
+        self.events.append((ts, value))
+        self.counts[value] += 1
+        while self.events and ts - self.events[0][0] > window:
+            _, old = self.events.popleft()
+            self.counts[old] -= 1
+            if self.counts[old] == 0:
+                del self.counts[old]
+        self.last_seen = ts
+        distinct = len(self.counts)
+        self.peak = max(self.peak, distinct)
+        return distinct
+
+
+class PortScanDetector(Detector):
+    name = "port_scan"
+
+    def __init__(self, config: PortScanConfig | None = None) -> None:
+        self.config = config or PortScanConfig()
+        self._vertical: dict[tuple[str, str], _Window] = {}
+        self._horizontal: dict[tuple[str, int], _Window] = {}
+        self._all_ports: dict[tuple[str, str], set[int]] = {}
+        self._all_hosts: dict[tuple[str, int], set[str]] = {}
+
+    def observe(self, packet: PacketRecord) -> None:
+        if not packet.is_tcp_syn or packet.dport is None:
+            return
+        window = self.config.window_seconds
+        vkey = (packet.src, packet.dst)
+        self._vertical.setdefault(vkey, _Window()).push(packet.timestamp, packet.dport, window)
+        self._all_ports.setdefault(vkey, set()).add(packet.dport)
+        hkey = (packet.src, packet.dport)
+        self._horizontal.setdefault(hkey, _Window()).push(packet.timestamp, packet.dst, window)
+        self._all_hosts.setdefault(hkey, set()).add(packet.dst)
+
+    def finalize(self) -> list[Alert]:
+        alerts: list[Alert] = []
+        threshold = self.config.vertical_ports
+        for (src, dst), win in self._vertical.items():
+            if win.peak < threshold:
+                continue
+            ports = sorted(self._all_ports[(src, dst)])
+            alerts.append(
+                Alert(
+                    detector=self.name,
+                    severity=Severity.HIGH if win.peak >= threshold * 4 else Severity.MEDIUM,
+                    title="Vertical port scan",
+                    source=src,
+                    description=(
+                        f"{src} sent SYNs to {win.peak} distinct ports on {dst} within "
+                        f"{self.config.window_seconds:g}s ({len(ports)} ports in total)."
+                    ),
+                    first_seen=win.first_seen,
+                    last_seen=win.last_seen,
+                    mitre_technique="T1046",
+                    evidence={"target": dst, "peak_ports_in_window": win.peak, "ports_sample": ports[:25]},
+                )
+            )
+        threshold = self.config.horizontal_hosts
+        for (src, port), win in self._horizontal.items():
+            if win.peak < threshold:
+                continue
+            hosts = sorted(self._all_hosts[(src, port)])
+            alerts.append(
+                Alert(
+                    detector=self.name,
+                    severity=Severity.HIGH if win.peak >= threshold * 4 else Severity.MEDIUM,
+                    title="Horizontal port scan",
+                    source=src,
+                    description=(
+                        f"{src} sent SYNs to port {port} on {win.peak} distinct hosts within "
+                        f"{self.config.window_seconds:g}s."
+                    ),
+                    first_seen=win.first_seen,
+                    last_seen=win.last_seen,
+                    mitre_technique="T1046",
+                    evidence={"port": port, "peak_hosts_in_window": win.peak, "hosts_sample": hosts[:25]},
+                )
+            )
+        return alerts

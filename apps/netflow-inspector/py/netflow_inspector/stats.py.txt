@@ -1,0 +1,55 @@
+"""Capture-level traffic statistics."""
+
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import dataclass, field
+
+from .models import PacketRecord
+
+
+@dataclass(slots=True)
+class TrafficStats:
+    """Running counters over every packet in a capture."""
+
+    packets: int = 0
+    bytes: int = 0
+    first_seen: float | None = None
+    last_seen: float | None = None
+    by_transport_packets: Counter[str] = field(default_factory=Counter)
+    by_transport_bytes: Counter[str] = field(default_factory=Counter)
+    bytes_by_source: Counter[str] = field(default_factory=Counter)
+
+    def add(self, packet: PacketRecord) -> None:
+        self.packets += 1
+        self.bytes += packet.length
+        if self.first_seen is None or packet.timestamp < self.first_seen:
+            self.first_seen = packet.timestamp
+        if self.last_seen is None or packet.timestamp > self.last_seen:
+            self.last_seen = packet.timestamp
+        proto = packet.transport.value
+        self.by_transport_packets[proto] += 1
+        self.by_transport_bytes[proto] += packet.length
+        self.bytes_by_source[packet.src] += packet.length
+
+    @property
+    def duration(self) -> float:
+        if self.first_seen is None or self.last_seen is None:
+            return 0.0
+        return self.last_seen - self.first_seen
+
+    def to_dict(self, top_n: int = 10) -> dict[str, object]:
+        return {
+            "packets": self.packets,
+            "bytes": self.bytes,
+            "first_seen": self.first_seen,
+            "last_seen": self.last_seen,
+            "duration_s": round(self.duration, 6),
+            "transport": {
+                proto: {"packets": count, "bytes": self.by_transport_bytes[proto]}
+                for proto, count in self.by_transport_packets.most_common()
+            },
+            "top_talkers": [
+                {"address": addr, "bytes": count} for addr, count in self.bytes_by_source.most_common(top_n)
+            ],
+        }

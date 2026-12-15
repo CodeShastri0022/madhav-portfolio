@@ -1,0 +1,68 @@
+"""Render an :class:`AnalysisResult` as human-readable text or JSON."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+
+from .analyzer import AnalysisResult
+
+
+def _ts(value: float | None) -> str:
+    if value is None:
+        return "-"
+    return datetime.fromtimestamp(value, tz=UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def _human_bytes(count: int) -> str:
+    size = float(count)
+    for unit in ("B", "KiB", "MiB", "GiB"):
+        if size < 1024 or unit == "GiB":
+            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
+        size /= 1024
+    raise AssertionError("unreachable")
+
+
+def render_json(result: AnalysisResult, source: str) -> str:
+    payload = {"capture": source, **result.to_dict()}
+    return json.dumps(payload, indent=2, sort_keys=False)
+
+
+def render_text(result: AnalysisResult, source: str) -> str:
+    s = result.stats
+    lines = [
+        f"Capture   {source}",
+        f"Window    {_ts(s.first_seen)}  ->  {_ts(s.last_seen)}  ({s.duration:.1f}s)",
+        f"Traffic   {s.packets} packets, {_human_bytes(s.bytes)}, {len(result.flows)} flows",
+        "",
+        "Protocols",
+    ]
+    for proto, count in s.by_transport_packets.most_common():
+        share = 100 * count / s.packets if s.packets else 0
+        lines.append(f"  {proto:<6} {count:>8} pkts  {share:5.1f}%  {_human_bytes(s.by_transport_bytes[proto]):>10}")
+
+    lines += ["", "Top talkers (bytes sent)"]
+    for addr, count in s.bytes_by_source.most_common(result.top_n):
+        lines.append(f"  {addr:<40} {_human_bytes(count):>10}")
+
+    lines += ["", "Top services (flows)"]
+    for service, count in result.top_services():
+        lines.append(f"  {service:<12} {count:>8}")
+
+    lines += ["", "Top flows (bytes)"]
+    for flow in result.top_flows():
+        d = flow.to_dict()
+        lines.append(
+            f"  {d['transport']:<4} {d['initiator']:>24} -> {d['responder']:<24} "
+            f"{flow.packets:>6} pkts {_human_bytes(flow.bytes):>10}"
+        )
+
+    lines += ["", f"Alerts ({len(result.alerts)})"]
+    if not result.alerts:
+        lines.append("  none")
+    for alert in result.alerts:
+        technique = f" [{alert.mitre_technique}]" if alert.mitre_technique else ""
+        lines.append(f"  {alert.severity.value.upper():<6} {alert.title}{technique}")
+        lines.append(f"         {alert.description}")
+        lines.append(f"         {_ts(alert.first_seen)} -> {_ts(alert.last_seen)}")
+    return "\n".join(lines) + "\n"

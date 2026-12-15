@@ -1,0 +1,58 @@
+"""Log parsers and file reading."""
+
+from __future__ import annotations
+
+import gzip
+import logging
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Protocol
+
+from ..models import Event
+from .auth import AuthLogParser
+from .nginx import NginxAccessParser
+
+__all__ = ["AuthLogParser", "InputError", "LineParser", "NginxAccessParser", "read_events"]
+
+log = logging.getLogger(__name__)
+
+
+class InputError(Exception):
+    """Raised when a log file cannot be read."""
+
+
+class LineParser(Protocol):
+    source: str
+
+    def parse(self, line: str, origin: str = "") -> Event | None: ...
+
+
+def read_events(path: str | Path, parser: LineParser) -> Iterator[Event]:
+    """Yield events from ``path`` (plain text or ``.gz``) using ``parser``.
+
+    Lines the parser does not recognise are counted and skipped. Undecodable
+    bytes are replaced rather than aborting, because attackers can put arbitrary
+    bytes into logged fields such as user names and URLs.
+    """
+    file = Path(path)
+    if not file.is_file():
+        raise InputError(f"log file not found: {file}")
+    opener = gzip.open if file.suffix == ".gz" else open
+    parsed = unparsed = 0
+    try:
+        with opener(file, "rt", encoding="utf-8", errors="replace") as handle:
+            for number, raw_line in enumerate(handle, start=1):
+                line = raw_line.rstrip("\n")
+                if not line.strip():
+                    continue
+                event = parser.parse(line, f"{file.name}:{number}")
+                if event is None:
+                    unparsed += 1
+                    continue
+                parsed += 1
+                yield event
+    except (OSError, EOFError) as exc:
+        raise InputError(f"cannot read {file}: {exc}") from exc
+    log.info("%s: %d events, %d lines skipped", file, parsed, unparsed)
+    if parsed == 0:
+        log.warning("%s: no %s events recognised; is this the right log type?", file, parser.source)

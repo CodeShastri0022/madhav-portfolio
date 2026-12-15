@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering apps · Madhav Sharma</title>
+<meta name="description" content="Browser versions of three engineering projects by Madhav Sharma: a PCAP traffic analyser, a log security scanner and a Redis-protocol key-value server playground.">
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111413);--ink:light-dark(#13201d,#e6ece9);--mute:light-dark(#56645f,#9aa8a3);--line:light-dark(#dfe5e2,#2a3330)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+header{background:#00463c;color:#e6f5c8}
+.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header .wrap{padding-top:48px;padding-bottom:40px}
+h1{font:700 clamp(34px,5vw,50px)/1.05 "Inter Tight",sans-serif;margin:0}
+header p{max-width:60ch;color:#cfe3d9;margin:12px 0 0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;padding:36px 0 48px}
+a.card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:22px;color:inherit;text-decoration:none;border-top:6px solid var(--c)}
+a.card:hover,a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+h2{font:700 24px/1.1 "Inter Tight",sans-serif;margin:0}
+.card p{margin:0;color:var(--mute)}
+.tag{font-size:13px;color:var(--mute)}
+.go{margin-top:auto;font-weight:600;color:var(--c)}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);font-size:14px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>Engineering apps</h1>
+ <p>Three of my projects, running in the browser. Each one runs the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly. Files you open stay on your device.</p>
+</div></header>
+<div class="wrap">
+<main>
+ <a class="card" href="netflow-inspector/" style="--c:#0a7a66">
+  <span class="tag">Network security · Python</span>
+  <h2>NetFlow Inspector</h2>
+  <p>Open a .pcap or .pcapng capture to see traffic over time, top talkers and flows, plus alerts for port scans, DNS tunnelling and C2 beaconing.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="logsentry/" style="--c:#c8371e">
+  <span class="tag">Detection engineering · Python</span>
+  <h2>LogSentry</h2>
+  <p>Scan Linux auth logs and web access logs with YAML rules for brute force, password spraying, root shells, path traversal and injection, with evidence for every alert.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="kv-engine/" style="--c:#2b8fd6">
+  <span class="tag">Systems · C++20</span>
+  <h2>kv-engine playground</h2>
+  <p>A redis-cli style prompt for a Redis-protocol key-value server, showing the raw RESP bytes, pipelining and commands split across reads.</p>
+  <span class="go">Open app</span>
+ </a>
+</main>
+</div>
+<footer><div class="wrap">Sample data in every app is synthetic. <a href="../">Editing portfolio</a></div></footer>
+</body>
+</html>

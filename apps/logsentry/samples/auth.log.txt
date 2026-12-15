@@ -1,0 +1,114 @@
+Mar  9 08:06:10 web-01 sshd[3463]: Accepted publickey for alice from 198.51.100.21 port 59295 ssh2
+Mar  9 08:06:40 web-01 sudo[6865]:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Mar  9 08:28:13 web-01 sshd[2503]: Accepted publickey for bob from 198.51.100.22 port 40806 ssh2
+Mar  9 08:51:35 web-01 sshd[7872]: Accepted publickey for bob from 198.51.100.22 port 55937 ssh2
+Mar  9 09:03:36 web-01 sshd[5693]: Accepted publickey for alice from 198.51.100.21 port 40827 ssh2
+Mar  9 09:10:11 web-01 sshd[2334]: Accepted publickey for bob from 198.51.100.22 port 44510 ssh2
+Mar  9 09:28:06 web-01 sshd[2658]: Accepted publickey for alice from 198.51.100.21 port 40897 ssh2
+Mar  9 09:34:33 web-01 sshd[8832]: Accepted publickey for alice from 198.51.100.21 port 58034 ssh2
+Mar  9 09:35:03 web-01 sudo[3684]:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Mar  9 09:52:14 web-01 sshd[6001]: Accepted publickey for bob from 198.51.100.22 port 55995 ssh2
+Mar  9 09:52:44 web-01 sudo[8063]:    bob : TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Mar  9 10:00:00 web-01 sshd[2101]: Failed password for alice from 198.51.100.21 port 51000 ssh2
+Mar  9 10:00:08 web-01 sshd[2102]: Accepted password for alice from 198.51.100.21 port 51002 ssh2
+Mar  9 10:09:00 web-01 sshd[7340]: Accepted publickey for bob from 198.51.100.22 port 47280 ssh2
+Mar  9 10:09:30 web-01 sudo[9155]:    bob : TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Mar  9 10:31:26 web-01 sshd[3328]: Accepted publickey for alice from 198.51.100.21 port 44845 ssh2
+Mar  9 10:43:26 web-01 sshd[8296]: Accepted publickey for alice from 198.51.100.21 port 49642 ssh2
+Mar  9 11:00:01 web-01 sshd[15810]: Invalid user admin from 203.0.113.50 port 38699
+Mar  9 11:00:01 web-01 sshd[15810]: Failed password for invalid user admin from 203.0.113.50 port 38699 ssh2
+Mar  9 11:00:03 web-01 sshd[15182]: Invalid user test from 203.0.113.50 port 30182
+Mar  9 11:00:03 web-01 sshd[15182]: Failed password for invalid user test from 203.0.113.50 port 30182 ssh2
+Mar  9 11:00:05 web-01 sshd[13458]: Invalid user deploy from 203.0.113.50 port 34630
+Mar  9 11:00:05 web-01 sshd[13458]: Failed password for invalid user deploy from 203.0.113.50 port 34630 ssh2
+Mar  9 11:00:08 web-01 sshd[11885]: Invalid user test from 203.0.113.50 port 38898
+Mar  9 11:00:08 web-01 sshd[11885]: Failed password for invalid user test from 203.0.113.50 port 38898 ssh2
+Mar  9 11:00:11 web-01 sshd[17840]: Invalid user git from 203.0.113.50 port 60700
+Mar  9 11:00:11 web-01 sshd[17840]: Failed password for invalid user git from 203.0.113.50 port 60700 ssh2
+Mar  9 11:00:15 web-01 sshd[15459]: Invalid user admin from 203.0.113.50 port 34847
+Mar  9 11:00:15 web-01 sshd[15459]: Failed password for invalid user admin from 203.0.113.50 port 34847 ssh2
+Mar  9 11:00:18 web-01 sshd[12221]: Invalid user postgres from 203.0.113.50 port 58723
+Mar  9 11:00:18 web-01 sshd[12221]: Failed password for invalid user postgres from 203.0.113.50 port 58723 ssh2
+Mar  9 11:00:22 web-01 sshd[19884]: Invalid user deploy from 203.0.113.50 port 49780
+Mar  9 11:00:22 web-01 sshd[19884]: Failed password for invalid user deploy from 203.0.113.50 port 49780 ssh2
+Mar  9 11:00:23 web-01 sshd[19397]: Invalid user git from 203.0.113.50 port 46464
+Mar  9 11:00:23 web-01 sshd[19397]: Failed password for invalid user git from 203.0.113.50 port 46464 ssh2
+Mar  9 11:00:25 web-01 sshd[17225]: Invalid user admin from 203.0.113.50 port 51196
+Mar  9 11:00:25 web-01 sshd[17225]: Failed password for invalid user admin from 203.0.113.50 port 51196 ssh2
+Mar  9 11:00:28 web-01 sshd[10266]: Failed password for root from 203.0.113.50 port 62546 ssh2
+Mar  9 11:00:32 web-01 sshd[13233]: Invalid user test from 203.0.113.50 port 41358
+Mar  9 11:00:32 web-01 sshd[13233]: Failed password for invalid user test from 203.0.113.50 port 41358 ssh2
+Mar  9 11:00:34 web-01 sshd[10720]: Invalid user postgres from 203.0.113.50 port 64607
+Mar  9 11:00:34 web-01 sshd[10720]: Failed password for invalid user postgres from 203.0.113.50 port 64607 ssh2
+Mar  9 11:00:37 web-01 sshd[19715]: Invalid user admin from 203.0.113.50 port 43297
+Mar  9 11:00:37 web-01 sshd[19715]: Failed password for invalid user admin from 203.0.113.50 port 43297 ssh2
+Mar  9 11:00:39 web-01 sshd[12950]: Invalid user admin from 203.0.113.50 port 46892
+Mar  9 11:00:39 web-01 sshd[12950]: Failed password for invalid user admin from 203.0.113.50 port 46892 ssh2
+Mar  9 11:00:41 web-01 sshd[11765]: Invalid user test from 203.0.113.50 port 34557
+Mar  9 11:00:41 web-01 sshd[11765]: Failed password for invalid user test from 203.0.113.50 port 34557 ssh2
+Mar  9 11:00:44 web-01 sshd[16302]: Invalid user postgres from 203.0.113.50 port 56841
+Mar  9 11:00:44 web-01 sshd[16302]: Failed password for invalid user postgres from 203.0.113.50 port 56841 ssh2
+Mar  9 11:00:47 web-01 sshd[11851]: Invalid user admin from 203.0.113.50 port 53905
+Mar  9 11:00:47 web-01 sshd[11851]: Failed password for invalid user admin from 203.0.113.50 port 53905 ssh2
+Mar  9 11:00:50 web-01 sshd[15985]: Invalid user git from 203.0.113.50 port 44332
+Mar  9 11:00:50 web-01 sshd[15985]: Failed password for invalid user git from 203.0.113.50 port 44332 ssh2
+Mar  9 11:00:54 web-01 sshd[12659]: Invalid user postgres from 203.0.113.50 port 32443
+Mar  9 11:00:54 web-01 sshd[12659]: Failed password for invalid user postgres from 203.0.113.50 port 32443 ssh2
+Mar  9 11:00:57 web-01 sshd[17254]: Invalid user git from 203.0.113.50 port 52132
+Mar  9 11:00:57 web-01 sshd[17254]: Failed password for invalid user git from 203.0.113.50 port 52132 ssh2
+Mar  9 11:00:59 web-01 sshd[18468]: Failed password for root from 203.0.113.50 port 54801 ssh2
+Mar  9 11:01:03 web-01 sshd[12159]: Invalid user admin from 203.0.113.50 port 50875
+Mar  9 11:01:03 web-01 sshd[12159]: Failed password for invalid user admin from 203.0.113.50 port 50875 ssh2
+Mar  9 11:01:04 web-01 sshd[12693]: Invalid user test from 203.0.113.50 port 59422
+Mar  9 11:01:04 web-01 sshd[12693]: Failed password for invalid user test from 203.0.113.50 port 59422 ssh2
+Mar  9 11:01:06 web-01 sshd[14497]: Invalid user test from 203.0.113.50 port 56219
+Mar  9 11:01:06 web-01 sshd[14497]: Failed password for invalid user test from 203.0.113.50 port 56219 ssh2
+Mar  9 11:01:07 web-01 sshd[17749]: Failed password for root from 203.0.113.50 port 60908 ssh2
+Mar  9 11:01:10 web-01 sshd[17309]: Failed password for root from 203.0.113.50 port 46961 ssh2
+Mar  9 11:01:13 web-01 sshd[19236]: Invalid user test from 203.0.113.50 port 59283
+Mar  9 11:01:13 web-01 sshd[19236]: Failed password for invalid user test from 203.0.113.50 port 59283 ssh2
+Mar  9 11:01:15 web-01 sshd[15886]: Failed password for root from 203.0.113.50 port 40598 ssh2
+Mar  9 11:01:17 web-01 sshd[16942]: Invalid user git from 203.0.113.50 port 32363
+Mar  9 11:01:17 web-01 sshd[16942]: Failed password for invalid user git from 203.0.113.50 port 32363 ssh2
+Mar  9 11:01:20 web-01 sshd[18694]: Invalid user postgres from 203.0.113.50 port 44445
+Mar  9 11:01:20 web-01 sshd[18694]: Failed password for invalid user postgres from 203.0.113.50 port 44445 ssh2
+Mar  9 11:01:22 web-01 sshd[16285]: Invalid user deploy from 203.0.113.50 port 56608
+Mar  9 11:01:22 web-01 sshd[16285]: Failed password for invalid user deploy from 203.0.113.50 port 56608 ssh2
+Mar  9 11:01:26 web-01 sshd[18435]: Failed password for root from 203.0.113.50 port 36530 ssh2
+Mar  9 11:01:27 web-01 sshd[16765]: Invalid user git from 203.0.113.50 port 55772
+Mar  9 11:01:27 web-01 sshd[16765]: Failed password for invalid user git from 203.0.113.50 port 55772 ssh2
+Mar  9 11:01:29 web-01 sshd[12575]: Invalid user git from 203.0.113.50 port 57860
+Mar  9 11:01:29 web-01 sshd[12575]: Failed password for invalid user git from 203.0.113.50 port 57860 ssh2
+Mar  9 11:01:33 web-01 sshd[10317]: Invalid user postgres from 203.0.113.50 port 39203
+Mar  9 11:01:33 web-01 sshd[10317]: Failed password for invalid user postgres from 203.0.113.50 port 39203 ssh2
+Mar  9 11:01:35 web-01 sshd[19170]: Invalid user test from 203.0.113.50 port 64027
+Mar  9 11:01:35 web-01 sshd[19170]: Failed password for invalid user test from 203.0.113.50 port 64027 ssh2
+Mar  9 11:01:38 web-01 sshd[11567]: Invalid user postgres from 203.0.113.50 port 57737
+Mar  9 11:01:38 web-01 sshd[11567]: Failed password for invalid user postgres from 203.0.113.50 port 57737 ssh2
+Mar  9 11:01:41 web-01 sshd[18383]: Invalid user deploy from 203.0.113.50 port 40260
+Mar  9 11:01:41 web-01 sshd[18383]: Failed password for invalid user deploy from 203.0.113.50 port 40260 ssh2
+Mar  9 11:01:43 web-01 sshd[12495]: Invalid user oracle from 203.0.113.50 port 46081
+Mar  9 11:01:43 web-01 sshd[12495]: Failed password for invalid user oracle from 203.0.113.50 port 46081 ssh2
+Mar  9 11:01:48 web-01 sshd[20001]: Accepted password for root from 203.0.113.50 port 61234 ssh2
+Mar  9 11:06:34 web-01 sshd[3401]: Accepted publickey for bob from 198.51.100.22 port 50427 ssh2
+Mar  9 11:12:50 web-01 sshd[4891]: Accepted publickey for alice from 198.51.100.21 port 46909 ssh2
+Mar  9 11:13:20 web-01 sudo[3067]:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Mar  9 11:29:40 web-01 sshd[9064]: Accepted publickey for alice from 198.51.100.21 port 45932 ssh2
+Mar  9 11:30:10 web-01 sudo[9838]:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Mar  9 11:43:26 web-01 sshd[3865]: Accepted publickey for alice from 198.51.100.21 port 59884 ssh2
+Mar  9 12:00:00 web-01 sudo[3001]:      bob : TTY=pts/1 ; PWD=/home/bob ; USER=root ; COMMAND=/bin/bash
+Mar  9 12:02:00 web-01 sudo[3002]:   mallory : 3 incorrect password attempts ; TTY=pts/2 ; PWD=/home/mallory ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Mar  9 12:02:20 web-01 sudo[3003]:   mallory : 3 incorrect password attempts ; TTY=pts/2 ; PWD=/home/mallory ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Mar  9 12:02:40 web-01 sudo[3004]:   mallory : 3 incorrect password attempts ; TTY=pts/2 ; PWD=/home/mallory ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+Mar  9 12:05:00 web-01 CRON[4000]: pam_unix(cron:session): session opened for user root
+Mar  9 12:05:08 web-01 sshd[7775]: Accepted publickey for bob from 198.51.100.22 port 43074 ssh2
+Mar  9 12:05:38 web-01 sudo[6910]:    bob : TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Mar  9 12:30:06 web-01 sshd[5526]: Accepted publickey for bob from 198.51.100.22 port 43785 ssh2
+Mar  9 12:53:55 web-01 sshd[5980]: Accepted publickey for alice from 198.51.100.21 port 55243 ssh2
+Mar  9 13:11:41 web-01 sshd[3135]: Accepted publickey for bob from 198.51.100.22 port 58834 ssh2
+Mar  9 13:22:08 web-01 sshd[8009]: Accepted publickey for alice from 198.51.100.21 port 56027 ssh2
+Mar  9 13:32:12 web-01 sshd[8615]: Accepted publickey for bob from 198.51.100.22 port 52154 ssh2
+Mar  9 13:45:06 web-01 sshd[6483]: Accepted publickey for bob from 198.51.100.22 port 58400 ssh2
+Mar  9 13:58:55 web-01 sshd[6779]: Accepted publickey for bob from 198.51.100.22 port 59785 ssh2
+Mar  9 14:04:17 web-01 sshd[6856]: Accepted publickey for bob from 198.51.100.22 port 51436 ssh2
+Mar  9 14:10:18 web-01 sshd[2508]: Accepted publickey for alice from 198.51.100.21 port 51792 ssh2

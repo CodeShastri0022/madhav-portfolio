@@ -1,0 +1,29 @@
+# Example site-specific rules. Validate with: logsentry rules validate examples/rules
+# Load alongside the built-ins with:        logsentry scan --rules examples/rules ...
+
+id: local.admin_panel_from_outside
+title: Admin panel accessed from outside the office range
+kind: match
+severity: medium
+description: >
+  Requests to /admin from addresses other than the office NAT. Replace the list
+  with your own egress addresses.
+where:
+  event_type: http_request
+  path: {regex: '^/admin(/|$)'}
+  src_ip: {not_in: [198.51.100.21, 198.51.100.22, 198.51.100.23]}
+group_by: [src_ip]
+mitre: [T1190]
+---
+id: local.server_errors_burst
+title: Burst of server errors
+kind: threshold
+severity: low
+description: Many 5xx responses in a minute often accompany fuzzing or an outage.
+where:
+  event_type: http_request
+  status: {gte: 500}
+group_by: []
+window: 1m
+count: 20
+mitre: [T1499]

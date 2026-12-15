@@ -1,0 +1,23 @@
+"""Built-in detectors and the factory that wires them to a :class:`Config`."""
+
+from __future__ import annotations
+
+from ..config import Config
+from .base import Detector
+from .beacon import BeaconDetector
+from .dns_tunnel import DnsTunnelDetector
+from .portscan import PortScanDetector
+
+__all__ = ["BeaconDetector", "Detector", "DnsTunnelDetector", "PortScanDetector", "build_detectors"]
+
+
+def build_detectors(config: Config) -> list[Detector]:
+    """Instantiate every enabled detector with its configured thresholds."""
+    detectors: list[Detector] = []
+    if config.port_scan.enabled:
+        detectors.append(PortScanDetector(config.port_scan))
+    if config.dns_tunnel.enabled:
+        detectors.append(DnsTunnelDetector(config.dns_tunnel))
+    if config.beacon.enabled:
+        detectors.append(BeaconDetector(config.beacon))
+    return detectors

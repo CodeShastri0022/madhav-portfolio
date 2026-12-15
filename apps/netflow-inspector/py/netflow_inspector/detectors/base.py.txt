@@ -1,0 +1,26 @@
+"""The interface every detector implements."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
+from ..models import Alert, PacketRecord
+
+
+class Detector(ABC):
+    """A streaming detector.
+
+    The analyzer calls :meth:`observe` once per packet, in capture order, and
+    :meth:`finalize` once at the end. Detectors keep only the state they need,
+    so a capture is read in a single pass.
+    """
+
+    name: str = "detector"
+
+    @abstractmethod
+    def observe(self, packet: PacketRecord) -> None:
+        """Consume one packet."""
+
+    @abstractmethod
+    def finalize(self) -> list[Alert]:
+        """Return the alerts found across every observed packet."""

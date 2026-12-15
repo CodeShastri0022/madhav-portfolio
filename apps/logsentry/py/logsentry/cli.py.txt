@@ -1,0 +1,150 @@
+"""Command-line interface.
+
+logsentry scan --auth /var/log/auth.log --nginx /var/log/nginx/access.log
+logsentry rules list
+logsentry rules validate my-rules/
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from . import __version__
+from .engine import evaluate
+from .models import Event, Severity
+from .parsers import AuthLogParser, InputError, NginxAccessParser, read_events
+from .report import render_json, render_jsonl, render_text
+from .rules import RuleError, load_rules
+
+EXIT_OK, EXIT_ALERTS, EXIT_ERROR = 0, 1, 2
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="logsentry", description="Rule-based security detection for server logs.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument("-v", "--verbose", action="count", default=0, help="-v for info, -vv for debug logging")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    scan = sub.add_parser("scan", help="scan log files and report alerts")
+    scan.add_argument(
+        "--auth", type=Path, action="append", default=[], metavar="FILE", help="Linux auth log (repeatable)"
+    )
+    scan.add_argument(
+        "--nginx",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="FILE",
+        help="Nginx/Apache combined access log (repeatable)",
+    )
+    scan.add_argument(
+        "-r",
+        "--rules",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="extra rule file or directory (repeatable)",
+    )
+    scan.add_argument("--no-builtin", action="store_true", help="use only rules given with --rules")
+    scan.add_argument(
+        "--only", action="append", default=[], metavar="RULE_ID", help="run only these rule ids (repeatable)"
+    )
+    scan.add_argument("-f", "--format", choices=("text", "json", "jsonl"), default="text")
+    scan.add_argument("-o", "--output", type=Path, help="write the report to a file")
+    scan.add_argument(
+        "--fail-on", choices=[s.value for s in Severity], help="exit 1 if an alert at or above this severity fires"
+    )
+    scan.add_argument(
+        "--year",
+        type=int,
+        default=datetime.now(tz=UTC).year,
+        help="year for syslog timestamps that omit it (default: current year)",
+    )
+    scan.add_argument("--timezone", default="UTC", help="IANA zone for timestamps without an offset (default: UTC)")
+
+    rules = sub.add_parser("rules", help="inspect or validate rules")
+    rules_sub = rules.add_subparsers(dest="rules_command", required=True)
+    listing = rules_sub.add_parser("list", help="list loaded rules")
+    listing.add_argument("-r", "--rules", type=Path, action="append", default=[], metavar="PATH")
+    validate = rules_sub.add_parser("validate", help="check rule files without scanning")
+    validate.add_argument("paths", type=Path, nargs="+")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    level = {0: logging.WARNING, 1: logging.INFO}.get(args.verbose, logging.DEBUG)
+    logging.basicConfig(level=level, format="%(levelname)s %(message)s", stream=sys.stderr)
+    try:
+        if args.command == "rules":
+            return _rules_command(args)
+        return _scan(args)
+    except (RuleError, InputError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+
+def _scan(args: argparse.Namespace) -> int:
+    if not args.auth and not args.nginx:
+        print("error: give at least one log with --auth or --nginx", file=sys.stderr)
+        return EXIT_ERROR
+    try:
+        tz = ZoneInfo(args.timezone)
+    except (ZoneInfoNotFoundError, ValueError):
+        print(f"error: unknown time zone {args.timezone!r}", file=sys.stderr)
+        return EXIT_ERROR
+
+    rules = load_rules(args.rules, include_builtin=not args.no_builtin)
+    if args.only:
+        missing = set(args.only) - {r.id for r in rules}
+        if missing:
+            raise RuleError(f"unknown rule id(s): {', '.join(sorted(missing))}")
+        rules = [r for r in rules if r.id in set(args.only)]
+    if not rules:
+        raise RuleError("no rules loaded")
+
+    events: list[Event] = []
+    auth = AuthLogParser(year=args.year, tz=tz)
+    for path in args.auth:
+        events += read_events(path, auth)
+    nginx = NginxAccessParser()
+    for path in args.nginx:
+        events += read_events(path, nginx)
+
+    alerts = evaluate(rules, events)
+    if args.format == "json":
+        report = render_json(alerts, len(events), len(rules))
+    elif args.format == "jsonl":
+        report = render_jsonl(alerts)
+    else:
+        report = render_text(alerts, len(events), len(rules))
+    if args.output:
+        args.output.write_text(report, encoding="utf-8")
+    else:
+        sys.stdout.write(report)
+
+    if args.fail_on and any(a.severity.rank >= Severity(args.fail_on).rank for a in alerts):
+        return EXIT_ALERTS
+    return EXIT_OK
+
+
+def _rules_command(args: argparse.Namespace) -> int:
+    if args.rules_command == "validate":
+        rules = load_rules(args.paths, include_builtin=False)
+        print(f"ok: {len(rules)} rule(s) valid")
+        return EXIT_OK
+    for rule in load_rules(args.rules):
+        mitre = ",".join(rule.mitre) or "-"
+        print(f"{rule.id:<30} {rule.kind:<10} {rule.severity.value:<9} {mitre:<22} {rule.title}")
+    return EXIT_OK
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

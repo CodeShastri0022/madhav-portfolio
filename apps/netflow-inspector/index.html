@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetFlow Inspector</title>
+<meta name="claude:search" content="A network traffic analyser app: drop a pcap or pcapng capture and it shows packets over time, protocols, top talkers, flows and alerts for port scans, DNS tunnelling and C2 beaconing. It runs the netflow-inspector Python detectors in the browser with Pyodide. Deep green header with a timeline chart, white report sections below. Similar to a lightweight Wireshark summary or an intrusion detection report.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#fff,#0f1715);--ink:light-dark(#13201d,#e4eee9);--mute:light-dark(#56645f,#98a8a2);--line:light-dark(#dfe5e2,#26332f);--panel:light-dark(#f4f7f5,#16211e);--bar:light-dark(#00463c,#7fd1b9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:14px}h3{font-size:17px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{background:var(--g);color:var(--lime)}
+header .wrap{padding-top:28px;padding-bottom:24px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+header p{margin:10px 0 0;max-width:62ch;color:#cfe3d9}
+#drop{border:2px dashed #7fb8a6;border-radius:12px;padding:16px;display:grid;gap:10px;background:#00382f}
+#drop.over{border-color:var(--lime);background:#004d42}
+#drop label{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #7fb8a6;background:transparent;color:inherit;cursor:pointer}
+header button{color:var(--lime)}
+button:hover{background:rgba(127,184,166,.18)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.on{background:var(--lime);color:var(--g);border-color:var(--lime)}
+#status{font-size:14px;color:#cfe3d9;min-height:1.4em}
+#status.err{color:#ffb3a7}
+.chart{margin-top:22px;position:relative}
+#tl{width:100%;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#cfe3d9;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:#1d6457;margin-top:18px;border-radius:10px;overflow:hidden}
+.figs div{background:var(--g);padding:12px 14px}
+.figs b{display:block;font:700 clamp(24px,3vw,32px) "Inter Tight",sans-serif;color:#fff}
+.figs span{font-size:13px;color:#cfe3d9}
+.figs .hot b{color:var(--coral)}
+main section{padding:34px 0;border-bottom:1px solid var(--line)}
+.alerts{display:grid;gap:14px}
+.alert{border:1px solid var(--line);border-left:6px solid var(--coral);border-radius:10px;padding:16px;background:var(--panel)}
+.alert.medium{border-left-color:#f0a030}.alert.low{border-left-color:#7fb8a6}
+.alert h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sev{font:600 12px Inter;padding:3px 8px;border-radius:99px;background:var(--coral);color:#fff}
+.alert.medium .sev{background:#c77700}.alert.low .sev{background:#2d7a68}
+.alert p{margin:8px 0}
+.meta{font-size:14px;color:var(--mute)}
+.ev{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
+.ev code{background:light-dark(#e7eeea,#0c1311);padding:1px 6px;border-radius:4px}
+.none{padding:18px;border-radius:10px;background:var(--panel);color:var(--mute)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:900px){.three{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--bar);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:300px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+main button{border-color:var(--line);color:var(--ink)}
+main button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:520px}
+details summary{cursor:pointer;font:700 20px "Inter Tight",sans-serif;min-height:44px;display:flex;align-items:center}
+footer{padding:26px 0 40px;font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>NetFlow Inspector</h1>
+    <p>Drop a packet capture to see who talked to whom and whether it looks like a port scan, DNS tunnelling or C2 beaconing. The project's own Python detectors run inside this page; your file never leaves the browser.</p>
+   </div>
+   <div id="drop">
+    <label for="file">Open a .pcap or .pcapng file</label>
+    <input id="file" type="file" accept=".pcap,.pcapng,.cap,application/vnd.tcpdump.pcap">
+    <div class="chips" id="samples"></div>
+    <div id="status" role="status">Starting Python in the browser…</div>
+   </div>
+  </div>
+  <div class="chart">
+   <svg id="tl" role="img" aria-label="Packets over time"></svg>
+   <div class="legend" id="legend"></div>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+<main class="wrap">
+ <section><h2 id="alerts-h">Alerts</h2><div class="alerts" id="alerts"></div></section>
+ <section class="three">
+  <div><h2>Protocols</h2><div id="protos"></div></div>
+  <div><h2>Top talkers</h2><div id="talkers"></div></div>
+  <div><h2>Top services</h2><div id="services"></div></div>
+ </section>
+ <section><h2>Largest flows</h2><div class="scroll"><table id="flows"></table></div></section>
+ <section>
+  <details id="cfg">
+   <summary>Detection thresholds</summary>
+   <p class="meta">The tool's TOML settings. Lower a threshold to make a detector more sensitive, then run again.</p>
+   <textarea id="toml" spellcheck="false" aria-label="Detector settings in TOML"></textarea>
+   <div class="bar"><button id="rerun">Run again with these settings</button><button id="reset">Restore defaults</button></div>
+  </details>
+ </section>
+ <section>
+  <h2>Report</h2>
+  <div class="bar" id="tabs"><button data-k="text" class="on">Text</button><button data-k="json">JSON</button><button id="copy">Copy</button></div>
+  <pre id="report"></pre>
+ </section>
+ <footer id="foot">Runs <a href="https://github.com/CodeShastri0022/netflow-inspector">netflow-inspector</a> with Pyodide. Sample captures are synthetic, generated by the project's own script with documentation-range addresses.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SAMPLES=[['mixed.pcap','Mixed'],['port_scan.pcap','Port scan'],['dns_tunnel.pcap','DNS tunnel'],['beacon.pcap','Beacon'],['benign.pcap','Benign']];
+const PY=['netflow_inspector/__init__.py','netflow_inspector/analyzer.py','netflow_inspector/config.py','netflow_inspector/flows.py','netflow_inspector/models.py','netflow_inspector/report.py','netflow_inspector/stats.py','netflow_inspector/detectors/__init__.py','netflow_inspector/detectors/base.py','netflow_inspector/detectors/beacon.py','netflow_inspector/detectors/dns_tunnel.py','netflow_inspector/detectors/portscan.py','pcap_reader.py','webapp.py'];
+const COLORS={TCP:'#e6f5c8',UDP:'#7fd1b9',ICMP:'#f2c14e',OTHER:'#9fb3ad'};
+let samples=null,py=null,run=null,last=null,lastBytes=null,lastName='',defaults='',view='text';
+const status=(t,err)=>{$('status').textContent=t;$('status').className=err?'err':''};
+const human=n=>{let u=['B','KiB','MiB','GiB'],i=0;while(n>=1024&&i<3){n/=1024;i++}return i?n.toFixed(1)+' '+u[i]:n+' B'};
+const utc=t=>new Date(t*1000).toISOString().replace('T',' ').slice(0,19)+' UTC';
+const nf=n=>n.toLocaleString('en');
+
+$('samples').innerHTML=SAMPLES.map(([f,l])=>`<button data-f="${f}">${l}</button>`).join('');
+
+async function boot(){
+  try{
+    py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/'});
+    status('Loading the detectors…');
+    py.FS.mkdirTree('/app/netflow_inspector/detectors');
+    const texts=await Promise.all(PY.map(p=>fetch('py/'+p+'.txt').then(r=>{if(!r.ok)throw new Error('missing '+p);return r.text()})));
+    PY.forEach((p,i)=>py.FS.writeFile('/app/'+p,texts[i]));
+    defaults=await fetch('netflow-inspector.toml.txt').then(r=>r.text());
+    let saved=null;try{saved=localStorage.getItem('nfi-toml')}catch(e){}
+    $('toml').value=saved??defaults;
+    py.runPython("import sys; sys.path.insert(0,'/app'); import webapp");
+    run=py.globals.get('webapp').run;
+    loadSample('mixed.pcap');
+  }catch(e){status('Could not start Python: '+e.message,true)}
+}
+
+async function loadSample(f){
+  status('Fetching sample '+f+'…');
+  if(!samples)samples=await fetch('samples.json').then(r=>r.json());
+  analyse(Uint8Array.from(atob(samples[f]),c=>c.charCodeAt(0)),f);
+}
+
+function analyse(bytes,name){
+  if(!run){status('Python is still loading…');return}
+  lastBytes=bytes;lastName=name;
+  document.querySelectorAll('#samples button').forEach(b=>b.classList.toggle('on',b.dataset.f===name));
+  status('Analysing '+name+' ('+human(bytes.length)+')…');
+  setTimeout(()=>{
+    const t0=performance.now();
+    let out;
+    try{out=JSON.parse(run(bytes,name,$('toml').value))}
+    catch(e){status('Analysis failed: '+e.message,true);return}
+    if(out.error){status(name+': '+out.error,true);return}
+    last=out;render();
+    status(`${name}: analysed in ${((performance.now()-t0)/1000).toFixed(2)} s with netflow-inspector ${out.version}`);
+  },30);
+}
+
+function render(){
+  const r=last.result,s=r.summary;
+  const alerts=r.alerts;
+  $('figs').innerHTML=[[nf(s.packets),'packets'],[human(s.bytes),'IP bytes'],[nf(r.flow_count),'flows'],[s.duration_s.toFixed(1)+' s','capture window'],[alerts.length,alerts.length===1?'alert':'alerts',alerts.length?'hot':'']]
+    .map(([v,l,c])=>`<div class="${c||''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('alerts-h').textContent=`Alerts (${alerts.length})`;
+  $('alerts').innerHTML=alerts.length?alerts.map(a=>`<article class="alert ${esc(a.severity)}">
+    <h3><span class="sev">${esc(a.severity.toUpperCase())}</span>${esc(a.title)}${a.mitre_technique?` <a class="meta" href="https://attack.mitre.org/techniques/${esc(a.mitre_technique.replace('.','/'))}/">${esc(a.mitre_technique)}</a>`:''}</h3>
+    <p>${esc(a.description)}</p>
+    <div class="meta">${esc(utc(a.first_seen))} to ${esc(utc(a.last_seen))} · source ${esc(a.source)} · detector ${esc(a.detector)}</div>
+    <div class="ev">${Object.entries(a.evidence).map(([k,v])=>`<span>${esc(k)} <code>${esc(Array.isArray(v)?v.slice(0,4).join(', ')+(v.length>4?' …':''):v)}</code></span>`).join('')}</div>
+  </article>`).join(''):'<div class="none">No detector fired on this capture.</div>';
+  const bars=(rows)=>{const m=Math.max(...rows.map(x=>x[1]),1);return rows.map(([k,v,lab])=>`<div class="row"><span class="t" title="${esc(k)}">${esc(k)}</span><span class="track"><i style="width:${(100*v/m).toFixed(1)}%"></i></span><span>${esc(lab)}</span></div>`).join('')||'<div class="none">None</div>'};
+  $('protos').innerHTML=bars(Object.entries(s.transport).map(([k,v])=>[k,v.packets,`${nf(v.packets)} pkts`]));
+  $('talkers').innerHTML=bars(s.top_talkers.map(t=>[t.address,t.bytes,human(t.bytes)]));
+  $('services').innerHTML=bars(r.top_services.map(t=>[t.service,t.flows,`${nf(t.flows)} flows`]));
+  $('flows').innerHTML='<thead><tr><th>Proto</th><th>Initiator</th><th>Responder</th><th class="n">Packets</th><th class="n">Bytes</th><th class="n">Duration</th></tr></thead><tbody>'+
+    r.top_flows.map(f=>`<tr><td>${esc(f.transport)}</td><td>${esc(f.initiator)}</td><td>${esc(f.responder)}</td><td class="n">${nf(f.packets)}</td><td class="n">${human(f.bytes)}</td><td class="n">${f.duration_s.toFixed(1)} s</td></tr>`).join('')+'</tbody>';
+  showReport();drawTimeline();
+}
+
+function drawTimeline(){
+  const svg=$('tl');if(!last)return;
+  const al=last.result.alerts,lane=20;
+  const W=svg.clientWidth||800,L=44,R=10,T=24+lane*al.length,B=26,H=T+210;
+  const tl=last.timeline,keys=Object.keys(tl.series),n=tl.series[keys[0]].length;
+  const tot=Array.from({length:n},(_,i)=>keys.reduce((a,k)=>a+tl.series[k][i],0));
+  const max=Math.max(...tot,1),bw=(W-L-R)/n,y=v=>T+(H-T-B)*(1-v/max);
+  const x=t=>L+(W-L-R)*((t-tl.start)/Math.max(tl.end-tl.start,1e-6));
+  let g='';
+  al.forEach((a,j)=>{
+    const x1=x(a.first_seen),x2=Math.max(x(a.last_seen),x1+4),yy=20+j*lane;
+    const lab=esc(a.title),lw=a.title.length*6.8,inside=x2-x1>lw+12,right=x2+6+lw<W;
+    g+=`<rect x="${x1}" y="${yy}" width="${x2-x1}" height="${inside?14:10}" rx="3" fill="#ff6f59"/><line x1="${x1}" x2="${x1}" y1="${yy}" y2="${H-B}" stroke="#ff6f59" stroke-dasharray="3 3" opacity=".7"/>`+
+       `<text x="${inside?x1+6:right?x2+6:x1-6}" y="${yy+(inside?11:9)}" text-anchor="${inside||right?'start':'end'}" fill="${inside?'#2a0d07':'#ffb3a7'}" font-size="12" font-weight="${inside?600:400}">${lab}</text>`;
+  });
+  for(let i=0;i<n;i++){let acc=0;for(const k of keys){const v=tl.series[k][i];if(!v)continue;g+=`<rect x="${L+i*bw+.5}" y="${y(acc+v)}" width="${Math.max(bw-1,1)}" height="${y(acc)-y(acc+v)}" fill="${COLORS[k]||'#ccc'}"/>`;acc+=v}}
+  const ticks=[0,max/2,max].map(v=>Math.round(v));
+  g+=ticks.map(v=>`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" fill="#cfe3d9" font-size="12">${v}</text>`).join('');
+  g+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#7fb8a6"/>`;
+  g+=`<text x="${L}" y="${H-6}" fill="#cfe3d9" font-size="12">${esc(utc(tl.start))}</text><text x="${W-R}" y="${H-6}" text-anchor="end" fill="#cfe3d9" font-size="12">${esc(utc(tl.end))}</text>`;
+  g+=`<text x="${W-R}" y="12" text-anchor="end" fill="#cfe3d9" font-size="12">packets per ${tl.width<1?(tl.width*1000).toFixed(0)+' ms':tl.width.toFixed(1)+' s'}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=g;
+  $('legend').innerHTML=keys.map(k=>`<span><i style="background:${COLORS[k]||'#ccc'}"></i>${esc(k)}</span>`).join('')+(last.result.alerts.length?'<span><i style="background:#ff6f59"></i>alert window</span>':'');
+}
+const ro=new ResizeObserver(drawTimeline);ro.observe($('tl'));
+
+function showReport(){if(last)$('report').textContent=view==='json'?last.json:last.text}
+
+$('samples').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadSample(b.dataset.f)});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f)analyse(new Uint8Array(await f.arrayBuffer()),f.name)});
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)analyse(new Uint8Array(await f.arrayBuffer()),f.name)});
+$('tabs').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='copy'){try{await navigator.clipboard.writeText($('report').textContent);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500);return}
+  view=b.dataset.k;document.querySelectorAll('#tabs [data-k]').forEach(x=>x.classList.toggle('on',x===b));showReport();
+});
+$('rerun').addEventListener('click',()=>{try{localStorage.setItem('nfi-toml',$('toml').value)}catch(e){}if(lastBytes)analyse(lastBytes,lastName)});
+$('reset').addEventListener('click',()=>{$('toml').value=defaults;try{localStorage.removeItem('nfi-toml')}catch(e){}if(lastBytes)analyse(lastBytes,lastName)});
+boot();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+# SSH authentication detections for Linux auth logs.
+
+id: ssh.bruteforce
+title: SSH brute-force attempt
+kind: threshold
+severity: medium
+description: >
+  Many failed SSH logins from one address in a short time. Typical of automated
+  password guessing against exposed SSH servers.
+where:
+  event_type: {in: [ssh_failed_password, ssh_invalid_user]}
+group_by: [src_ip]
+window: 5m
+count: 10
+mitre: [T1110.001]
+false_positives:
+  - A user or script retrying with a wrong or expired password.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+---
+id: ssh.password_spray
+title: SSH password spraying
+kind: threshold
+severity: high
+description: >
+  One address trying many different user names. Spraying tries a few common
+  passwords across many accounts to stay under per-account lockout limits.
+where:
+  event_type: {in: [ssh_failed_password, ssh_invalid_user]}
+group_by: [src_ip]
+distinct: user
+window: 10m
+count: 5
+mitre: [T1110.003]
+false_positives:
+  - Jump hosts or bastions shared by several users behind one NAT address.
+references:
+  - https://attack.mitre.org/techniques/T1110/003/
+---
+id: ssh.success_after_failures
+title: SSH login succeeded after repeated failures
+kind: sequence
+severity: critical
+description: >
+  A successful SSH login from an address that had just failed repeatedly. This
+  is the point where a brute-force attempt may have found valid credentials.
+where:
+  event_type: {in: [ssh_failed_password, ssh_invalid_user]}
+then:
+  event_type: ssh_accepted
+group_by: [src_ip]
+window: 15m
+count: 5
+mitre: [T1110, T1078]
+false_positives:
+  - A legitimate user who mistyped their password several times.
+references:
+  - https://attack.mitre.org/techniques/T1078/
+---
+id: ssh.root_login
+title: Direct SSH login as root
+kind: match
+severity: medium
+description: >
+  Interactive root logins bypass per-user accountability. Most hardening
+  baselines set PermitRootLogin to no or prohibit-password.
+where:
+  event_type: ssh_accepted
+  user: root
+group_by: [src_ip]
+mitre: [T1078.003]
+false_positives:
+  - Break-glass access on systems where root login is an accepted policy.

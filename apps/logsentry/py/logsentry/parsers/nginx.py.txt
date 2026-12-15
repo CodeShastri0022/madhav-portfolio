@@ -1,0 +1,59 @@
+"""Parser for Nginx (and Apache) access logs in the default ``combined`` format.
+
+203.0.113.9 - - [15/Dec/2026:10:00:01 +0530] "GET /index.html HTTP/1.1" 200 512 "-" "curl/8.5.0"
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime
+from urllib.parse import unquote_plus
+
+from ..models import Event
+
+_COMBINED = re.compile(
+    r"^(?P<src_ip>\S+) \S+ (?P<remote_user>\S+) \[(?P<ts>[^\]]+)\] "
+    r'"(?P<request>[^"]*)" (?P<status>\d{3}) (?P<bytes>\d+|-)'
+    r'(?: "(?P<referer>[^"]*)" "(?P<user_agent>[^"]*)")?'
+)
+_REQUEST = re.compile(r"^(?P<method>[A-Z]+) (?P<target>\S+)(?: (?P<protocol>HTTP/[\d.]+))?$")
+
+
+class NginxAccessParser:
+    source = "nginx"
+
+    def parse(self, line: str, origin: str = "") -> Event | None:
+        match = _COMBINED.match(line)
+        if match is None:
+            return None
+        try:
+            timestamp = datetime.strptime(match["ts"], "%d/%b/%Y:%H:%M:%S %z")
+        except ValueError:
+            return None
+
+        fields: dict[str, object] = {
+            "src_ip": match["src_ip"],
+            "status": int(match["status"]),
+            "bytes": 0 if match["bytes"] == "-" else int(match["bytes"]),
+            "referer": match["referer"] or "",
+            "user_agent": match["user_agent"] or "",
+            "request": match["request"],
+        }
+        if match["remote_user"] != "-":
+            fields["user"] = match["remote_user"]
+
+        request = _REQUEST.match(match["request"])
+        if request:
+            target = request["target"]
+            path, _, query = target.partition("?")
+            fields |= {
+                "method": request["method"],
+                "path": path,
+                "query": query,
+                # Decoded form for pattern matching: attackers URL-encode payloads.
+                "target_decoded": unquote_plus(target),
+            }
+        else:
+            # Raw binary or malformed requests are themselves a scanning signal.
+            fields |= {"method": "", "path": "", "query": "", "target_decoded": match["request"]}
+        return Event(timestamp, self.source, "http_request", fields, line, origin)

@@ -1,0 +1,80 @@
+"""Normalised events and alerts.
+
+Parsers turn raw log lines into :class:`Event` objects with a common shape, so
+detection rules can be written once against field names rather than log formats.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import StrEnum
+from typing import Any
+
+
+class Severity(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+    @property
+    def rank(self) -> int:
+        return list(Severity).index(self)
+
+
+@dataclass(frozen=True, slots=True)
+class Event:
+    """One normalised log event.
+
+    Attributes:
+        timestamp: Timezone-aware time of the event.
+        source: Log family that produced it, such as ``"auth"`` or ``"nginx"``.
+        event_type: What happened, such as ``"ssh_failed_password"`` or ``"http_request"``.
+        fields: Extracted values (``src_ip``, ``user``, ``path``, ``status`` and so on).
+        raw: The original line, kept for evidence.
+        origin: ``file:line`` the event came from.
+    """
+
+    timestamp: datetime
+    source: str
+    event_type: str
+    fields: dict[str, Any] = field(default_factory=dict)
+    raw: str = ""
+    origin: str = ""
+
+    def get(self, name: str) -> Any:
+        """Look up a field by name; ``event_type``, ``source`` and ``host`` style keys included."""
+        if name == "event_type":
+            return self.event_type
+        if name == "source":
+            return self.source
+        return self.fields.get(name)
+
+
+@dataclass(slots=True)
+class Alert:
+    rule_id: str
+    title: str
+    severity: Severity
+    description: str
+    group: dict[str, Any]
+    first_seen: datetime
+    last_seen: datetime
+    event_count: int
+    mitre: list[str] = field(default_factory=list)
+    evidence: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "rule_id": self.rule_id,
+            "title": self.title,
+            "severity": self.severity.value,
+            "description": self.description,
+            "group": self.group,
+            "first_seen": self.first_seen.isoformat(),
+            "last_seen": self.last_seen.isoformat(),
+            "event_count": self.event_count,
+            "mitre": self.mitre,
+            "evidence": self.evidence,
+        }

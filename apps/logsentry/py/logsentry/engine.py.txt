@@ -1,0 +1,131 @@
+"""Evaluate rules against a time-ordered list of events."""
+
+from __future__ import annotations
+
+from collections import Counter, deque
+from collections.abc import Iterable, Sequence
+from typing import Any
+
+from .models import Alert, Event
+from .rules import Rule
+
+MAX_EVIDENCE_LINES = 5
+GroupKey = tuple[Any, ...]
+
+
+def evaluate(rules: Sequence[Rule], events: Iterable[Event]) -> list[Alert]:
+    """Run every rule over ``events`` and return alerts, most severe first."""
+    ordered = sorted(events, key=lambda e: e.timestamp)
+    alerts: list[Alert] = []
+    for rule in rules:
+        match rule.kind:
+            case "match":
+                alerts += _match(rule, ordered)
+            case "threshold":
+                alerts += _threshold(rule, ordered)
+            case "sequence":
+                alerts += _sequence(rule, ordered)
+    alerts.sort(key=lambda a: (-a.severity.rank, a.first_seen, a.rule_id))
+    return alerts
+
+
+def _group_key(rule: Rule, event: Event) -> GroupKey | None:
+    key = tuple(event.get(name) for name in rule.group_by)
+    return None if any(value is None for value in key) else key
+
+
+def _group(rule: Rule, events: Iterable[Event]) -> dict[GroupKey, list[Event]]:
+    groups: dict[GroupKey, list[Event]] = {}
+    for event in events:
+        key = _group_key(rule, event)
+        if key is not None:
+            groups.setdefault(key, []).append(event)
+    return groups
+
+
+def _alert(rule: Rule, key: GroupKey, events: list[Event], summary: str) -> Alert:
+    group = dict(zip(rule.group_by, key, strict=True))
+    subject = ", ".join(f"{k}={v}" for k, v in group.items())
+    return Alert(
+        rule_id=rule.id,
+        title=rule.title,
+        severity=rule.severity,
+        description=f"{summary} ({subject})" if subject else summary,
+        group=group,
+        first_seen=events[0].timestamp,
+        last_seen=events[-1].timestamp,
+        event_count=len(events),
+        mitre=list(rule.mitre),
+        evidence=[f"{e.origin}: {e.raw}" for e in events[:MAX_EVIDENCE_LINES]],
+    )
+
+
+def _match(rule: Rule, events: list[Event]) -> list[Alert]:
+    groups = _group(rule, (e for e in events if rule.where.test(e)))
+    return [
+        _alert(rule, key, hits, f"{len(hits)} matching event{'s' if len(hits) != 1 else ''}")
+        for key, hits in groups.items()
+    ]
+
+
+def _threshold(rule: Rule, events: list[Event]) -> list[Alert]:
+    if rule.window is None:
+        raise ValueError(f"threshold rule {rule.id} has no window")
+    alerts = []
+    for key, hits in _group(rule, (e for e in events if rule.where.test(e))).items():
+        left = 0
+        distinct: Counter[Any] = Counter()
+        peak = 0
+        for right, event in enumerate(hits):  # two-pointer sliding window
+            if rule.distinct:
+                distinct[event.get(rule.distinct)] += 1
+            while event.timestamp - hits[left].timestamp > rule.window:
+                if rule.distinct:
+                    old = hits[left].get(rule.distinct)
+                    distinct[old] -= 1
+                    if distinct[old] == 0:
+                        del distinct[old]
+                left += 1
+            value = len(distinct) if rule.distinct else right - left + 1
+            peak = max(peak, value)
+        if peak < rule.count:
+            continue
+        measure = f"distinct {rule.distinct} values" if rule.distinct else "events"
+        summary = f"{peak} {measure} within {_fmt(rule.window)} (threshold {rule.count}); {len(hits)} events in total"
+        alert = _alert(rule, key, hits, summary)
+        if rule.distinct:
+            alert.evidence.append(
+                f"{rule.distinct}: " + ", ".join(sorted({str(h.get(rule.distinct)) for h in hits})[:20])
+            )
+        alerts.append(alert)
+    return alerts
+
+
+def _sequence(rule: Rule, events: list[Event]) -> list[Alert]:
+    if rule.window is None or rule.then is None:
+        raise ValueError(f"sequence rule {rule.id} needs window and then")
+    alerts = []
+    relevant = (e for e in events if rule.where.test(e) or rule.then.test(e))
+    for key, stream in _group(rule, relevant).items():
+        preceding: deque[Event] = deque()
+        for event in stream:
+            while preceding and event.timestamp - preceding[0].timestamp > rule.window:
+                preceding.popleft()
+            if rule.then.test(event) and len(preceding) >= rule.count:
+                chain = [*preceding, event]
+                summary = f"{len(preceding)} matching events followed by {event.event_type} within {_fmt(rule.window)}"
+                alert = _alert(rule, key, chain, summary)
+                alert.evidence = [f"{e.origin}: {e.raw}" for e in chain[-(MAX_EVIDENCE_LINES - 1) :]]
+                alerts.append(alert)
+                break  # one alert per group is enough to act on
+            if rule.where.test(event):
+                preceding.append(event)
+    return alerts
+
+
+def _fmt(window: Any) -> str:
+    seconds = int(window.total_seconds())
+    for unit, size in (("d", 86400), ("h", 3600), ("m", 60)):
+        if seconds % size == 0:
+            return f"{seconds // size}{unit}"
+    return f"{seconds}s"

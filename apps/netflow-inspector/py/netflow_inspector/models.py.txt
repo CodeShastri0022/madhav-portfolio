@@ -1,0 +1,93 @@
+"""Core data structures shared across the package.
+
+Everything downstream of the PCAP reader works on these plain dataclasses, so the
+detectors and the flow engine can be tested without Scapy or a capture file.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+
+class Transport(StrEnum):
+    """Transport-layer protocol of a packet."""
+
+    TCP = "TCP"
+    UDP = "UDP"
+    ICMP = "ICMP"
+    OTHER = "OTHER"
+
+
+class Severity(StrEnum):
+    """Alert severity, ordered from least to most urgent."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+    @property
+    def rank(self) -> int:
+        return {"low": 0, "medium": 1, "high": 2}[self.value]
+
+
+@dataclass(frozen=True, slots=True)
+class PacketRecord:
+    """A single IP packet reduced to the fields the analysis needs.
+
+    Attributes:
+        timestamp: Capture time in seconds since the epoch.
+        src: Source IP address (IPv4 or IPv6, as text).
+        dst: Destination IP address.
+        transport: Transport protocol.
+        sport: Source port, or ``None`` for portless protocols.
+        dport: Destination port, or ``None`` for portless protocols.
+        length: Length of the IP packet in bytes.
+        tcp_flags: TCP flag string as rendered by Scapy (for example ``"S"`` or
+            ``"PA"``); empty for non-TCP packets.
+        dns_query: The first queried name for DNS requests, without the
+            trailing dot; ``None`` otherwise.
+    """
+
+    timestamp: float
+    src: str
+    dst: str
+    transport: Transport
+    sport: int | None
+    dport: int | None
+    length: int
+    tcp_flags: str = ""
+    dns_query: str | None = None
+
+    @property
+    def is_tcp_syn(self) -> bool:
+        """True for a connection-opening SYN (SYN set, ACK not set)."""
+        return self.transport is Transport.TCP and "S" in self.tcp_flags and "A" not in self.tcp_flags
+
+
+@dataclass(slots=True)
+class Alert:
+    """A finding produced by a detector."""
+
+    detector: str
+    severity: Severity
+    title: str
+    source: str
+    description: str
+    first_seen: float
+    last_seen: float
+    mitre_technique: str | None = None
+    evidence: dict[str, object] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "detector": self.detector,
+            "severity": self.severity.value,
+            "title": self.title,
+            "source": self.source,
+            "description": self.description,
+            "first_seen": self.first_seen,
+            "last_seen": self.last_seen,
+            "mitre_technique": self.mitre_technique,
+            "evidence": self.evidence,
+        }

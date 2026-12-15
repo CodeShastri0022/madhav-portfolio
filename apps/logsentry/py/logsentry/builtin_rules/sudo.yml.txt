@@ -1,0 +1,33 @@
+# Privilege use via sudo.
+
+id: sudo.root_shell
+title: Root shell or interpreter spawned via sudo
+kind: match
+severity: high
+description: >
+  sudo used to start an interactive shell or a script interpreter as root,
+  which leaves no per-command audit trail for what follows.
+where:
+  event_type: sudo_command
+  target_user: root
+  command: {regex: '(^|/)(ba|z|da|k|c)?sh(\s+-[a-z]*i|\s*$)|(^|/)su(\s|$)|(^|/)python[0-9.]*\s+-c|(^|/)perl\s+-e|(^|/)(vi|vim|less|find|awk)\s'}
+group_by: [user, host]
+mitre: [T1548.003, T1059.004]
+false_positives:
+  - Administrators who routinely work in a root shell; tune with not_in on user.
+references:
+  - https://gtfobins.github.io/
+---
+id: sudo.auth_failures
+title: Repeated sudo failures
+kind: threshold
+severity: medium
+description: >
+  A user repeatedly failing sudo authentication, or running commands they are
+  not allowed to. Can indicate a compromised account probing for privileges.
+where:
+  event_type: sudo_failure
+group_by: [user, host]
+window: 10m
+count: 3
+mitre: [T1548.003]

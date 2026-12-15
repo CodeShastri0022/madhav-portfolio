@@ -1,0 +1,96 @@
+"""Beaconing detection: connections repeated at a near-constant interval.
+
+Command-and-control implants usually call home on a timer. For every
+(source, destination, port, transport) channel this detector collects the start
+time of each connection and measures how regular the gaps are, using the
+coefficient of variation (standard deviation divided by mean). Human-driven
+traffic is bursty and scores high; a fixed timer scores close to zero.
+
+A connection start is a TCP SYN (without ACK). UDP has no handshake, so a UDP
+packet counts as a new event only after ``udp_dedup_seconds`` of silence on the
+channel. DNS (port 53) is excluded because resolvers legitimately query on
+regular schedules.
+"""
+
+from __future__ import annotations
+
+import statistics
+from dataclasses import dataclass, field
+from itertools import pairwise
+
+from ..config import BeaconConfig
+from ..models import Alert, PacketRecord, Severity, Transport
+from .base import Detector
+
+Channel = tuple[str, str, int, str]
+
+
+@dataclass(slots=True)
+class _Channel:
+    starts: list[float] = field(default_factory=list)
+    last_packet: float | None = None
+
+
+class BeaconDetector(Detector):
+    name = "beacon"
+
+    def __init__(self, config: BeaconConfig | None = None) -> None:
+        self.config = config or BeaconConfig()
+        self._channels: dict[Channel, _Channel] = {}
+
+    def observe(self, packet: PacketRecord) -> None:
+        if packet.dport is None or packet.dport == 53:
+            return
+        if packet.transport is Transport.TCP:
+            if not packet.is_tcp_syn:
+                return
+        elif packet.transport is not Transport.UDP:
+            return
+        key = (packet.src, packet.dst, packet.dport, packet.transport.value)
+        channel = self._channels.setdefault(key, _Channel())
+        if packet.transport is Transport.TCP:
+            channel.starts.append(packet.timestamp)
+        else:
+            gap = None if channel.last_packet is None else packet.timestamp - channel.last_packet
+            if gap is None or gap > self.config.udp_dedup_seconds:
+                channel.starts.append(packet.timestamp)
+            channel.last_packet = packet.timestamp
+
+    def finalize(self) -> list[Alert]:
+        cfg = self.config
+        alerts: list[Alert] = []
+        for (src, dst, port, transport), channel in self._channels.items():
+            starts = sorted(channel.starts)
+            if len(starts) < cfg.min_events:
+                continue
+            gaps = [b - a for a, b in pairwise(starts)]
+            mean = statistics.fmean(gaps)
+            if mean < cfg.min_interval_seconds:
+                continue
+            jitter = statistics.pstdev(gaps) / mean
+            if jitter > cfg.max_jitter_ratio:
+                continue
+            alerts.append(
+                Alert(
+                    detector=self.name,
+                    severity=Severity.HIGH if len(starts) >= cfg.min_events * 3 else Severity.MEDIUM,
+                    title="Periodic beaconing",
+                    source=src,
+                    description=(
+                        f"{src} opened {len(starts)} {transport} connections to {dst}:{port} "
+                        f"every {mean:.1f}s on average (jitter {jitter:.1%})."
+                    ),
+                    first_seen=starts[0],
+                    last_seen=starts[-1],
+                    mitre_technique="T1071",
+                    evidence={
+                        "destination": dst,
+                        "port": port,
+                        "transport": transport,
+                        "connections": len(starts),
+                        "mean_interval_s": round(mean, 3),
+                        "jitter_ratio": round(jitter, 4),
+                    },
+                )
+            )
+        return alerts

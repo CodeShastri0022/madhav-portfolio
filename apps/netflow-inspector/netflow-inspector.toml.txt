@@ -1,0 +1,24 @@
+# Example threshold overrides. Every key is optional; omitted keys keep their defaults.
+# Run with: netflow-inspector analyze capture.pcap --config examples/netflow-inspector.toml
+
+top_n = 10
+
+[port_scan]
+enabled = true
+window_seconds = 60.0
+vertical_ports = 15      # distinct ports on one host from one source inside the window
+horizontal_hosts = 20    # distinct hosts on one port from one source inside the window
+
+[dns_tunnel]
+enabled = true
+min_unique_subdomains = 20
+min_mean_entropy = 3.5   # bits per character
+long_label_length = 50
+min_long_label_queries = 5
+
+[beacon]
+enabled = true
+min_events = 6
+min_interval_seconds = 5.0
+max_jitter_ratio = 0.15  # stdev / mean of the gaps between connections
+udp_dedup_seconds = 1.0

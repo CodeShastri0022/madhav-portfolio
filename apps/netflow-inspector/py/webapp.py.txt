@@ -1,0 +1,55 @@
+"""Glue between the browser page and the netflow-inspector package.
+
+Reads the capture with pcap_reader (standard library only), then calls the
+package's own analyze(), render_text() and render_json() unchanged.
+"""
+
+from __future__ import annotations
+
+import json
+import tomllib
+
+from netflow_inspector import __version__
+from netflow_inspector.analyzer import analyze
+from netflow_inspector.config import Config, ConfigError, config_from_mapping
+from netflow_inspector.report import render_json, render_text
+
+import pcap_reader
+
+
+def run(data: bytes, name: str, toml_text: str) -> str:
+    try:
+        config = config_from_mapping(tomllib.loads(toml_text)) if toml_text.strip() else Config()
+    except tomllib.TOMLDecodeError as exc:
+        return json.dumps({"error": f"settings: invalid TOML ({exc})"})
+    except ConfigError as exc:
+        return json.dumps({"error": f"settings: {exc}"})
+    try:
+        raw = data.to_bytes() if hasattr(data, "to_bytes") else bytes(data)
+        records = list(pcap_reader.read_bytes(raw))
+    except pcap_reader.CaptureError as exc:
+        return json.dumps({"error": str(exc)})
+    if not records:
+        return json.dumps({"error": "no IPv4 or IPv6 packets found in this file"})
+    result = analyze(iter(records), config)
+
+    # Packets over time by transport, for the timeline chart.
+    start, end = records[0].timestamp, records[0].timestamp
+    for r in records:
+        start, end = min(start, r.timestamp), max(end, r.timestamp)
+    bins = 90
+    width = max((end - start) / bins, 1e-6)
+    series: dict[str, list[int]] = {}
+    for r in records:
+        i = min(int((r.timestamp - start) / width), bins - 1)
+        series.setdefault(r.transport.value, [0] * bins)[i] += 1
+    return json.dumps(
+        {
+            "version": __version__,
+            "capture": name,
+            "result": result.to_dict(),
+            "text": render_text(result, name),
+            "json": render_json(result, name),
+            "timeline": {"start": start, "end": end, "width": width, "series": series},
+        }
+    )

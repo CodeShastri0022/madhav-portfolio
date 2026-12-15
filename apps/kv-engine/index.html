@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kv-engine playground</title>
+<meta name="claude:search" content="A Redis-style key-value server playground: type commands such as SET, GET, DEL and PING at a redis-cli style prompt and see the replies and the raw RESP bytes on the wire. It runs kv-engine's C++ protocol parser, command dispatcher and keyspace compiled to WebAssembly, with demos for pipelining, split reads and protocol errors. Dark terminal look with a wire inspector beside it.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15171a;--deep:#0d0f11;--ink:#e8e6e3;--mute:#9aa1a9;--line:#2a2e33;--acc:#4fb3ff;--ok:#8fd694;--err:#ff6b6b;--str:#f0c674}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:22px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{padding:28px 0 18px}
+header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.term{background:var(--deep);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;height:min(62vh,560px);min-height:380px}
+.bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok)}.dot.off{background:var(--err)}
+#out{flex:1;overflow-y:auto;padding:12px 14px;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#out .p{color:var(--acc)}#out .e{color:var(--err)}#out .s{color:var(--str)}#out .n{color:var(--ok)}#out .m{color:var(--mute)}
+form{display:flex;border-top:1px solid var(--line)}
+form label{padding:12px 0 12px 14px;font:14px "JetBrains Mono",monospace;color:var(--acc);white-space:nowrap}
+#cmd{flex:1;background:transparent;border:0;color:var(--ink);font:16px "JetBrains Mono",monospace;padding:10px 12px;min-height:48px}
+#cmd:focus{outline:none}form:focus-within{box-shadow:inset 0 0 0 2px var(--acc);border-radius:0 0 12px 12px}
+button{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:#1d2024;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#071521;border-color:var(--acc)}
+.side{display:grid;gap:16px;align-content:start}
+.panel{background:#1b1e22;border:1px solid var(--line);border-radius:12px;padding:14px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.figs b{display:block;font:700 26px "Inter Tight",sans-serif}.figs span{font-size:12px;color:var(--mute)}
+.wire{font:13px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;background:var(--deep);border-radius:8px;padding:10px;max-height:150px;overflow-y:auto}
+.wire i{color:var(--mute);font-style:normal}
+.lbl{font-size:13px;color:var(--mute);margin-top:10px}
+.demos{display:flex;flex-wrap:wrap;gap:8px}
+.mode{display:flex;gap:6px;margin-left:auto}
+.mode button{min-height:32px;padding:4px 10px;font-size:12px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}td code{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--acc)}
+.note{color:var(--mute);font-size:14px}
+footer{padding:20px 0 40px;font-size:14px;color:var(--mute)}footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <h1>kv-engine playground</h1>
+ <p>A Redis-protocol key-value server in C++20. Its RESP parser, command dispatcher and keyspace are compiled to WebAssembly and run here; this page stands in for the TCP connection and shows the exact bytes on the wire.</p>
+</header>
+<main class="wrap">
+ <div class="grid">
+  <div class="term">
+   <div class="bar"><span class="dot" id="dot"></span><span id="conn">loading…</span>
+    <span class="mode" role="group" aria-label="How commands are sent"><button id="m-resp" class="on" aria-pressed="true">Send as RESP array</button><button id="m-inline" aria-pressed="false">Send inline</button></span></div>
+   <div id="out" aria-live="polite"></div>
+   <form id="f"><label for="cmd">127.0.0.1:6380&gt;</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="SET user:1 madhav"></form>
+  </div>
+  <div class="side">
+   <div class="panel figs" id="figs"></div>
+   <div class="panel">
+    <h2>On the wire</h2>
+    <div class="lbl">Client sent</div><div class="wire" id="w-in"><i>nothing yet</i></div>
+    <div class="lbl">Server replied</div><div class="wire" id="w-out"><i>nothing yet</i></div>
+    <div class="lbl">Query buffer (parsed bytes waiting for the rest of a command)</div><div class="wire" id="w-buf"><i>empty</i></div>
+   </div>
+   <div class="panel">
+    <h2>Try</h2>
+    <div class="demos" id="demos"></div>
+   </div>
+  </div>
+ </div>
+ <section>
+  <h2>Supported commands (milestone 1)</h2>
+  <div class="scroll"><table>
+   <thead><tr><th>Command</th><th>Notes</th></tr></thead>
+   <tbody>
+    <tr><td><code>PING [message]</code>, <code>ECHO message</code></td><td></td></tr>
+    <tr><td><code>SET key value</code></td><td>Options (EX, PX, NX, XX) arrive with milestone 3 and return a syntax error for now.</td></tr>
+    <tr><td><code>GET key</code>, <code>DEL key [key …]</code>, <code>EXISTS key [key …]</code></td><td>Multi-key forms count as Redis does.</td></tr>
+    <tr><td><code>DBSIZE</code>, <code>FLUSHALL</code>, <code>FLUSHDB</code>, <code>QUIT</code></td><td>QUIT closes the connection; the page reconnects to the same keyspace.</td></tr>
+    <tr><td><code>CONFIG GET …</code>, <code>COMMAND …</code></td><td>Return empty arrays so that standard tools can connect.</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note">The keyspace is still std::unordered_map. Once milestone 2 (your own open-addressing hash table) is merged, rebuilding kv.wasm puts it in this playground unchanged, since the Store interface stays the same. Keys live in this tab's memory only and vanish on reload.</p>
+ </section>
+ <footer>Built from <a href="https://github.com/CodeShastri0022/kv-engine">kv-engine</a> v0.1.0 sources (resp.cpp, commands.cpp, store.cpp) with zig c++ for wasm32-wasi. The epoll server and socket code are not part of this build.</footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=new TextEncoder(),dec=new TextDecoder();
+let ex=null,mode='resp',sent=0,recv=0,count=0,hist=[],hi=0;
+const bytesToStr=s=>dec.decode(Uint8Array.from(s,c=>c.charCodeAt(0)));
+const show=s=>esc(s).replace(/\r\n/g,'<i>\\r\\n</i>\n').replace(/\r/g,'<i>\\r</i>').replace(/\n(?!$)/g,m=>m);
+
+function print(html){$('out').insertAdjacentHTML('beforeend',html+'\n');$('out').scrollTop=$('out').scrollHeight}
+
+// Decode one RESP reply into redis-cli style text.
+function pretty(r){
+  let i=0;
+  const line=()=>{const j=r.indexOf('\r\n',i);const s=r.slice(i,j);i=j+2;return s};
+  const val=(ind)=>{
+    const t=r[i++],s=line();
+    if(t==='+')return `<span class="n">${esc(s)}</span>`;
+    if(t==='-')return `<span class="e">(error) ${esc(s)}</span>`;
+    if(t===':')return `<span class="n">(integer) ${esc(s)}</span>`;
+    if(t==='$'){const n=+s;if(n<0)return '<span class="m">(nil)</span>';const b=r.slice(i,i+n);i+=n+2;return `<span class="s">"${esc(bytesToStr(b))}"</span>`}
+    if(t==='*'){const n=+s;if(n<=0)return '<span class="m">(empty array)</span>';let o=[];for(let k=0;k<n;k++)o.push(`${k+1}) `+val(ind+3));return o.join('\n'+' '.repeat(ind))}
+    return esc(s);
+  };
+  const out=[];while(i<r.length)out.push(val(0));return out.join('\n');
+}
+
+function feed(text){
+  const b=enc.encode(text),p=ex.kv_buffer(b.length);
+  new Uint8Array(ex.memory.buffer,p,b.length).set(b);
+  const rp=ex.kv_feed(b.length);
+  const res=JSON.parse(dec.decode(new Uint8Array(ex.memory.buffer,rp,ex.kv_result_len())));
+  sent+=b.length;
+  const replies=res.commands.map(c=>c.reply).join('');
+  recv+=replies.length;count+=res.commands.length;
+  $('w-in').innerHTML=show(text)||'<i>nothing</i>';
+  $('w-out').innerHTML=replies?show(replies):'<i>no reply yet</i>';
+  $('w-buf').innerHTML=res.pending?show(res.pending):'<i>empty</i>';
+  for(const c of res.commands)print(pretty(c.reply)||'<span class="m">(no reply)</span>');
+  if(!res.commands.length&&res.pending)print('<span class="m">… incomplete command, server is waiting for more bytes</span>');
+  if(res.error)print(`<span class="e">Protocol error: ${esc(res.error)}. The server closed the connection.</span>`);
+  if(res.closed){print('<span class="m">connection closed · reconnected to the same keyspace</span>');}
+  figs(res.dbsize);
+  return res;
+}
+
+function figs(db){$('figs').innerHTML=[[db,'keys'],[count,'commands'],[sent,'bytes in'],[recv,'bytes out']].map(([v,l])=>`<div><b>${v.toLocaleString('en')}</b><span>${l}</span></div>`).join('')}
+
+function words(line){const out=[];const re=/"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+)/g;let m;while(m=re.exec(line))out.push(m[1]!==undefined?m[1].replace(/\\(.)/g,'$1'):m[2]??m[3]);return out}
+function respArray(args){return `*${args.length}\r\n`+args.map(a=>`$${enc.encode(a).length}\r\n${a}\r\n`).join('')}
+
+function send(line){
+  if(!ex)return;
+  print(`<span class="p">127.0.0.1:6380&gt;</span> ${esc(line)}`);
+  if(mode==='inline')return feed(line+'\r\n');
+  const args=words(line);if(!args.length)return;
+  return feed(respArray(args));
+}
+
+const DEMOS=[
+ ['Quick tour',()=>['SET user:1 madhav','GET user:1','SET city "New Delhi"','EXISTS user:1 city nope','DEL user:1 user:2','DBSIZE'].forEach(send)],
+ ['Pipeline: 3 commands in one read',()=>{print('<span class="m"># three RESP commands arrive in a single recv()</span>');feed(respArray(['SET','a','1'])+respArray(['GET','a'])+respArray(['DEL','a']))}],
+ ['Split one command across reads',()=>{const s=respArray(['SET','greeting','hello world']);const parts=[s.slice(0,9),s.slice(9,26),s.slice(26)];print('<span class="m"># one SET arrives as three TCP segments</span>');parts.forEach((p,k)=>setTimeout(()=>feed(p),k*700))}],
+ ['Send a protocol error',()=>{print('<span class="m"># a malformed array header</span>');feed('*x\r\n')}],
+ ['Unknown command',()=>send('HELLO world')],
+ ['SET with EX (milestone 3)',()=>send('SET session abc EX 60')],
+];
+$('demos').innerHTML=DEMOS.map(([l],i)=>`<button data-i="${i}">${l}</button>`).join('');
+$('demos').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&ex)DEMOS[b.dataset.i][1]()});
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('cmd').value;if(!v.trim())return;hist.push(v);hi=hist.length;$('cmd').value='';send(v)});
+$('cmd').addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){hi--;$('cmd').value=hist[hi];e.preventDefault()}if(e.key==='ArrowDown'){hi=Math.min(hi+1,hist.length);$('cmd').value=hist[hi]??''}});
+for(const m of ['resp','inline'])$('m-'+m).addEventListener('click',()=>{mode=m;for(const k of ['resp','inline']){$('m-'+k).classList.toggle('on',k===m);$('m-'+k).setAttribute('aria-pressed',String(k===m))}print(`<span class="m"># now sending ${m==='resp'?'RESP arrays, as redis-cli does':'inline lines, as nc or telnet would'}</span>`)});
+
+(async()=>{
+  try{
+    const buf=await fetch('kv.wasm').then(r=>{if(!r.ok)throw new Error('kv.wasm '+r.status);return r.arrayBuffer()});
+    const wasi={fd_close:()=>0,fd_seek:()=>0,fd_write:()=>0};
+    const {instance}=await WebAssembly.instantiate(buf,{wasi_snapshot_preview1:wasi});
+    ex=instance.exports;ex._initialize();
+    $('conn').textContent='connected · kv-engine 0.1.0 (WebAssembly)';
+    print('<span class="m"># kv-engine is running in this tab. Type a command, or pick one under Try.</span>');
+    figs(0);
+    ['PING','SET user:1 madhav','GET user:1'].forEach(send);
+  }catch(err){$('dot').classList.add('off');$('conn').textContent='could not load the engine: '+err.message}
+})();
+}
+</script>
+</body>
+</html>

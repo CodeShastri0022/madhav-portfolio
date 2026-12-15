@@ -1,0 +1,90 @@
+"""Glue between the browser page and the logsentry package.
+
+Writes the chosen logs into Pyodide's in-memory file system and runs the
+package's real command line (logsentry.cli.main) on them, exactly as
+`logsentry scan` would on a server. Nothing here changes how rules match.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import shutil
+from datetime import UTC
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from logsentry import __version__, cli
+from logsentry.parsers import AuthLogParser, NginxAccessParser, read_events
+from logsentry.rules import RuleError, load_rules
+
+WORK = Path("/work")
+
+
+def _cli(argv: list[str]) -> tuple[int, str, str]:
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            code = cli.main(argv)
+        except SystemExit as exc:  # argparse errors
+            code = int(exc.code or 0)
+    return code, out.getvalue(), err.getvalue()
+
+
+def run(request_json: str) -> str:
+    req = json.loads(request_json)
+    shutil.rmtree(WORK, ignore_errors=True)
+    args: list[str] = []
+    files: dict[str, list[Path]] = {"auth": [], "nginx": []}
+    for kind in ("auth", "nginx"):
+        for i, item in enumerate(req.get(kind, [])):
+            folder = WORK / kind / str(i)
+            folder.mkdir(parents=True)
+            path = folder / Path(item["name"]).name
+            path.write_text(item["text"], encoding="utf-8")
+            files[kind].append(path)
+            args += [f"--{kind}", str(path)]
+    rule_paths: list[Path] = []
+    if req.get("custom_rules", "").strip() and req.get("use_custom"):
+        rule_file = WORK / "rules" / "custom.yml"
+        rule_file.parent.mkdir(parents=True)
+        rule_file.write_text(req["custom_rules"], encoding="utf-8")
+        rule_paths.append(rule_file)
+        args += ["--rules", str(rule_file)]
+    common = ["scan", *args, "--year", str(int(req["year"])), "--timezone", req["timezone"]]
+
+    try:
+        rules = load_rules(rule_paths)
+    except RuleError as exc:
+        return json.dumps({"error": f"rules: {exc}"})
+    rule_rows = [
+        {"id": r.id, "title": r.title, "kind": r.kind, "severity": r.severity.value, "mitre": r.mitre, "origin": r.origin}
+        for r in rules
+    ]
+
+    code, report_json, err = _cli([*common, "-f", "json"])
+    if code == cli.EXIT_ERROR or not report_json:
+        return json.dumps({"error": err.strip() or "scan failed", "rules": rule_rows})
+    _, report_text, _ = _cli([*common, "-f", "text"])
+    _, report_jsonl, _ = _cli([*common, "-f", "jsonl"])
+
+    # Events over time, for the timeline strip.
+    tz = ZoneInfo(req["timezone"])
+    stamps: list[tuple[float, str]] = []
+    parsers = {"auth": AuthLogParser(year=int(req["year"]), tz=tz), "nginx": NginxAccessParser()}
+    for kind, paths in files.items():
+        for path in paths:
+            stamps += [(e.timestamp.astimezone(UTC).timestamp(), kind) for e in read_events(path, parsers[kind])]
+
+    return json.dumps(
+        {
+            "version": __version__,
+            "report": json.loads(report_json),
+            "text": report_text,
+            "jsonl": report_jsonl,
+            "warnings": [line for line in err.splitlines() if line.strip()],
+            "rules": rule_rows,
+            "stamps": stamps,
+        }
+    )

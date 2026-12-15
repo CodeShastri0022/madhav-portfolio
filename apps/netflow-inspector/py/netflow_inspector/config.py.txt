@@ -1,0 +1,121 @@
+"""Detector thresholds and how to load them from a TOML file.
+
+Defaults are deliberately conservative and are documented in ``docs/detections.md``.
+Every value can be overridden per environment with ``--config path.toml``.
+"""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass, field, fields, replace
+from pathlib import Path
+from typing import Any
+
+
+class ConfigError(ValueError):
+    """Raised for an unreadable or invalid configuration file."""
+
+
+@dataclass(frozen=True, slots=True)
+class PortScanConfig:
+    enabled: bool = True
+    window_seconds: float = 60.0
+    vertical_ports: int = 15
+    """Distinct destination ports on one host, from one source, within the window."""
+    horizontal_hosts: int = 20
+    """Distinct hosts probed on one port, from one source, within the window."""
+
+
+@dataclass(frozen=True, slots=True)
+class DnsTunnelConfig:
+    enabled: bool = True
+    min_unique_subdomains: int = 20
+    min_mean_entropy: float = 3.5
+    long_label_length: int = 50
+    min_long_label_queries: int = 5
+
+
+@dataclass(frozen=True, slots=True)
+class BeaconConfig:
+    enabled: bool = True
+    min_events: int = 6
+    min_interval_seconds: float = 5.0
+    max_jitter_ratio: float = 0.15
+    """Maximum coefficient of variation (stdev / mean) of the gaps between connections."""
+    udp_dedup_seconds: float = 1.0
+
+
+@dataclass(frozen=True, slots=True)
+class Config:
+    port_scan: PortScanConfig = field(default_factory=PortScanConfig)
+    dns_tunnel: DnsTunnelConfig = field(default_factory=DnsTunnelConfig)
+    beacon: BeaconConfig = field(default_factory=BeaconConfig)
+    top_n: int = 10
+
+    def validate(self) -> Config:
+        checks = [
+            (self.port_scan.window_seconds > 0, "port_scan.window_seconds must be > 0"),
+            (self.port_scan.vertical_ports >= 2, "port_scan.vertical_ports must be >= 2"),
+            (self.port_scan.horizontal_hosts >= 2, "port_scan.horizontal_hosts must be >= 2"),
+            (self.dns_tunnel.min_unique_subdomains >= 1, "dns_tunnel.min_unique_subdomains must be >= 1"),
+            (0 < self.dns_tunnel.min_mean_entropy <= 8, "dns_tunnel.min_mean_entropy must be in (0, 8]"),
+            (self.beacon.min_events >= 3, "beacon.min_events must be >= 3"),
+            (self.beacon.max_jitter_ratio >= 0, "beacon.max_jitter_ratio must be >= 0"),
+            (self.top_n >= 1, "top_n must be >= 1"),
+        ]
+        for ok, message in checks:
+            if not ok:
+                raise ConfigError(message)
+        return self
+
+
+_SECTIONS = {"port_scan": PortScanConfig, "dns_tunnel": DnsTunnelConfig, "beacon": BeaconConfig}
+
+
+def load_config(path: str | Path | None) -> Config:
+    """Load a :class:`Config` from TOML, falling back to defaults for missing keys."""
+    if path is None:
+        return Config()
+    try:
+        with Path(path).open("rb") as handle:
+            raw = tomllib.load(handle)
+    except FileNotFoundError as exc:
+        raise ConfigError(f"config file not found: {path}") from exc
+    except tomllib.TOMLDecodeError as exc:
+        raise ConfigError(f"invalid TOML in {path}: {exc}") from exc
+    return config_from_mapping(raw)
+
+
+def config_from_mapping(raw: dict[str, Any]) -> Config:
+    config = Config()
+    unknown = set(raw) - set(_SECTIONS) - {"top_n"}
+    if unknown:
+        raise ConfigError(f"unknown config keys: {', '.join(sorted(unknown))}")
+    if "top_n" in raw:
+        config = replace(config, top_n=_coerce(int, raw["top_n"], "top_n"))
+    for name, cls in _SECTIONS.items():
+        section = raw.get(name)
+        if section is None:
+            continue
+        if not isinstance(section, dict):
+            raise ConfigError(f"[{name}] must be a table")
+        allowed = {f.name: f for f in fields(cls)}
+        bad = set(section) - set(allowed)
+        if bad:
+            raise ConfigError(f"unknown keys in [{name}]: {', '.join(sorted(bad))}")
+        current = getattr(config, name)
+        updates = {key: _coerce(type(getattr(current, key)), value, f"{name}.{key}") for key, value in section.items()}
+        config = replace(config, **{name: replace(current, **updates)})
+    return config.validate()
+
+
+def _coerce(expected: type, value: Any, name: str) -> Any:
+    if expected is bool:
+        if not isinstance(value, bool):
+            raise ConfigError(f"{name} must be true or false")
+        return value
+    if expected is float and isinstance(value, int) and not isinstance(value, bool):
+        return float(value)
+    if not isinstance(value, expected) or isinstance(value, bool):
+        raise ConfigError(f"{name} must be of type {expected.__name__}")
+    return value

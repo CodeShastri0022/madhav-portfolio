@@ -1,0 +1,141 @@
+"""DNS tunnelling and exfiltration heuristics.
+
+Tunnelling tools encode data in the leftmost labels of queries to a domain the
+attacker controls. That produces many unique, high-entropy and often very long
+subdomains under one parent domain. This detector groups queries by
+(client, parent domain) and scores each group on those properties.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import Counter
+from dataclasses import dataclass, field
+
+from ..config import DnsTunnelConfig
+from ..models import Alert, PacketRecord, Severity
+from .base import Detector
+
+# Public suffixes with two labels that are common in Indian and global traffic.
+# A full Public Suffix List lookup is out of scope; see docs/detections.md.
+_TWO_LABEL_SUFFIXES = frozenset(
+    {
+        "co.in",
+        "net.in",
+        "org.in",
+        "gov.in",
+        "ac.in",
+        "edu.in",
+        "co.uk",
+        "org.uk",
+        "ac.uk",
+        "com.au",
+        "net.au",
+        "co.jp",
+        "com.br",
+        "com.cn",
+        "co.nz",
+        "co.za",
+    }
+)
+
+
+def shannon_entropy(text: str) -> float:
+    """Shannon entropy of ``text`` in bits per character (0.0 for empty text)."""
+    if not text:
+        return 0.0
+    counts = Counter(text)
+    total = len(text)
+    return -sum((n / total) * math.log2(n / total) for n in counts.values())
+
+
+def split_domain(qname: str) -> tuple[str, str]:
+    """Split a query name into (subdomain part, parent domain).
+
+    >>> split_domain("a1b2.data.example.co.in")
+    ('a1b2.data', 'example.co.in')
+    """
+    labels = [label for label in qname.lower().strip(".").split(".") if label]
+    if len(labels) < 2:
+        return "", ".".join(labels)
+    keep = 3 if ".".join(labels[-2:]) in _TWO_LABEL_SUFFIXES and len(labels) >= 3 else 2
+    return ".".join(labels[:-keep]), ".".join(labels[-keep:])
+
+
+@dataclass(slots=True)
+class _DomainStats:
+    queries: int = 0
+    subdomains: set[str] = field(default_factory=set)
+    entropy_sum: float = 0.0
+    longest_label: int = 0
+    long_label_queries: int = 0
+    first_seen: float = 0.0
+    last_seen: float = 0.0
+    examples: list[str] = field(default_factory=list)
+
+
+class DnsTunnelDetector(Detector):
+    name = "dns_tunnel"
+
+    def __init__(self, config: DnsTunnelConfig | None = None) -> None:
+        self.config = config or DnsTunnelConfig()
+        self._groups: dict[tuple[str, str], _DomainStats] = {}
+
+    def observe(self, packet: PacketRecord) -> None:
+        if not packet.dns_query:
+            return
+        sub, parent = split_domain(packet.dns_query)
+        if not sub:
+            return
+        stats = self._groups.get((packet.src, parent))
+        if stats is None:
+            stats = _DomainStats(first_seen=packet.timestamp)
+            self._groups[(packet.src, parent)] = stats
+        stats.queries += 1
+        stats.last_seen = packet.timestamp
+        if sub not in stats.subdomains:
+            stats.subdomains.add(sub)
+            stats.entropy_sum += shannon_entropy(sub.replace(".", ""))
+            if len(stats.examples) < 5:
+                stats.examples.append(packet.dns_query)
+        longest = max(len(label) for label in sub.split("."))
+        stats.longest_label = max(stats.longest_label, longest)
+        if longest >= self.config.long_label_length:
+            stats.long_label_queries += 1
+
+    def finalize(self) -> list[Alert]:
+        cfg = self.config
+        alerts: list[Alert] = []
+        for (client, parent), stats in self._groups.items():
+            unique = len(stats.subdomains)
+            mean_entropy = stats.entropy_sum / unique if unique else 0.0
+            high_entropy_volume = unique >= cfg.min_unique_subdomains and mean_entropy >= cfg.min_mean_entropy
+            long_labels = stats.long_label_queries >= cfg.min_long_label_queries
+            if not (high_entropy_volume or long_labels):
+                continue
+            reasons = []
+            if high_entropy_volume:
+                reasons.append(f"{unique} unique subdomains with mean entropy {mean_entropy:.2f} bits/char")
+            if long_labels:
+                reasons.append(f"{stats.long_label_queries} queries with labels of {cfg.long_label_length}+ chars")
+            alerts.append(
+                Alert(
+                    detector=self.name,
+                    severity=Severity.HIGH if (high_entropy_volume and long_labels) else Severity.MEDIUM,
+                    title="Possible DNS tunnelling",
+                    source=client,
+                    description=f"Queries from {client} under {parent}: " + "; ".join(reasons) + ".",
+                    first_seen=stats.first_seen,
+                    last_seen=stats.last_seen,
+                    mitre_technique="T1071.004",
+                    evidence={
+                        "parent_domain": parent,
+                        "queries": stats.queries,
+                        "unique_subdomains": unique,
+                        "mean_entropy": round(mean_entropy, 3),
+                        "longest_label": stats.longest_label,
+                        "examples": stats.examples,
+                    },
+                )
+            )
+        return alerts

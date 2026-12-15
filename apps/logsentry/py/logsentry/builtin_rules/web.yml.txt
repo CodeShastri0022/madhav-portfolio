@@ -1,0 +1,70 @@
+# Web attack and reconnaissance detections for Nginx/Apache access logs.
+
+id: web.scanner_user_agent
+title: Known scanner user agent
+kind: match
+severity: medium
+description: >
+  Requests identifying as a well-known vulnerability or content scanner.
+  Attackers can change their user agent, so absence of this alert proves nothing.
+where:
+  event_type: http_request
+  user_agent: {regex: '(?i)(sqlmap|nikto|nmap|masscan|zgrab|gobuster|dirbuster|feroxbuster|ffuf|wpscan|nuclei|acunetix|nessus|openvas)'}
+group_by: [src_ip, user_agent]
+mitre: [T1595.002]
+false_positives:
+  - Authorised scans by your own security team.
+---
+id: web.content_discovery
+title: Content discovery (many 404s)
+kind: threshold
+severity: medium
+description: >
+  One client generating many Not Found responses quickly, which is the signature
+  of wordlist-based directory and file brute-forcing.
+where:
+  event_type: http_request
+  status: 404
+group_by: [src_ip]
+window: 1m
+count: 30
+mitre: [T1595.003]
+false_positives:
+  - Broken links on a page that a crawler or monitoring tool requests repeatedly.
+---
+id: web.sensitive_file_probe
+title: Probe for sensitive files
+kind: match
+severity: medium
+description: >
+  Requests for secrets and configuration that should never be web-reachable:
+  environment files, VCS metadata, backups, cloud credentials.
+where:
+  event_type: http_request
+  target_decoded: {regex: '(?i)(/\.env(\.|$|\?)|/\.git/|/\.svn/|/\.aws/|/\.ssh/|wp-config\.php|/config\.(php|json|yml)\.(bak|old|swp)|\.sql(\.gz)?$|/server-status|/phpinfo\.php)'}
+group_by: [src_ip]
+mitre: [T1595.003, T1552.001]
+---
+id: web.path_traversal
+title: Path traversal attempt
+kind: match
+severity: high
+description: Request targets containing directory traversal sequences or sensitive system paths.
+where:
+  event_type: http_request
+  target_decoded: {regex: '(\.\./|\.\.\\|/etc/passwd|/etc/shadow|/proc/self/environ|c:\\windows\\win\.ini)'}
+group_by: [src_ip]
+mitre: [T1190, T1083]
+---
+id: web.injection_attempt
+title: SQL injection or XSS attempt
+kind: match
+severity: high
+description: Request targets containing common SQL injection or cross-site scripting payloads.
+where:
+  event_type: http_request
+  target_decoded: {regex: '(?i)(union(\s|/\*.*\*/)+select|''\s*or\s*''?1''?\s*=\s*''?1|\bor\s+1\s*=\s*1\b|sleep\(\s*\d+\s*\)|benchmark\(|<script|javascript:|onerror\s*=|\$\{jndi:)'}
+group_by: [src_ip]
+mitre: [T1190]
+false_positives:
+  - Security training applications or search pages where users legitimately type these strings.

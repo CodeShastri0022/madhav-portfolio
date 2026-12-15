@@ -1,0 +1,60 @@
+"""Single-pass analysis: statistics, flows and detectors over one packet stream."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from .config import Config
+from .detectors import build_detectors
+from .flows import Flow, FlowTable
+from .models import Alert, PacketRecord
+from .stats import TrafficStats
+
+
+@dataclass(slots=True)
+class AnalysisResult:
+    stats: TrafficStats
+    flows: list[Flow]
+    alerts: list[Alert]
+    top_n: int = 10
+
+    def top_flows(self) -> list[Flow]:
+        return sorted(self.flows, key=lambda f: f.bytes, reverse=True)[: self.top_n]
+
+    def top_services(self) -> list[tuple[str, int]]:
+        """Most-contacted services, as ("TCP/443", flow count), by the responder's port.
+
+        Counting flows rather than packets keeps one chatty connection from
+        dominating, and using the responder side ignores ephemeral client ports.
+        """
+        counts = Counter(
+            f"{flow.key.transport.value}/{flow.responder[1]}" for flow in self.flows if flow.responder[1] is not None
+        )
+        return counts.most_common(self.top_n)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "summary": self.stats.to_dict(self.top_n),
+            "flow_count": len(self.flows),
+            "top_services": [{"service": svc, "flows": count} for svc, count in self.top_services()],
+            "top_flows": [flow.to_dict() for flow in self.top_flows()],
+            "alerts": [alert.to_dict() for alert in self.alerts],
+        }
+
+
+def analyze(packets: Iterable[PacketRecord], config: Config | None = None) -> AnalysisResult:
+    """Run statistics, flow building and every enabled detector in one pass."""
+    config = config or Config()
+    stats = TrafficStats()
+    table = FlowTable()
+    detectors = build_detectors(config)
+    for packet in packets:
+        stats.add(packet)
+        table.add(packet)
+        for detector in detectors:
+            detector.observe(packet)
+    alerts = [alert for detector in detectors for alert in detector.finalize()]
+    alerts.sort(key=lambda a: (-a.severity.rank, a.first_seen))
+    return AnalysisResult(stats=stats, flows=table.flows(), alerts=alerts, top_n=config.top_n)

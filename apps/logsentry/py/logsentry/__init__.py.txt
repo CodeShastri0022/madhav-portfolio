@@ -1,0 +1,3 @@
+"""logsentry: rule-based security detection for server logs."""
+
+__version__ = "0.1.0"
