@@ -314,7 +314,6 @@ const mq=words.map(w=>`<span>${w}</span>`).join('');$('marq').innerHTML=mq+mq;
 const posts=[
  ['reel','Reel','Dec 14, 2026','https://www.instagram.com/madhav12142020/reel/Dg8Gq2cSkHn/'],
  ['reel','Reel','Jun 5, 2026','https://www.instagram.com/madhav12142020/reel/DZNdOtUy4Id/'],
- ['reel','Reel','May 13, 2026','https://www.instagram.com/madhav12142020/reel/DYSySOWSrlX/'],
  ['p','Photo','May 7, 2026','https://www.instagram.com/madhav12142020/p/DYCWRJwEcSb/'],
  ['p','Photo','May 5, 2026','https://www.instagram.com/madhav12142020/p/DX98INWknWt/'],
  ['p','Photo','May 4, 2026','https://www.instagram.com/madhav12142020/p/DX72_1Ckqt8/'],
@@ -348,8 +347,8 @@ const svcs=[
 $('svc').innerHTML=svcs.map(([k,t,d,l])=>`<article class="svc"><svg viewBox="0 0 44 44" aria-hidden="true">${ico[k]}</svg><h3>${t}</h3><p>${d}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
 
 /* featured reels */
-const reels=[['Dg8Gq2cSkHn','Dec 14, 2026'],['DZNdOtUy4Id','Jun 5, 2026'],['DYSySOWSrlX','May 13, 2026']];
-$('reels').innerHTML=reels.map(([id,d],i)=>`<figure class="reel"><iframe src="https://www.instagram.com/reel/${id}/embed" loading="lazy" allowtransparency="true" allowfullscreen title="Edit ${i+1}"></iframe><figcaption><a href="https://www.instagram.com/madhav12142020/reel/${id}/" target="_blank" rel="noopener">Edit ${i+1} · ${d}</a><span>Raw phone clips into a finished edit</span></figcaption></figure>`).join('');
+const reels=[['Dg8Gq2cSkHn','Brand promo, Delhi','Dec 14, 2026'],['DZNdOtUy4Id','Evening overs','Jun 5, 2026'],['DVqs8rHkdLS','Glimpses: sunset','Mar 9, 2026']];
+$('reels').innerHTML=reels.map(([id,n,d],i)=>`<figure class="reel"><iframe src="https://www.instagram.com/reel/${id}/embed" loading="lazy" allowtransparency="true" allowfullscreen title="${n}"></iframe><figcaption><a href="https://www.instagram.com/madhav12142020/reel/${id}/" target="_blank" rel="noopener">${n} · ${d}</a><span>Raw phone clips into a finished edit</span></figcaption></figure>`).join('');
 
 /* workflow */
 const steps=[['Brief','Goals, references, platforms and posting dates locked on one call.'],['Rough cut','Story, hook and pacing assembled for first feedback.'],['Polish','Color, sound, captions and motion layered in.'],['Review','Two revision rounds via timestamped comments.'],['Deliver','Masters, platform crops, thumbnails and project files.']];
