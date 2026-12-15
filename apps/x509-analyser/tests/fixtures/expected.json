@@ -1,0 +1,41 @@
+{
+  "leaf": {
+    "serial": "4022029A7824CEA892CB95FA5389ADC0F24EE491",
+    "sha256": "47:EC:20:5C:CC:FA:46:EA:1F:ED:F0:67:73:B8:22:BB:9E:9C:CA:91:03:DC:DF:09:B4:C7:8D:12:81:C9:CB:45",
+    "notBefore": "May  2 00:00:00 2026 GMT",
+    "notAfter": "Jul 31 00:00:00 2026 GMT",
+    "bits": 256,
+    "signature": "ecdsa-with-SHA384",
+    "sans": [
+      "shop.example.com",
+      "*.cdn.example.com"
+    ]
+  },
+  "intermediate": {
+    "serial": "1956871450C76D9A17499F9DEEAF71D6A208D403",
+    "sha256": "10:0D:4F:E0:13:3E:AA:F5:F4:DC:D7:67:76:01:02:D2:EF:4A:F7:B7:F3:7A:35:DC:8B:16:9A:14:8F:2D:BB:44",
+    "notBefore": "May  2 00:00:00 2026 GMT",
+    "notAfter": "May  1 00:00:00 2031 GMT",
+    "bits": 384,
+    "signature": "sha384WithRSAEncryption",
+    "sans": []
+  },
+  "root": {
+    "serial": "1643DD68368B5003DF6BF24494861586885AB064",
+    "sha256": "05:78:53:72:91:A0:67:BB:F0:09:12:BD:2A:C8:21:5D:98:F4:73:C1:29:B4:C0:E1:52:91:F1:C6:7A:15:1F:43",
+    "notBefore": "May  2 00:00:00 2026 GMT",
+    "notAfter": "Apr 29 00:00:00 2036 GMT",
+    "bits": 3072,
+    "signature": "sha384WithRSAEncryption",
+    "sans": []
+  },
+  "weak": {
+    "serial": "624421297CC29FA7FF1FDBF35C4FA66142ED6B2C",
+    "sha256": "20:32:D8:34:C0:DA:D1:03:AC:0D:DF:9A:DB:11:A3:0A:18:F9:73:A6:E6:6B:D7:94:63:81:03:45:A4:8B:2E:24",
+    "notBefore": "Dec 15 21:09:23 2026 GMT",
+    "notAfter": "Sep 10 21:09:23 2029 GMT",
+    "bits": 1024,
+    "signature": "sha1WithRSAEncryption",
+    "sans": []
+  }
+}

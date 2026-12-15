@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IAM Policy Simulator</title>
+<meta name="description" content="Evaluate AWS IAM policies in the browser: explicit deny, SCPs, resource policies, permissions boundaries, session policies and every condition operator, with a step-by-step trace and a policy linter.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f2;--panel:#fff;--ink:#16191f;--mute:#545b64;--line:#d5dbdb;--accent:#c75300;--accent-soft:#fff3e8;--ok:#1d8102;--ok-soft:#e9f6e5;--bad:#c4000f;--bad-soft:#fdecea;--skip:#8d949c;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.top{background:#232f3e;color:#fff;border-bottom:3px solid var(--accent)}
+.top .wrap{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:14px 24px}
+.top h1{margin:0;font-size:20px;font-weight:600}
+.top p{margin:0;color:#c9d1d9;font-size:14px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding-top:18px;padding-bottom:28px}
+@media (max-width:980px){main.wrap{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 1px rgba(0,28,36,.08)}
+.panel>h2{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.body{padding:14px 16px}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button{font:500 14px "IBM Plex Sans",sans-serif;min-height:36px;padding:6px 14px;border-radius:3px;border:1px solid #879596;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#fafafa;border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;min-height:40px;padding:8px 22px}
+button.primary:hover{background:#a84600}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #0073bb;outline-offset:1px}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);min-height:40px;padding:6px 12px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tabs .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+textarea,input{font:13px/1.5 "IBM Plex Mono",monospace;width:100%;padding:8px 10px;border:1px solid #aab7b8;border-radius:3px;background:#fff;color:var(--ink)}
+textarea{min-height:300px;resize:vertical;tab-size:2}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin:8px 0 0;white-space:pre-wrap}
+.decision{display:flex;align-items:center;gap:14px;padding:14px 16px;border-left:6px solid var(--skip);background:#f8f8f8}
+.decision.Allow{border-color:var(--ok);background:var(--ok-soft)}
+.decision.ExplicitDeny{border-color:var(--bad);background:var(--bad-soft)}
+.decision.ImplicitDeny{border-color:var(--accent);background:var(--accent-soft)}
+.decision b{font-size:24px;font-weight:700;white-space:nowrap}
+.decision span{color:var(--mute)}
+.flow{list-style:none;margin:0;padding:0;counter-reset:s}
+.flow li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid #eaeded}
+.flow li:last-child{border:0}
+.flow .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:var(--skip)}
+.flow .pass .n,.flow .allow .n{background:var(--ok)}.flow .deny .n{background:var(--bad)}
+.flow small{display:block;color:var(--mute);font-size:13px}
+.pill{font:500 12px "IBM Plex Mono",monospace;padding:1px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.pill.pass,.pill.allow,.pill.Allow{color:var(--ok)}.pill.deny,.pill.Deny{color:var(--bad)}.pill.skip{color:var(--skip)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #eaeded;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:600;background:#fafafa}
+td code,.mono{font:13px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+tr.hit td:first-child{box-shadow:inset 3px 0 var(--accent)}
+.steps{margin:0;padding-left:18px;color:var(--mute);font-size:13px}
+.steps li:last-child{color:var(--ink)}
+.f{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #eaeded}
+.f:last-child{border:0}
+.sev{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase}
+.sev.critical{color:var(--bad)}.sev.high{color:#b0400a}.sev.medium{color:#8a6100}.sev.low,.sev.info{color:var(--mute)}
+.f p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.stack{display:grid;gap:18px;align-content:start}
+.matrix td:nth-child(2){width:9em}
+footer{color:var(--mute);font-size:13px;padding:0 0 28px}
+.empty{color:var(--mute);font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <h1>IAM Policy Simulator</h1>
+  <p>Evaluate AWS IAM policies the way AWS does: explicit deny, SCPs, resource policies, boundaries, session policies and conditions, with a trace of every statement.</p>
+</div></div>
+
+<main class="wrap">
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-pol">
+      <h2 id="h-pol">Policies</h2>
+      <div class="body">
+        <div class="samples" id="samples" aria-label="Sample scenarios"></div>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <label for="doc" id="doc-label">Policy JSON</label>
+        <textarea id="doc" spellcheck="false"></textarea>
+        <p class="hint" id="doc-hint"></p>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="h-req">
+      <h2 id="h-req">Request</h2>
+      <div class="body">
+        <div class="grid2">
+          <div><label for="principal">Principal ARN</label><input id="principal"></div>
+          <div><label for="role">Role ARN, for a role session (optional)</label><input id="role"></div>
+          <div><label for="action">Action</label><input id="action"></div>
+          <div><label for="raccount">Resource account (optional)</label><input id="raccount" placeholder="same as the principal's"></div>
+        </div>
+        <label for="resource">Resource ARN</label><input id="resource">
+        <label for="ctx">Request context (JSON)</label>
+        <textarea id="ctx" spellcheck="false" style="min-height:110px"></textarea>
+        <label for="batch">Also test these actions (one per line, optional)</label>
+        <textarea id="batch" spellcheck="false" style="min-height:80px"></textarea>
+        <div style="margin-top:12px"><button class="primary" id="go">Simulate</button></div>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="h-res" aria-live="polite">
+      <h2 id="h-res">Decision</h2>
+      <div class="decision" id="decision"><b>…</b></div>
+      <div class="body"><ol class="flow" id="flow"></ol></div>
+    </section>
+    <section class="panel" aria-labelledby="h-batch" id="batch-panel" hidden>
+      <h2 id="h-batch">Actions tested</h2>
+      <div class="body"><table class="matrix"><thead><tr><th>Action</th><th>Decision</th></tr></thead><tbody id="matrix"></tbody></table></div>
+    </section>
+    <section class="panel" aria-labelledby="h-trace">
+      <h2 id="h-trace">Statement trace</h2>
+      <div class="body"><table><thead><tr><th>Policy</th><th>Statement</th><th>Applies</th></tr></thead><tbody id="trace"></tbody></table></div>
+    </section>
+    <section class="panel" aria-labelledby="h-lint">
+      <h2 id="h-lint">Policy review</h2>
+      <div class="body" id="lint"></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">Logic follows the AWS IAM User Guide pages on policy evaluation, condition operators, multivalued keys, policy variables and permissions boundaries. Account IDs and ARNs in the samples are documentation placeholders. Nothing you paste leaves this page.</div></footer>
+
+<script type="module">
+import { lint, simulate } from "../src/iam.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const J = (o) => JSON.stringify(o, null, 2);
+const P = (...Statement) => J({ Version: "2012-10-17", Statement });
+const A = "123456789012";
+
+const KINDS = [
+  ["identity", "Identity-based", "Policies attached to the user or role. One of these, or a resource policy, must allow the request."],
+  ["resource", "Resource-based", "A policy on the resource itself, such as a bucket policy. Needs a Principal."],
+  ["boundary", "Permissions boundary", "Sets the most an identity policy can grant. Grants nothing on its own."],
+  ["scp", "SCP", "Organization service control policy. Must allow the action for anyone in the account."],
+  ["session", "Session policy", "Passed when a role session is created. Limits that session."],
+];
+
+const SAMPLES = {
+  "Read-only with MFA deny": {
+    req: { principal: `arn:aws:iam::${A}:user/alice`, action: "s3:GetObject", resource: "arn:aws:s3:::reports/2026/q1.csv", ctx: { "aws:MultiFactorAuthPresent": "false", "aws:SourceIp": "203.0.113.10" }, batch: "s3:ListBucket\ns3:PutObject\ns3:DeleteObject" },
+    identity: P({ Sid: "ReadReports", Effect: "Allow", Action: ["s3:GetObject", "s3:ListBucket"], Resource: ["arn:aws:s3:::reports", "arn:aws:s3:::reports/*"] },
+      { Sid: "DenyWithoutMFA", Effect: "Deny", Action: "*", Resource: "*", Condition: { BoolIfExists: { "aws:MultiFactorAuthPresent": "false" } } }),
+  },
+  "Boundary limits an admin": {
+    req: { principal: `arn:aws:iam::${A}:user/Shirley`, action: "iam:CreateUser", resource: `arn:aws:iam::${A}:user/new-hire`, ctx: {}, batch: "s3:CreateBucket\nec2:RunInstances\ncloudwatch:PutMetricData\niam:AttachUserPolicy" },
+    identity: P({ Sid: "Admin", Effect: "Allow", Action: "*", Resource: "*" }),
+    boundary: P({ Sid: "ServiceBoundaries", Effect: "Allow", Action: ["s3:*", "cloudwatch:*", "ec2:*"], Resource: "*" }),
+  },
+  "Home folders with variables": {
+    req: { principal: `arn:aws:iam::${A}:user/ravi`, action: "s3:PutObject", resource: "arn:aws:s3:::team-home/home/ravi/notes.txt", ctx: { "aws:username": "ravi" }, batch: "s3:GetObject\ns3:DeleteObject" },
+    identity: P({ Sid: "OwnFolder", Effect: "Allow", Action: ["s3:GetObject", "s3:PutObject"], Resource: "arn:aws:s3:::team-home/home/${aws:username}/*" },
+      { Sid: "ListOwnPrefix", Effect: "Allow", Action: "s3:ListBucket", Resource: "arn:aws:s3:::team-home", Condition: { StringLike: { "s3:prefix": ["home/${aws:username}/*"] } } }),
+  },
+  "Cross-account bucket": {
+    req: { principal: `arn:aws:sts::${A}:assumed-role/etl/run-42`, role: `arn:aws:iam::${A}:role/etl`, raccount: "111122223333", action: "s3:GetObject", resource: "arn:aws:s3:::partner-drop/in/file.json", ctx: { "aws:SourceIp": "198.51.100.20" }, batch: "s3:PutObject\ns3:DeleteObject" },
+    identity: P({ Sid: "ReadPartner", Effect: "Allow", Action: ["s3:GetObject", "s3:PutObject"], Resource: "arn:aws:s3:::partner-drop/*" }),
+    resource: P({ Sid: "PartnerRead", Effect: "Allow", Principal: { AWS: `arn:aws:iam::${A}:role/etl` }, Action: "s3:GetObject", Resource: "arn:aws:s3:::partner-drop/*", Condition: { IpAddress: { "aws:SourceIp": "198.51.100.0/24" } } }),
+  },
+  "SCP region lock": {
+    req: { principal: `arn:aws:iam::${A}:user/dev`, action: "ec2:RunInstances", resource: `arn:aws:ec2:ap-south-1:${A}:instance/*`, ctx: { "aws:RequestedRegion": "us-east-1" }, batch: "iam:ListUsers\ns3:ListAllMyBuckets" },
+    identity: P({ Sid: "Ec2", Effect: "Allow", Action: "ec2:*", Resource: "*" }, { Sid: "Read", Effect: "Allow", Action: ["iam:List*", "s3:List*"], Resource: "*" }),
+    scp: P({ Sid: "AllowAll", Effect: "Allow", Action: "*", Resource: "*" },
+      { Sid: "DenyOutsideIndia", Effect: "Deny", NotAction: ["iam:*", "sts:*", "s3:ListAllMyBuckets"], Resource: "*", Condition: { StringNotEquals: { "aws:RequestedRegion": ["ap-south-1", "ap-south-2"] } } }),
+  },
+  "Risky policy": {
+    req: { principal: `arn:aws:iam::${A}:user/ci`, action: "iam:PassRole", resource: `arn:aws:iam::${A}:role/admin`, ctx: {}, batch: "iam:CreatePolicyVersion\ns3:GetObject" },
+    identity: P({ Sid: "Deploy", Effect: "Allow", Action: ["iam:PassRole", "iam:CreatePolicyVersion", "lambda:*"], Resource: "*" },
+      { Sid: "Artifacts", Effect: "Allow", Action: "s3:GetObject", Resource: "arn:aws:s3:::build-artifacts" }),
+    resource: P({ Sid: "PublicRead", Effect: "Allow", Principal: "*", Action: "s3:GetObject", Resource: "arn:aws:s3:::build-artifacts/*" }),
+  },
+};
+
+const docs = { identity: "", resource: "", boundary: "", scp: "", session: "" };
+let tab = "identity";
+
+function drawTabs() {
+  $("tabs").innerHTML = KINDS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${l}${docs[k].trim() ? '<span class="dot" aria-label="(has a policy)"></span>' : ""}</button>`).join("");
+  const kind = KINDS.find((x) => x[0] === tab);
+  $("doc-label").textContent = `${kind[1]} policy JSON`;
+  $("doc-hint").textContent = kind[2] + " Leave empty to skip.";
+  $("doc").value = docs[tab];
+}
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; docs[tab] = $("doc").value; tab = b.dataset.k; drawTabs(); });
+$("doc").addEventListener("input", () => { const had = !!docs[tab].trim(); docs[tab] = $("doc").value; if (had !== !!docs[tab].trim()) { const pos = $("doc").selectionStart; drawTabs(); $("doc").focus(); $("doc").selectionStart = $("doc").selectionEnd = pos; } });
+
+$("samples").innerHTML = Object.keys(SAMPLES).map((n) => `<button data-n="${esc(n)}">${esc(n)}</button>`).join("");
+$("samples").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) load(b.dataset.n); });
+
+function load(name) {
+  const s = SAMPLES[name];
+  for (const k of Object.keys(docs)) docs[k] = s[k] || "";
+  $("principal").value = s.req.principal; $("role").value = s.req.role || ""; $("raccount").value = s.req.raccount || "";
+  $("action").value = s.req.action; $("resource").value = s.req.resource; $("ctx").value = J(s.req.ctx); $("batch").value = s.req.batch || "";
+  tab = "identity"; drawTabs(); run();
+}
+
+function request(action) {
+  let context = {};
+  const t = $("ctx").value.trim();
+  if (t) { try { context = JSON.parse(t); } catch (e) { throw new Error(`Request context is not valid JSON: ${e.message}`); } }
+  const principal = $("principal").value.trim();
+  const acct = (/^arn:[^:]+:(?:iam|sts)::(\d{12}):/.exec(principal) || [])[1];
+  return { principal, principalAccount: acct, roleArn: $("role").value.trim() || undefined, action: action || $("action").value.trim(), resource: $("resource").value.trim(), resourceAccount: $("raccount").value.trim() || undefined, context };
+}
+const policies = () => Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, d.trim() ? [{ name: KINDS.find((x) => x[0] === k)[1], doc: d }] : []]));
+const WORD = { Allow: "Allowed", ExplicitDeny: "Explicit deny", ImplicitDeny: "Implicit deny" };
+
+function run() {
+  docs[tab] = $("doc").value;
+  $("err").textContent = "";
+  let r;
+  try { r = simulate(request(), policies()); } catch (e) { $("err").textContent = e.message; return; }
+  $("decision").className = `decision ${r.decision}`;
+  $("decision").innerHTML = `<b>${WORD[r.decision]}</b><span>${esc(r.reason)}</span>`;
+  $("flow").innerHTML = r.steps.map((s, i) => `<li class="${s.result}"><span class="n">${i + 1}</span><div>${esc(s.name)}<small>${esc(s.note)}</small></div><span class="pill ${s.result}">${s.result}</span></li>`).join("");
+  $("trace").innerHTML = r.trace.length ? r.trace.map((t) => `<tr class="${t.applies ? "hit" : ""}"><td>${esc(t.policy)}</td><td><code>${esc(t.sid)}</code> <span class="pill ${t.effect}">${t.effect}</span><ul class="steps">${t.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></td><td>${t.applies ? "<b>yes</b>" : "no"}</td></tr>`).join("") : `<tr><td colspan="3" class="empty">No policies given.</td></tr>`;
+
+  const extra = $("batch").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  $("batch-panel").hidden = !extra.length;
+  $("matrix").innerHTML = [request().action, ...extra].map((a) => {
+    const d = simulate(request(a), policies()).decision;
+    return `<tr><td><code>${esc(a)}</code></td><td><span class="pill ${d === "Allow" ? "Allow" : "Deny"}">${WORD[d]}</span></td></tr>`;
+  }).join("");
+
+  const found = [];
+  for (const [k, label] of KINDS) {
+    if (!docs[k].trim()) continue;
+    try { for (const f of lint(docs[k], { kind: k === "resource" ? "resource" : "identity" })) found.push({ ...f, where: label }); } catch (e) { found.push({ severity: "critical", where: label, sid: null, title: "Policy error", detail: e.message }); }
+  }
+  $("lint").innerHTML = found.length ? found.map((f) => `<div class="f"><span class="sev ${f.severity}">${f.severity}</span><div><b>${esc(f.title)}</b> <span class="mono" style="color:var(--mute)">${esc(f.where)}${f.sid ? ` · ${esc(f.sid)}` : ""}</span><p>${esc(f.detail)}</p></div></div>`).join("") : `<p class="empty">No problems found in these policies.</p>`;
+}
+$("go").addEventListener("click", run);
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(); });
+load(Object.keys(SAMPLES)[0]);
+</script>
+</body>
+</html>

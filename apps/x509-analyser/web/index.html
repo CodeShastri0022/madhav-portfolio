@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X.509 Certificate Analyser</title>
+<meta name="description" content="Parse, verify and audit X.509 certificate chains in the browser: a hand-written DER parser, signature checks along the chain, host name matching and findings for weak keys, expiry and misconfiguration.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2a4a;--deep:#071d34;--line:#3d6a96;--chalk:#eaf2fb;--mute:#9fb8d3;--ok:#7be0a6;--bad:#ff8f7a;--warn:#ffd27a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--chalk);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--navy);background-image:linear-gradient(rgba(140,180,220,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(140,180,220,.09) 1px,transparent 1px),linear-gradient(rgba(140,180,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(140,180,220,.05) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:22px;margin-bottom:12px}h3{font-size:17px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header .wrap{padding:30px clamp(16px,3vw,32px) 10px}
+header p{color:var(--mute);margin:8px 0 0;max-width:66ch}
+.grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;padding:20px 0}
+@media(max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1.5px solid var(--line);border-radius:6px;padding:18px;background:rgba(7,29,52,.82)}
+textarea,input{font:13px/1.45 "JetBrains Mono",monospace;width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--deep);color:var(--chalk)}
+input{font-size:16px;min-height:44px}
+textarea{min-height:220px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:4px;border:1.5px solid var(--chalk);background:transparent;color:var(--chalk);cursor:pointer}
+button.main{background:var(--chalk);color:var(--navy)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.samples{display:flex;flex-wrap:wrap;gap:6px}
+.samples button{font-size:13px;min-height:36px;padding:4px 10px;border-width:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.drop{border:1.5px dashed var(--line);border-radius:4px;padding:10px;font-size:14px;color:var(--mute);margin-top:10px}
+.drop.over{border-color:var(--warn)}
+.err{color:var(--bad);min-height:1.2em;font-size:14px;margin-top:8px}
+.chain{display:grid;gap:0}
+.cert{border:1.5px solid var(--chalk);border-radius:6px;padding:12px 14px;background:var(--deep);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.cert.sel{box-shadow:0 0 0 3px var(--warn)}
+.cert b{font-family:"Space Grotesk";font-size:17px;display:block;overflow-wrap:anywhere}
+.cert small{color:var(--mute);display:block;overflow-wrap:anywhere}
+.cert .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font:500 12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.tag.bad{border-color:var(--bad);color:var(--bad)}.tag.ok{border-color:var(--ok);color:var(--ok)}
+.link{display:flex;align-items:center;gap:10px;padding:6px 0 6px 24px;font:13px "JetBrains Mono",monospace;color:var(--mute)}
+.link::before{content:"";width:2px;height:34px;background:var(--chalk);margin-right:6px}
+.link .ok{color:var(--ok)}.link .bad{color:var(--bad)}.link .unk{color:var(--warn)}
+.f{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid rgba(61,106,150,.5)}
+.f:last-child{border:0}
+.sev{font:600 11px "JetBrains Mono";text-transform:uppercase;padding-top:3px}
+.critical .sev,.high .sev{color:var(--bad)}.medium .sev{color:var(--warn)}.low .sev{color:#9cc9ff}.info .sev{color:var(--mute)}
+.f span{color:var(--mute);font-size:15px;display:block}
+.sum{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.sum div b{font:700 34px "Space Grotesk";display:block;line-height:1}.sum div span{font-size:13px;color:var(--mute)}
+.sum .bad b{color:var(--bad)}
+section.detail{padding-bottom:30px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(61,106,150,.5);vertical-align:top}
+th{color:var(--mute);font-weight:500;width:13em}
+td{font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywhere}
+.bar{position:relative;height:14px;border:1px solid var(--line);border-radius:3px;margin:6px 0 2px;background:var(--deep)}
+.bar i{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.55}
+.bar .now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--warn)}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:18px 0 36px;color:var(--mute);font-size:14px}
+@media(max-width:600px){th{width:auto}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>X.509 Certificate Analyser</h1>
+ <p>Paste a PEM chain or drop a certificate file. A hand-written DER parser reads every field, the Web Crypto API checks each signature up the chain, and the audit flags what breaks TLS in practice. Certificates never leave this page.</p>
+</div></header>
+<main class="wrap">
+ <div class="grid">
+  <div class="panel">
+   <h2>Input</h2>
+   <div class="samples" id="samples"></div>
+   <label for="pem">Certificates, leaf first (PEM)</label>
+   <textarea id="pem" spellcheck="false"></textarea>
+   <div class="drop" id="drop">Or drop a .pem, .crt, .cer or .der file here, or <label for="file" style="display:inline;color:var(--chalk);text-decoration:underline;cursor:pointer">choose one</label>.<input type="file" id="file" accept=".pem,.crt,.cer,.der" hidden></div>
+   <div class="two">
+    <div><label for="host">Host name to check (optional)</label><input id="host" spellcheck="false" placeholder="shop.example.com"></div>
+    <div><label for="at">Check validity on</label><input id="at" type="date"></div>
+   </div>
+   <div class="row"><button class="main" id="go">Analyse</button></div>
+   <div class="err" id="err" role="alert"></div>
+  </div>
+  <div class="panel">
+   <h2>Chain</h2>
+   <div class="sum" id="sum"></div>
+   <div class="chain" id="chain"></div>
+  </div>
+ </div>
+ <div class="grid" style="padding-top:0">
+  <div class="panel"><h2>Findings</h2><div id="findings"></div></div>
+  <div class="panel"><h2 id="dt">Certificate details</h2><div class="scroll"><table id="detail"></table></div></div>
+ </div>
+</main>
+<footer><div class="wrap">Checks follow RFC 5280, RFC 6125 and the CA/Browser Forum Baseline Requirements. Sample certificates are generated by the project's test script for example.com and .test names; none is a real certificate.</div></footer>
+<script type="module">
+import { analyseChain, fingerprint, readCertificates } from "../src/x509.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const SAMPLES = [["Healthy chain", "chain.pem", "img.cdn.example.com", "2026-06-01"], ["Out of order", "chain-unordered.pem", "", "2026-06-01"], ["Forged intermediate", "chain-bad-signature.pem", "", "2026-06-01"], ["Weak legacy cert", "weak-selfsigned.pem", "legacy.test", ""]];
+// The chain fixtures are valid May to July 2026, so they are checked on a date inside that window.
+$("samples").innerHTML = SAMPLES.map(([l], i) => `<button data-i="${i}">${l}</button>`).join("");
+const today = new Date(); $("at").value = today.toISOString().slice(0, 10);
+let input = null, result = null, sel = 0;
+
+async function run() {
+  $("err").textContent = "";
+  try {
+    const ders = readCertificates(input ?? $("pem").value);
+    const day = $("at").value;
+    const at = day && day !== new Date().toISOString().slice(0, 10) ? new Date(day + "T12:00:00Z") : new Date();
+    result = await analyseChain(ders, { now: at, hostname: $("host").value.trim() });
+    result.fp = await Promise.all(result.certs.map((c) => fingerprint(c.der)));
+    result.at = at; sel = 0; render();
+  } catch (e) { $("err").textContent = e.message; }
+}
+
+function render() {
+  const { certs, links, findings } = result;
+  const bad = findings.filter((f) => f.severity === "critical" || f.severity === "high").length;
+  $("sum").innerHTML = `<div><b>${certs.length}</b><span>${certs.length === 1 ? "certificate" : "certificates"}</span></div><div class="${bad ? "bad" : ""}"><b>${bad}</b><span>serious findings</span></div><div><b>${links.filter((l) => l.signature.ok).length}/${links.length}</b><span>signatures verified</span></div>`;
+  let html = "";
+  certs.forEach((c, i) => {
+    const cn = c.subject.parts.find((p) => p.type === "CN")?.value || c.subject.text;
+    const role = i === 0 ? "Leaf" : c.selfIssued ? "Root" : "Intermediate";
+    const expired = c.notAfter < result.at;
+    const fs = findings.filter((f) => f.cert === i && (f.severity === "critical" || f.severity === "high")).length;
+    html += `<button class="cert ${i === sel ? "sel" : ""}" data-i="${i}"><small>${role} · ${esc(c.publicKey.curve || (c.publicKey.algorithm === "rsaEncryption" ? "RSA " + c.publicKey.bits : c.publicKey.algorithm))}</small><b>${esc(cn)}</b><small>issued by ${esc(c.issuer.parts.find((p) => p.type === "CN")?.value || c.issuer.text)}</small>
+      <span class="tags"><span class="tag ${expired ? "bad" : "ok"}">${expired ? "expired" : "in date"} · ${c.notAfter.toISOString().slice(0, 10)}</span>${fs ? `<span class="tag bad">${fs} serious</span>` : ""}</span></button>`;
+    const l = links.find((x) => x.from === i && x.to === i + 1);
+    if (l) {
+      const s = l.signature.ok === true ? `<span class="ok">signature valid</span>` : l.signature.ok === false ? `<span class="bad">signature invalid</span>` : `<span class="unk">signature not checked</span>`;
+      html += `<div class="link">${s} · <span class="${l.nameOk ? "ok" : "bad"}">name ${l.nameOk ? "chains" : "breaks"}</span>${l.keyIdOk === null ? "" : ` · <span class="${l.keyIdOk ? "ok" : "bad"}">key id ${l.keyIdOk ? "matches" : "differs"}</span>`}</div>`;
+    }
+  });
+  const self = links.find((x) => x.from === x.to);
+  if (self) html += `<div class="link"><span class="${self.signature.ok ? "ok" : "bad"}">root self-signature ${self.signature.ok ? "valid" : "invalid"}</span></div>`;
+  $("chain").innerHTML = html;
+  $("findings").innerHTML = findings.map((f) => `<div class="f ${f.severity}"><span class="sev">${f.severity}</span><div><b>${esc(f.title)}</b><span>${esc(f.detail)}</span></div></div>`).join("") || "<p>No findings.</p>";
+  detail();
+}
+
+function detail() {
+  const c = result.certs[sel];
+  const span = c.notAfter - c.notBefore, pos = Math.min(Math.max((result.at - c.notBefore) / span, 0), 1);
+  const pk = c.publicKey;
+  const rows = [
+    ["Subject", c.subject.text], ["Issuer", c.issuer.text], ["Serial", c.serial],
+    ["Validity", `${c.notBefore.toISOString().replace(".000Z", "Z")} to ${c.notAfter.toISOString().replace(".000Z", "Z")}`, `<div class="bar"><i style="left:0;width:100%"></i><span class="now" style="left:${(pos * 100).toFixed(1)}%"></span></div>`],
+    ["Public key", pk.algorithm === "rsaEncryption" ? `RSA ${pk.bits} bit, e=${pk.exponent}` : pk.algorithm === "ecPublicKey" ? `EC ${pk.curve}` : pk.algorithm],
+    ["Signature", c.signatureAlgorithm], ["SHA-256 fingerprint", result.fp[sel]], ["Version", "v" + c.version],
+    ...c.extList.map((e) => [e.name + (e.critical ? " (critical)" : ""), fmtExt(e.value)]),
+  ];
+  $("dt").textContent = `Certificate ${sel + 1} details`;
+  $("detail").innerHTML = rows.map(([k, v, extra]) => `<tr><th>${esc(k)}</th><td>${esc(v)}${extra || ""}</td></tr>`).join("");
+}
+function fmtExt(v) {
+  if (v == null) return "present";
+  if (Array.isArray(v)) return v.map((x) => (typeof x === "object" ? (x.type ? `${x.type}:${x.value}` : `${x.method} ${x.uri}`) : x)).join(", ");
+  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k}=${x}`).join(", ");
+  return String(v);
+}
+
+$("chain").addEventListener("click", (e) => { const b = e.target.closest(".cert"); if (b) { sel = +b.dataset.i; render(); } });
+$("go").addEventListener("click", () => { input = null; run(); });
+$("pem").addEventListener("input", () => (input = null));
+$("samples").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const [, f, host, at] = SAMPLES[b.dataset.i];
+  const r = await fetch(`../tests/fixtures/${f}`);
+  $("pem").value = await r.text(); $("host").value = host; $("at").value = at || today.toISOString().slice(0, 10); input = null; run();
+});
+async function useFile(f) { const buf = new Uint8Array(await f.arrayBuffer()); if (buf[0] === 0x30) { input = buf; $("pem").value = `(${f.name}: ${buf.length} bytes of DER)`; } else { input = null; $("pem").value = new TextDecoder().decode(buf); } run(); }
+$("file").addEventListener("change", (e) => e.target.files[0] && useFile(e.target.files[0]));
+const d = $("drop");
+["dragenter", "dragover"].forEach((ev) => d.addEventListener(ev, (e) => { e.preventDefault(); d.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => d.addEventListener(ev, () => d.classList.remove("over")));
+d.addEventListener("drop", (e) => { e.preventDefault(); e.dataTransfer.files[0] && useFile(e.dataTransfer.files[0]); });
+document.querySelector('#samples button').click();
+</script>
+</body>
+</html>

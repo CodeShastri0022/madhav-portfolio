@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Options Pricer</title>
+<meta name="description" content="Price options in the browser with Black-Scholes, an American binomial tree and Monte Carlo with confidence intervals. Greeks, implied volatility, Asian options and a strategy builder.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e11;--panel:#12161b;--line:#262d36;--ink:#e6edf3;--mute:#8b97a6;--up:#2fcf7d;--down:#ff5c5c;--s1:#338ced;--s2:#e76624;--amber:#f0b429;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+.mono,input,select,td,th,.num{font-family:"JetBrains Mono",monospace}
+.bar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line);background:#0e1216}
+.bar h1{margin:0;font:700 16px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
+.tick{font:500 13px "JetBrains Mono",monospace;color:var(--mute)}
+.tick b{color:var(--ink);font-weight:500}
+.up{color:var(--up)}.down{color:var(--down)}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:1px;background:var(--line);min-height:calc(100vh - 47px)}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+aside,section.col{background:var(--bg);padding:16px 18px}
+.col{display:grid;gap:16px;align-content:start}
+h2{margin:0 0 10px;font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:14px 16px}
+.field{display:grid;grid-template-columns:1fr 120px;align-items:center;gap:8px;margin:6px 0}
+.field label{color:var(--mute);font-size:13px}
+input,select{width:100%;background:#0b0e11;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:7px 8px;font-size:13px;text-align:right}
+select{text-align:left}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.seg{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;margin:6px 0}
+.seg button{flex:1;border:0;background:none;color:var(--mute);padding:7px 0;font:600 12px "JetBrains Mono",monospace;cursor:pointer;min-height:34px;letter-spacing:.05em}
+.seg button[aria-pressed=true]{background:#1f2730;color:var(--ink)}
+button.act{background:#1f2730;border:1px solid #3a4552;color:var(--ink);border-radius:3px;padding:7px 12px;font:600 12px "JetBrains Mono",monospace;cursor:pointer;min-height:34px}
+button.act:hover{border-color:var(--amber)}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.prices{grid-template-columns:1fr}}
+.price small{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.price b{display:block;font:700 30px "JetBrains Mono",monospace;margin:4px 0 2px}
+.price span{font:12px "JetBrains Mono",monospace;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto;font:11px "JetBrains Mono",monospace}
+.axis text{fill:var(--mute)}.axis line,.axis path{stroke:var(--line)}
+.grid line{stroke:#1a2027}
+.tip{position:fixed;pointer-events:none;background:#1b222a;border:1px solid #3a4552;border-radius:3px;padding:6px 8px;font:12px "JetBrains Mono",monospace;display:none;z-index:5;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin:0 0 6px}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.err{color:var(--down);font-size:13px;min-height:1.2em;margin:6px 0 0}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.legs td input{text-align:right;padding:4px 6px}
+.legs td select{padding:4px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font:13px "JetBrains Mono",monospace;margin-top:10px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right}
+footer{background:var(--bg);color:var(--mute);font-size:12px;padding:14px 20px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Options Pricer</h1>
+  <span class="tick" id="ticker"></span>
+</div>
+<main>
+  <aside>
+    <h2>Contract</h2>
+    <div class="seg" id="type" role="group" aria-label="Option type"><button data-v="call" aria-pressed="true">CALL</button><button data-v="put" aria-pressed="false">PUT</button></div>
+    <div class="field"><label for="S">Spot</label><input id="S" type="number" step="0.01" value="100"></div>
+    <div class="field"><label for="K">Strike</label><input id="K" type="number" step="0.5" value="100"></div>
+    <div class="field"><label for="days">Days to expiry</label><input id="days" type="number" step="1" value="90"></div>
+    <div class="field"><label for="sigma">Volatility %</label><input id="sigma" type="number" step="0.5" value="22"></div>
+    <div class="field"><label for="r">Risk-free rate %</label><input id="r" type="number" step="0.05" value="6.5"></div>
+    <div class="field"><label for="q">Dividend yield %</label><input id="q" type="number" step="0.05" value="1.2"></div>
+    <p class="err" id="err" role="alert"></p>
+
+    <h2 style="margin-top:18px">Implied volatility</h2>
+    <div class="field"><label for="mkt">Market price</label><input id="mkt" type="number" step="0.01" placeholder="e.g. 5.40"></div>
+    <div class="kv"><dt>Implied vol</dt><dd id="iv">–</dd><dt>Iterations</dt><dd id="ivn">–</dd><dt>Valid range</dt><dd id="ivb">–</dd></div>
+    <button class="act" id="useiv" style="margin-top:10px;width:100%">Use this volatility</button>
+
+    <h2 style="margin-top:18px">Monte Carlo</h2>
+    <div class="seg" id="payoff" role="group" aria-label="Payoff"><button data-v="european" aria-pressed="true">EUROPEAN</button><button data-v="asian" aria-pressed="false">ASIAN AVG</button></div>
+    <div class="field"><label for="paths">Paths</label><select id="paths"><option>10000</option><option selected>50000</option><option>200000</option><option>1000000</option></select></div>
+    <div class="field"><label for="fixings">Asian fixings</label><input id="fixings" type="number" min="1" max="365" value="12"></div>
+    <div class="field"><label for="seed">Seed</label><input id="seed" type="number" value="42"></div>
+    <div class="field"><label for="anti">Antithetic paths</label><select id="anti"><option value="1">on</option><option value="0">off</option></select></div>
+    <div class="field"><label for="cv">Control variate</label><select id="cv"><option value="1">on</option><option value="0">off</option></select></div>
+    <button class="act" id="runmc" style="margin-top:6px;width:100%">Run simulation</button>
+  </aside>
+
+  <section class="col">
+    <div class="prices">
+      <div class="panel price"><small>Black-Scholes · European</small><b id="p-bs">–</b><span id="p-bs-sub"></span></div>
+      <div class="panel price"><small>Binomial tree · American</small><b id="p-am">–</b><span id="p-am-sub"></span></div>
+      <div class="panel price"><small id="p-mc-label">Monte Carlo · European</small><b id="p-mc">–</b><span id="p-mc-sub"></span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Greeks</h2>
+        <table aria-label="Greeks"><thead><tr><th>Greek</th><th>Black-Scholes</th><th>Tree (American)</th><th>Meaning</th></tr></thead><tbody id="greeks"></tbody></table>
+      </div>
+      <div class="panel">
+        <h2>Early-exercise boundary · American</h2>
+        <div id="bound"></div>
+        <p class="note" id="bound-note"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Strategy</h2>
+      <div class="chips" id="presets"></div>
+      <table class="legs" aria-label="Strategy legs"><thead><tr><th>Leg</th><th>Strike</th><th>Qty</th><th>Premium (model)</th><th></th></tr></thead><tbody id="legs"></tbody></table>
+      <button class="act" id="addleg" style="margin-top:8px">+ Add leg</button>
+      <div class="grid2" style="margin-top:12px">
+        <div>
+          <div class="legend"><span><i style="background:var(--s2)"></i>P&amp;L at expiry</span><span><i style="background:var(--s1)"></i>P&amp;L today</span></div>
+          <div id="pnl"></div>
+        </div>
+        <dl class="kv" id="stratkv" style="align-content:start"></dl>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Simulated price paths</h2>
+      <div id="pathsvg"></div>
+      <p class="note" id="mc-note"></p>
+    </div>
+  </section>
+</main>
+<footer>Models: Black-Scholes-Merton with a continuous dividend yield, a Cox-Ross-Rubinstein tree (800 steps) and Monte Carlo under geometric Brownian motion. Tested against QuantLib. For learning and analysis, not trading advice.</footer>
+<div class="tip" id="tip"></div>
+
+<script type="module">
+import { binomial, blackScholes, bounds, breakEvens, impliedVol, monteCarlo, payoffAt, strategyGreeks } from "../src/options.js";
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 4) => (Number.isFinite(x) ? x.toFixed(d) : "–");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+let type = "call", payoffKind = "european", lastMc = null;
+
+function segment(id, set) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of $(id).children) x.setAttribute("aria-pressed", x === b);
+    set(b.dataset.v);
+  });
+}
+segment("type", (v) => { type = v; prevPrice = null; update(); runMc(); });
+segment("payoff", (v) => { payoffKind = v; runMc(); });
+
+function market() {
+  const n = (id) => Number($(id).value);
+  return { S: n("S"), K: n("K"), T: n("days") / 365, r: n("r") / 100, q: n("q") / 100, sigma: n("sigma") / 100 };
+}
+
+// ---------- tiny SVG chart helper ----------
+function chart(el, { series, xLabel, yLabel, xs, yZero = false, hover = true, w = 640, h = 280, extra = "" }) {
+  const m = { l: 56, r: 64, t: 10, b: 34 };
+  const all = series.flatMap((s) => s.points);
+  let [x0, x1] = xs || [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0]))];
+  let y0 = Math.min(...all.map((p) => p[1])), y1 = Math.max(...all.map((p) => p[1]));
+  if (yZero) { y0 = Math.min(y0, 0); y1 = Math.max(y1, 0); }
+  const pad = (y1 - y0) * 0.08 || 1; y0 -= pad; y1 += pad;
+  const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (w - m.l - m.r), Y = (y) => h - m.b - ((y - y0) / (y1 - y0)) * (h - m.t - m.b);
+  const ticks = (a, b, n = 5) => { const step = niceStep((b - a) / n); const out = []; for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(+v.toFixed(10)); return out; };
+  const xt = ticks(x0, x1), yt = ticks(y0, y1);
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(yLabel)} by ${esc(xLabel)}">`;
+  s += `<g class="grid">${yt.map((v) => `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("")}</g>`;
+  if (yZero) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#4a5562"/>`;
+  s += `<g class="axis">${yt.map((v) => `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmtTick(v)}</text>`).join("")}${xt.map((v) => `<text x="${X(v)}" y="${h - m.b + 18}" text-anchor="middle">${fmtTick(v)}</text>`).join("")}<line x1="${m.l}" x2="${w - m.r}" y1="${h - m.b}" y2="${h - m.b}"/></g>`;
+  s += extra.replace(/X\(([^)]+)\)/g, (_, v) => X(+v));
+  for (const se of series) {
+    const d = se.points.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.width || 2}" stroke-linejoin="round" ${se.opacity ? `stroke-opacity="${se.opacity}"` : ""}/>`;
+    if (se.label) { const p = se.points[se.points.length - 1]; s += `<text x="${X(p[0]) + 6}" y="${Y(p[1]) + 4}" fill="var(--ink)">${esc(se.label)}</text>`; }
+  }
+  s += `<text x="${(m.l + w - m.r) / 2}" y="${h - 4}" text-anchor="middle" fill="var(--mute)">${esc(xLabel)}</text>`;
+  if (hover) s += `<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${h - m.b}" stroke="#8b97a6" stroke-dasharray="3 3" visibility="hidden"/><g class="dots"></g><rect x="${m.l}" y="${m.t}" width="${w - m.l - m.r}" height="${h - m.t - m.b}" fill="transparent"/>`;
+  s += "</svg>";
+  el.innerHTML = s;
+  if (!hover) return;
+  const svg = el.querySelector("svg"), cross = svg.querySelector(".cross"), dots = svg.querySelector(".dots"), tip = $("tip");
+  const move = (ev) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / r.width) * w;
+    const xv = x0 + ((px - m.l) / (w - m.l - m.r)) * (x1 - x0);
+    if (xv < x0 || xv > x1) return leave();
+    const rows = series.filter((se) => se.name).map((se) => { const p = se.points.reduce((a, b) => (Math.abs(b[0] - xv) < Math.abs(a[0] - xv) ? b : a)); return { se, p }; });
+    cross.setAttribute("x1", X(rows[0].p[0])); cross.setAttribute("x2", X(rows[0].p[0])); cross.setAttribute("visibility", "visible");
+    dots.innerHTML = rows.map(({ se, p }) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${se.color}" stroke="var(--panel)" stroke-width="2"/>`).join("");
+    tip.style.display = "block"; tip.style.left = ev.clientX + 14 + "px"; tip.style.top = ev.clientY + 14 + "px";
+    tip.innerHTML = `${esc(xLabel)} ${fmtTick(rows[0].p[0])}<br>` + rows.map(({ se, p }) => `<span style="color:${se.color}">■</span> ${esc(se.name)} ${p[1].toFixed(2)}`).join("<br>");
+  };
+  const leave = () => { cross.setAttribute("visibility", "hidden"); dots.innerHTML = ""; tip.style.display = "none"; };
+  svg.addEventListener("pointermove", move); svg.addEventListener("pointerleave", leave);
+}
+function niceStep(raw) { const p = 10 ** Math.floor(Math.log10(raw)); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+const fmtTick = (v) => (v === 0 ? "0" : Math.abs(v) >= 1000 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(Math.abs(v) >= 1 ? 1 : 2));
+
+// ---------- pricing ----------
+const MEANING = {
+  delta: "price change per 1.00 move in spot",
+  gamma: "delta change per 1.00 move in spot",
+  vega: "price change per 1 vol point",
+  theta: "price change per calendar day",
+  rho: "price change per 1% rate move",
+};
+let prevPrice = null;
+function update() {
+  $("err").textContent = "";
+  const m = market();
+  let bs, am;
+  try { bs = blackScholes({ ...m, type }); am = binomial({ ...m, type, steps: 800 }); }
+  catch (e) { $("err").textContent = e.message; return; }
+  $("p-bs").textContent = fmt(bs.price);
+  $("p-bs-sub").textContent = `d1 ${fmt(bs.d1, 3)} · d2 ${fmt(bs.d2, 3)}`;
+  $("p-am").textContent = fmt(am.price);
+  const prem = am.price - bs.price;
+  $("p-am-sub").innerHTML = `early-exercise premium <span class="${prem > 1e-6 ? "up" : ""}">${fmt(prem)}</span>`;
+  const chg = prevPrice === null ? 0 : bs.price - prevPrice;
+  $("ticker").innerHTML = `${type.toUpperCase()} K <b>${m.K}</b> · S <b>${m.S}</b> · ${Math.round(m.T * 365)}D · σ <b>${(m.sigma * 100).toFixed(1)}%</b> · <b>${fmt(bs.price)}</b> <span class="${chg > 0 ? "up" : chg < 0 ? "down" : ""}">${chg > 0 ? "▲" : chg < 0 ? "▼" : "•"} ${fmt(Math.abs(chg))}</span>`;
+  prevPrice = bs.price;
+  const per = { delta: 1, gamma: 1, vega: 0.01, theta: 1 / 365, rho: 0.01 };
+  $("greeks").innerHTML = ["delta", "gamma", "vega", "theta", "rho"].map((k) => {
+    const v = bs[k] * per[k], t = k === "delta" || k === "gamma" ? am[k] : k === "theta" ? am.theta / 365 : NaN;
+    return `<tr><td>${k}</td><td class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${fmt(v)}</td><td>${fmt(t)}</td><td style="font-family:Inter;color:var(--mute)">${MEANING[k]}</td></tr>`;
+  }).join("") + `<tr><td>vanna</td><td>${fmt(bs.vanna * 0.01)}</td><td>–</td><td style="font-family:Inter;color:var(--mute)">delta change per 1 vol point</td></tr>`;
+
+  const b = am.earlyExercise;
+  if (b.length > 1) {
+    chart($("bound"), { series: [{ name: "boundary", color: "var(--s1)", points: b.map((p) => [p.t * 365, p.spot]) }], xLabel: "days from today", yLabel: "spot", w: 520, h: 230, extra: "" });
+    $("bound-note").textContent = `Exercise early when spot is ${type === "put" ? "at or below" : "at or above"} the line. ${b.length} of 800 steps have a boundary.`;
+  } else {
+    $("bound").innerHTML = "";
+    $("bound-note").textContent = type === "call" && m.q <= 0 ? "No early exercise: an American call on a stock without dividends is worth the same as a European call." : "The tree never exercises early for these inputs.";
+  }
+  const bd = bounds({ ...m, type });
+  $("ivb").textContent = `${fmt(bd.lower, 2)} – ${fmt(bd.upper, 2)}`;
+  solveIv();
+  drawStrategy();
+}
+
+function solveIv() {
+  const m = market(), price = Number($("mkt").value);
+  if (!$("mkt").value) { $("iv").textContent = "–"; $("ivn").textContent = "–"; return; }
+  try { const r = impliedVol({ ...m, type, price }); $("iv").textContent = (r.sigma * 100).toFixed(3) + "%"; $("ivn").textContent = r.iterations; $("iv").dataset.v = r.sigma; }
+  catch (e) { $("iv").textContent = e.message.startsWith("price must") ? "outside bounds" : "no solution"; $("ivn").textContent = "–"; delete $("iv").dataset.v; }
+}
+$("mkt").addEventListener("input", solveIv);
+$("useiv").addEventListener("click", () => { const v = $("iv").dataset.v; if (v) { $("sigma").value = (v * 100).toFixed(3); update(); runMc(); } });
+
+function runMc() {
+  const m = market();
+  const opts = { ...m, type, payoff: payoffKind, paths: Number($("paths").value), fixings: Number($("fixings").value), seed: Number($("seed").value), antithetic: $("anti").value === "1", control: $("cv").value === "1", samplePaths: 40 };
+  let r;
+  const t0 = performance.now();
+  try { r = monteCarlo(opts); } catch (e) { $("err").textContent = e.message; return; }
+  const ms = performance.now() - t0;
+  lastMc = r;
+  $("p-mc-label").textContent = `Monte Carlo · ${payoffKind === "asian" ? `Asian, ${opts.fixings} fixings` : "European"}`;
+  $("p-mc").textContent = fmt(r.price);
+  $("p-mc-sub").textContent = `95% CI ${fmt(r.ci95[0])} – ${fmt(r.ci95[1])}`;
+  const red = r.plain.stderr / r.stderr;
+  $("mc-note").textContent = `${r.paths.toLocaleString()} paths in ${ms.toFixed(0)} ms. Standard error ${fmt(r.stderr, 5)}${opts.control ? `, ${red.toFixed(1)}× smaller than without the control variate (${fmt(r.plain.stderr, 5)})` : ""}. Seed ${opts.seed}. The chart shows 40 ${payoffKind === "asian" ? "of the simulated paths" : "illustrative daily paths from the same model"}.`;
+  // The European estimate only needs each path's end point, so draw 40 separate daily paths for the picture.
+  const shown = payoffKind === "asian" ? r : monteCarlo({ ...opts, payoff: "asian", fixings: Math.max(2, Math.round(m.T * 365)), paths: 40, antithetic: false, control: false });
+  const steps = shown.samplePaths[0].length - 1;
+  const series = shown.samplePaths.map((p) => ({ color: "#8b97a6", width: 1, opacity: 0.35, points: p.map((s, i) => [(i / steps) * m.T * 365, s]) }));
+  series.push({ name: "strike", color: "var(--s2)", label: "strike", points: [[0, m.K], [m.T * 365, m.K]] });
+  chart($("pathsvg"), { series, xLabel: "days", yLabel: "spot", w: 900, h: 280 });
+}
+$("runmc").addEventListener("click", runMc);
+
+// ---------- strategy ----------
+const PRESETS = {
+  "Long call": (K) => [{ kind: "call", strike: K, qty: 1 }],
+  "Long put": (K) => [{ kind: "put", strike: K, qty: 1 }],
+  "Straddle": (K) => [{ kind: "call", strike: K, qty: 1 }, { kind: "put", strike: K, qty: 1 }],
+  "Bull call spread": (K) => [{ kind: "call", strike: K, qty: 1 }, { kind: "call", strike: K * 1.1, qty: -1 }],
+  "Covered call": (K) => [{ kind: "stock", strike: 0, qty: 1 }, { kind: "call", strike: K * 1.05, qty: -1 }],
+  "Iron condor": (K) => [{ kind: "put", strike: K * 0.9, qty: 1 }, { kind: "put", strike: K * 0.95, qty: -1 }, { kind: "call", strike: K * 1.05, qty: -1 }, { kind: "call", strike: K * 1.1, qty: 1 }],
+};
+let legs = PRESETS.Straddle(100);
+$("presets").innerHTML = Object.keys(PRESETS).map((n) => `<button class="act" data-n="${n}">${n}</button>`).join("");
+$("presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const K = market().K; legs = PRESETS[b.dataset.n](K).map((l) => ({ ...l, strike: Math.round(l.strike * 2) / 2 })); drawStrategy(); });
+$("addleg").addEventListener("click", () => { legs.push({ kind: "call", strike: market().K, qty: 1 }); drawStrategy(); });
+
+function drawStrategy() {
+  const m = market();
+  const priced = legs.map((l) => ({ ...l, premium: l.kind === "stock" ? m.S : blackScholes({ ...m, type: l.kind, K: l.strike }).price }));
+  $("legs").innerHTML = priced.map((l, i) => `<tr data-i="${i}"><td><select data-f="kind" aria-label="Leg ${i + 1} type">${["call", "put", "stock"].map((k) => `<option ${k === l.kind ? "selected" : ""}>${k}</option>`).join("")}</select></td><td><input data-f="strike" type="number" step="0.5" value="${l.kind === "stock" ? "" : l.strike}" ${l.kind === "stock" ? "disabled" : ""} aria-label="Leg ${i + 1} strike"></td><td><input data-f="qty" type="number" step="1" value="${l.qty}" aria-label="Leg ${i + 1} quantity"></td><td>${fmt(l.premium, 2)}</td><td><button class="act" data-del="${i}" aria-label="Remove leg ${i + 1}">×</button></td></tr>`).join("");
+  if (!priced.length) { $("pnl").innerHTML = ""; $("stratkv").innerHTML = ""; return; }
+  const lo = m.S * 0.6, hi = m.S * 1.4, N = 160;
+  const expiry = [], today = [];
+  for (let i = 0; i <= N; i++) {
+    const s = lo + ((hi - lo) * i) / N;
+    expiry.push([s, payoffAt(priced, s)]);
+    let v = 0;
+    for (const l of priced) v += l.qty * ((l.kind === "stock" ? s : blackScholes({ ...m, S: s, type: l.kind, K: l.strike }).price) - l.premium);
+    today.push([s, v]);
+  }
+  chart($("pnl"), { series: [{ name: "at expiry", color: "var(--s2)", points: expiry }, { name: "today", color: "var(--s1)", points: today }], xLabel: "spot", yLabel: "profit and loss", yZero: true, w: 620, h: 280,
+    extra: `<line x1="X(${m.S})" x2="X(${m.S})" y1="10" y2="246" stroke="#4a5562" stroke-dasharray="2 4"/>` });
+  const be = breakEvens(priced, lo, hi);
+  const vals = expiry.map((p) => p[1]);
+  const slopeHi = payoffAt(priced, hi * 2) - payoffAt(priced, hi), slopeLo = payoffAt(priced, lo / 2) - payoffAt(priced, lo);
+  const maxP = slopeHi > 1e-9 ? "unlimited" : fmt(Math.max(...vals), 2), maxL = slopeLo < -1e-9 || slopeHi < -1e-9 ? "unlimited" : fmt(Math.min(...vals), 2);
+  const g = strategyGreeks(priced, m);
+  const net = priced.reduce((a, l) => a + l.qty * l.premium, 0);
+  $("stratkv").innerHTML = `<dt>Net ${net >= 0 ? "debit" : "credit"}</dt><dd>${fmt(Math.abs(net), 2)}</dd><dt>Break-even</dt><dd>${be.length ? be.map((x) => x.toFixed(2)).join(", ") : "none in range"}</dd><dt>Max profit</dt><dd class="up">${maxP}</dd><dt>Max loss</dt><dd class="down">${maxL}</dd><dt>Delta</dt><dd>${fmt(g.delta, 3)}</dd><dt>Gamma</dt><dd>${fmt(g.gamma, 4)}</dd><dt>Vega / vol pt</dt><dd>${fmt(g.vega / 100, 3)}</dd><dt>Theta / day</dt><dd>${fmt(g.theta / 365, 3)}</dd>`;
+}
+$("legs").addEventListener("change", (e) => {
+  const tr = e.target.closest("tr"); if (!tr) return;
+  const l = legs[tr.dataset.i], f = e.target.dataset.f;
+  l[f] = f === "kind" ? e.target.value : Number(e.target.value);
+  drawStrategy();
+});
+$("legs").addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (b) { legs.splice(+b.dataset.del, 1); drawStrategy(); } });
+
+for (const id of ["S", "K", "days", "sigma", "r", "q"]) $(id).addEventListener("input", () => { update(); });
+for (const id of ["S", "K", "days", "sigma", "r", "q"]) $(id).addEventListener("change", runMc);
+update();
+runMc();
+</script>
+</body>
+</html>

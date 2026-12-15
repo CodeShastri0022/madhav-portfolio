@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engineering apps · Madhav Sharma</title>
-<meta name="description" content="Browser versions of three engineering projects by Madhav Sharma: a PCAP traffic analyser, a log security scanner and a Redis-protocol key-value server playground.">
+<meta name="description" content="Eight engineering projects by Madhav Sharma, running in the browser: network and log security tools, a key-value server, JWT and X.509 analysers, an AWS IAM policy simulator, an options pricer and a Raft consensus visualiser.">
 <link rel="icon" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@ a.card:hover,a.card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 h2{font:700 24px/1.1 "Inter Tight",sans-serif;margin:0}
 .card p{margin:0;color:var(--mute)}
 .tag{font-size:13px;color:var(--mute)}
-.go{margin-top:auto;font-weight:600;color:var(--c)}
+.go{margin-top:auto;font-weight:600;color:light-dark(var(--c),color-mix(in oklab,var(--c),white 45%))}
 footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--mute);font-size:14px}
 footer a{color:inherit}
 </style>
@@ -31,7 +31,7 @@ footer a{color:inherit}
 <body>
 <header><div class="wrap">
  <h1>Engineering apps</h1>
- <p>Three of my projects, running in the browser. Each one runs the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly. Files you open stay on your device.</p>
+ <p>Eight of my projects, running in the browser. Each one runs the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, and the rest as plain JavaScript modules with their own test suites. Files and text you paste stay on your device.</p>
 </div></header>
 <div class="wrap">
 <main>
@@ -51,6 +51,36 @@ footer a{color:inherit}
   <span class="tag">Systems · C++20</span>
   <h2>kv-engine playground</h2>
   <p>A redis-cli style prompt for a Redis-protocol key-value server, showing the raw RESP bytes, pipelining and commands split across reads.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="jwt-attack-lab/web/" style="--c:#8a5a12">
+  <span class="tag">Application security · JavaScript</span>
+  <h2>JWT Attack Lab</h2>
+  <p>Decode and verify JSON Web Tokens, test for weak HMAC secrets and algorithm confusion, and audit headers and claims against RFC 8725.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="x509-analyser/web/" style="--c:#1f5fa8">
+  <span class="tag">PKI and TLS · JavaScript</span>
+  <h2>X.509 Certificate Analyser</h2>
+  <p>A hand-written DER parser that reads certificate chains, checks every signature up the chain, matches host names and flags what breaks TLS.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="iam-policy-simulator/web/" style="--c:#c75300">
+  <span class="tag">Cloud security · JavaScript</span>
+  <h2>IAM Policy Simulator</h2>
+  <p>Evaluate AWS IAM policies the documented way: explicit deny, SCPs, resource policies, boundaries and every condition operator, with a statement trace and a linter.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="options-pricer/web/" style="--c:#1d8a4e">
+  <span class="tag">Quantitative finance · JavaScript</span>
+  <h2>Options Pricer</h2>
+  <p>Black-Scholes, an American binomial tree and Monte Carlo with confidence intervals, plus implied volatility, Asian options and a strategy builder. Tested against QuantLib.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="raft-visualiser/web/" style="--c:#6b4fc4">
+  <span class="tag">Distributed systems · JavaScript</span>
+  <h2>Raft Consensus Visualiser</h2>
+  <p>Watch Raft elect leaders and replicate logs while you crash servers, split the network and drop messages, with the paper's safety properties checked live.</p>
   <span class="go">Open app</span>
  </a>
 </main>

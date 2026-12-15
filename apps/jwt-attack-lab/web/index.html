@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JWT Attack Lab</title>
+<meta name="description" content="Decode, verify and attack-test JSON Web Tokens in the browser: signature checks for HS, RS, PS and ES algorithms, alg:none and key-confusion detection, weak-secret cracking and a claims audit.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f6f3ec,#1b1a17);--card:light-dark(#fffdf8,#24221e);--ink:light-dark(#1a1814,#ece7dc);--mute:light-dark(#6b655a,#a39d90);--line:light-dark(#d9d2c3,#3b3832);--red:#c0281b;--hdr:#c0281b;--pay:#6b3fa0;--sig:#0f7a6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:22px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{border-bottom:3px double var(--ink)}
+header .wrap{padding-top:30px;padding-bottom:18px;display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap}
+header p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.case{font:500 13px "IBM Plex Mono",monospace;color:var(--mute);text-align:right}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:24px 0}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px;box-shadow:0 1px 0 var(--line)}
+textarea,input,select{font:14px/1.5 "IBM Plex Mono",monospace;width:100%;padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink)}
+input,select{min-height:44px;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+#token{min-height:150px;font-size:15px}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:8px 14px;border-radius:3px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--paper)}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.lbl{font-size:13px;color:var(--mute);margin:12px 0 4px;display:block}
+.seg{font:14px/1.6 "IBM Plex Mono",monospace;word-break:break-all;background:var(--paper);border:1px dashed var(--line);padding:10px;border-radius:3px;margin-top:10px}
+.seg .h{color:var(--hdr)}.seg .p{color:var(--pay)}.seg .s{color:var(--sig)}
+pre{font:13px/1.55 "IBM Plex Mono",monospace;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:12px;overflow-x:auto;margin:0;white-space:pre-wrap;word-break:break-word}
+pre .ann{color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.two h3{font:600 13px "IBM Plex Sans";margin:0 0 6px}.two .hh{color:var(--hdr)}.two .ph{color:var(--pay)}
+.finding{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.finding:last-child{border-bottom:0}
+.stamp{font:600 11px "IBM Plex Mono",monospace;text-transform:uppercase;padding:3px 7px;border:2px solid currentColor;border-radius:3px;transform:rotate(-3deg);height:fit-content;white-space:nowrap}
+.critical .stamp,.high .stamp{color:var(--red)}.medium .stamp{color:#b36b00}.low .stamp{color:#476d8a}.info .stamp{color:var(--mute)}
+.finding b{display:block}.finding span{color:var(--mute);font-size:15px}
+.verdict{margin-top:12px;padding:12px;border-radius:3px;border:2px solid var(--line);font-weight:600}
+.verdict.ok{border-color:var(--sig);color:var(--sig)}.verdict.bad{border-color:var(--red);color:var(--red)}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin-top:6px}
+.samples{display:flex;gap:6px;flex-wrap:wrap}
+.samples button{font-size:13px;min-height:36px;padding:4px 10px;border-width:1px}
+.score{display:flex;gap:10px;align-items:baseline;margin-bottom:6px}
+.score b{font:700 40px "IBM Plex Serif",serif}
+section.full{padding-bottom:28px}
+footer{border-top:1px solid var(--line);padding:18px 0 36px;color:var(--mute);font-size:14px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div><h1>JWT Attack Lab</h1><p>Paste a JSON Web Token to decode it, check its signature, and find the weaknesses attackers look for. Everything runs in this page; tokens are never sent anywhere.</p></div>
+ <div class="case" id="clock"></div>
+</div></header>
+<main class="wrap">
+ <div class="grid">
+  <div class="card">
+   <h2>Token</h2>
+   <div class="samples" id="samples"></div>
+   <label class="lbl" for="token">Compact JWS (header.payload.signature)</label>
+   <textarea id="token" spellcheck="false"></textarea>
+   <div class="seg" id="seg" aria-label="Token segments"></div>
+   <div class="err" id="derr" role="alert"></div>
+   <div class="two" style="margin-top:12px">
+    <div><h3 class="hh">Header</h3><pre id="hdr"></pre></div>
+    <div><h3 class="ph">Payload</h3><pre id="pay"></pre></div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>Findings</h2>
+   <div class="score" id="score"></div>
+   <div id="findings"></div>
+  </div>
+ </div>
+ <div class="grid" style="padding-top:0">
+  <div class="card">
+   <h2>Verify the signature</h2>
+   <label class="lbl" for="key">Shared secret (HS*) or public key: PEM "PUBLIC KEY" or JWK (RS*, PS*, ES*)</label>
+   <textarea id="key" spellcheck="false"></textarea>
+   <label class="lbl" for="alg">Algorithm your server expects</label>
+   <select id="alg"><option value="">Trust the header (unsafe)</option></select>
+   <div class="row"><button class="main" id="verify">Verify</button></div>
+   <div id="vres"></div>
+  </div>
+  <div class="card">
+   <h2>Weak-secret test</h2>
+   <p style="margin-top:0;color:var(--mute)">Tries a list of secrets from tutorials and framework defaults against an HS256, HS384 or HS512 token. Add your own candidates, one per line.</p>
+   <label class="lbl" for="words">Extra candidates</label>
+   <textarea id="words" spellcheck="false" placeholder="company-name-2026"></textarea>
+   <div class="row"><button class="main" id="crack">Run test</button><span id="crackn" class="lbl" style="margin:0"></span></div>
+   <div id="cres"></div>
+  </div>
+ </div>
+ <section class="full card">
+  <h2>Forge a test token</h2>
+  <p style="margin-top:0;color:var(--mute)">Build tokens to check that your own API rejects them: alg none, a tampered claim, or one signed with a guessed secret or with a public key as the HMAC secret.</p>
+  <div class="two">
+   <div><label class="lbl" for="fh">Header</label><textarea id="fh" spellcheck="false"></textarea></div>
+   <div><label class="lbl" for="fp">Payload</label><textarea id="fp" spellcheck="false"></textarea></div>
+  </div>
+  <label class="lbl" for="fs">Secret (ignored for alg none)</label><input id="fs" spellcheck="false">
+  <div class="row"><button class="main" id="forge">Build token</button><button id="fcopy">Copy</button><button id="fload">Analyse it</button></div>
+  <div class="err" id="ferr" role="alert"></div>
+  <div class="seg" id="fout"></div>
+ </section>
+</main>
+<footer><div class="wrap">Checks follow RFC 7515, 7518, 7519 and the JWT best-practice RFC 8725. Signatures use the browser's Web Crypto API. Sample tokens are generated in this page with made-up claims.</div></footer>
+<script type="module">
+import { audit, crackHmac, COMMON_SECRETS, decode, signHmac, verify, SUPPORTED_ALGS, bytesToB64url } from "../src/jwt.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const now = () => Math.floor(Date.now() / 1000);
+$("alg").insertAdjacentHTML("beforeend", SUPPORTED_ALGS.map((a) => `<option>${a}</option>`).join(""));
+$("clock").textContent = "Checked against " + new Date().toUTCString();
+
+// Sample tokens, built fresh so their times are relative to now.
+const t0 = now();
+const b64 = (o) => bytesToB64url(new TextEncoder().encode(JSON.stringify(o)));
+const ec = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+const ecJwk = await crypto.subtle.exportKey("jwk", ec.publicKey);
+const esInput = `${b64({ alg: "ES256", typ: "JWT", kid: "2026-key-1" })}.${b64({ iss: "https://auth.example.com", aud: "api.example.com", sub: "user_4821", scope: "orders:read", iat: t0 - 120, exp: t0 + 780 })}`;
+const esSig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, ec.privateKey, new TextEncoder().encode(esInput)));
+const SAMPLES = [
+  ["Weak secret", await signHmac({ alg: "HS256", typ: "JWT" }, { sub: "user_4821", name: "Asha Rao", role: "admin", iat: t0 - 3600 }, "your-256-bit-secret"), "your-256-bit-secret", "HS256"],
+  ["alg none", await signHmac({ alg: "none", typ: "JWT" }, { sub: "user_4821", admin: true, exp: t0 + 600 }), "", ""],
+  ["Header injection", `${b64({ alg: "HS256", typ: "JWT", kid: "../../../dev/null", jku: "https://attacker.example/keys.json" })}.${b64({ sub: "user_1", exp: t0 - 86400 * 3, password: "hunter2" })}.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`, "", ""],
+  ["Healthy ES256", `${esInput}.${bytesToB64url(esSig)}`, JSON.stringify(ecJwk, null, 1), "ES256"],
+];
+$("samples").innerHTML = SAMPLES.map(([l], i) => `<button data-i="${i}">${esc(l)}</button>`).join("");
+
+function annotate(obj) {
+  const lines = JSON.stringify(obj, null, 2).split("\n");
+  return lines.map((ln) => {
+    const m = /^\s*"(exp|nbf|iat|auth_time)": (\d+),?$/.exec(ln);
+    if (!m) return esc(ln);
+    const t = Number(m[2]);
+    const rel = t > now() ? "in " + fmt(t - now()) : fmt(now() - t) + " ago";
+    return `${esc(ln)} <span class="ann">// ${esc(new Date(t * 1000).toISOString().replace(".000", ""))}, ${rel}</span>`;
+  }).join("\n");
+}
+function fmt(s) { return s < 120 ? s + " s" : s < 7200 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " days"; }
+
+let current = null;
+function analyse() {
+  const raw = $("token").value;
+  $("derr").textContent = ""; $("vres").innerHTML = ""; $("cres").innerHTML = "";
+  try { current = decode(raw); } catch (e) {
+    current = null; $("seg").innerHTML = ""; $("hdr").textContent = ""; $("pay").textContent = "";
+    $("findings").innerHTML = ""; $("score").innerHTML = "";
+    if (raw.trim()) $("derr").textContent = e.message;
+    return;
+  }
+  const [h, p, s] = current.parts;
+  $("seg").innerHTML = `<span class="h">${esc(h)}</span>.<span class="p">${esc(p)}</span>.<span class="s">${esc(s)}</span>`;
+  $("hdr").innerHTML = annotate(current.header);
+  $("pay").innerHTML = annotate(current.payload);
+  const f = audit(current, { now: now() });
+  const worst = ["critical", "high", "medium", "low"].find((s) => f.some((x) => x.severity === s));
+  const n = f.filter((x) => x.severity !== "info").length;
+  $("score").innerHTML = `<b>${n}</b><span>${n === 1 ? "issue" : "issues"}${worst ? `, worst: ${worst}` : ""} · ${f.length - n} notes</span>`;
+  $("findings").innerHTML = f.map((x) => `<div class="finding ${x.severity}"><span class="stamp">${x.severity}</span><div><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></div></div>`).join("") || "<p>No issues found in the header or claims.</p>";
+  if (/^(HS|RS|PS|ES)\d{3}$/.test(current.header.alg) && !$("alg").value) $("alg").value = "";
+}
+
+$("token").addEventListener("input", analyse);
+$("samples").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const [, tok, key, alg] = SAMPLES[b.dataset.i];
+  $("token").value = tok; $("key").value = key; $("alg").value = alg; analyse();
+});
+
+$("verify").addEventListener("click", async () => {
+  if (!current) { $("vres").innerHTML = `<div class="verdict bad">Paste a token first.</div>`; return; }
+  try {
+    const r = await verify(current, $("key").value, $("alg").value || undefined);
+    const warn = !$("alg").value ? " Note: the algorithm was taken from the token header. Pin the expected algorithm on your server." : "";
+    $("vres").innerHTML = `<div class="verdict ${r.valid && !r.confusion ? "ok" : "bad"}">${r.valid ? (r.confusion ? "Forgeable" : "Valid") : "Invalid"} (${esc(r.alg)}): ${esc(r.reason)}.${esc(warn)}</div>`;
+  } catch (e) { $("vres").innerHTML = `<div class="verdict bad">Could not verify: ${esc(e.message || e.name)}</div>`; }
+});
+
+$("crack").addEventListener("click", async () => {
+  if (!current) { $("cres").innerHTML = `<div class="verdict bad">Paste a token first.</div>`; return; }
+  if (!/^HS(256|384|512)$/.test(current.header.alg)) { $("cres").innerHTML = `<div class="verdict">This token uses ${esc(current.header.alg)}, not a shared secret, so there is no secret to guess.</div>`; return; }
+  const extra = $("words").value.split("\n").map((w) => w.trim()).filter(Boolean);
+  const list = [...new Set([...extra, ...COMMON_SECRETS])];
+  $("crackn").textContent = `Trying ${list.length} candidates…`;
+  const t = performance.now();
+  const s = await crackHmac(current, list);
+  $("crackn").textContent = `${list.length} candidates in ${Math.round(performance.now() - t)} ms`;
+  $("cres").innerHTML = s !== null
+    ? `<div class="verdict bad">Cracked: the secret is "${esc(s)}". Anyone can mint valid tokens. Rotate it to at least 32 random bytes.</div>`
+    : `<div class="verdict ok">None of the ${list.length} candidates matched. This only rules out these guesses; it does not prove the secret is strong.</div>`;
+});
+
+$("fh").value = JSON.stringify({ alg: "none", typ: "JWT" }, null, 2);
+$("fp").value = JSON.stringify({ sub: "user_4821", role: "admin", exp: t0 + 3600 }, null, 2);
+let forged = "";
+$("forge").addEventListener("click", async () => {
+  $("ferr").textContent = "";
+  try { forged = await signHmac(JSON.parse($("fh").value), JSON.parse($("fp").value), $("fs").value); $("fout").textContent = forged; }
+  catch (e) { $("ferr").textContent = e instanceof SyntaxError ? "Header or payload is not valid JSON." : e.message; }
+});
+$("fcopy").addEventListener("click", async (e) => { try { await navigator.clipboard.writeText(forged); e.target.textContent = "Copied"; } catch { e.target.textContent = "Select and copy"; } setTimeout(() => (e.target.textContent = "Copy"), 1500); });
+$("fload").addEventListener("click", () => { if (forged) { $("token").value = forged; analyse(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
+
+$("token").value = SAMPLES[0][1]; $("key").value = SAMPLES[0][2]; $("alg").value = SAMPLES[0][3]; analyse();
+</script>
+</body>
+</html>
