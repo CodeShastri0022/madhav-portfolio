@@ -167,6 +167,26 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);ma
 .tools span{padding:10px 16px;border-radius:12px;background:var(--panel);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
 .tools span b{color:var(--hot);font-weight:800;margin-right:6px}
 
+
+/* master works */
+.mw{background:radial-gradient(80% 70% at 50% 0,#3a0b06,var(--bg) 70%);border-block:1px solid var(--line)}
+.mw h2{font-size:clamp(40px,6vw,72px);text-transform:uppercase;background:linear-gradient(180deg,var(--core),var(--hot) 45%,var(--fire));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mwhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:28px}
+@media(max-width:860px){.mwhead{grid-template-columns:minmax(0,1fr)}}
+.mwhead .lede{margin:0}
+.mwstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mwstats div{text-align:center;padding:12px 6px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--mute)}
+.mwstats b{display:block;font:400 34px Anton,sans-serif;color:var(--hot)}
+.tomes{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.tome{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:16px;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,color-mix(in oklab,var(--c) 35%,#1f0907),var(--panel) 70%);box-shadow:inset 0 0 0 1px var(--line);border-top:4px solid var(--c);transition:transform .25s,box-shadow .25s}
+.tome:hover,.tome:focus-visible{transform:translateY(-5px);box-shadow:inset 0 0 0 1px var(--hot),0 20px 40px -18px rgba(255,74,20,.6)}
+.tome svg{width:38px;height:38px}
+.tome small{font-size:13px;font-weight:800;color:var(--hot)}
+.tome h3{font-size:24px}
+.tome p{margin:0;color:var(--mute);font-size:15px}
+.tome .go{margin-top:auto;padding-top:8px;font-weight:800;color:var(--core)}
+.mwfoot{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:24px}
+
 /* contact */
 .contact{background:radial-gradient(90% 120% at 50% 120%,#a51e06,#3a0b06 55%,var(--bg));text-align:center}
 .contact h2{font-size:clamp(44px,7vw,88px);text-transform:uppercase}
@@ -221,6 +241,36 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 .glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,74,20,.13),transparent 65%);transform:translate(-50%,-50%);left:-999px;top:-999px}
 @media(hover:none){.glow{display:none}}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.glow{display:none}*,*::before,*::after{animation:none!important;transition:none!important}.embers{display:none}.head{left:38%}}
+:root{--pbg:linear-gradient(180deg,var(--bg),#1a0712);--pcard:radial-gradient(120% 140% at 0 0,#2c1f4a,#170c1e 60%,#140605);--pline:rgba(244,217,138,.45);--pglow:rgba(244,217,138,.55);--pa:#f4d98a;--pb:#b48cff;--pt:#fff6e0;--pm:#e3cfb0;--pbt:#1a0a14}
+
+/* mode switch */
+[hidden]{display:none!important}
+.portal-band{position:relative;z-index:2;padding:clamp(48px,7vw,90px) max(5vw,16px);background:var(--pbg)}
+.portal{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(24px,4vw,44px);border-radius:28px;background:var(--pcard);box-shadow:0 0 0 1px var(--pline),0 0 80px -20px var(--pglow);position:relative;overflow:hidden}
+.portal::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,var(--pglow),transparent 30%);animation:spin 9s linear infinite;opacity:.35;pointer-events:none}
+.portal>*{position:relative}
+@media(max-width:700px){.portal{grid-template-columns:minmax(0,1fr);text-align:center}.ring{margin:0 auto}.abtns{justify-content:center}}
+.ring{width:clamp(130px,18vw,190px);aspect-ratio:1;position:relative;display:grid;place-items:center}
+.ring i{position:absolute;inset:0;border-radius:50%;border:2px dashed var(--pa);animation:spin 14s linear infinite}
+.ring i:nth-child(2){inset:14%;border-style:solid;border-color:var(--pb);border-width:3px;border-right-color:transparent;animation-duration:6s;animation-direction:reverse}
+.ring i:nth-child(3){inset:30%;border:0;background:radial-gradient(circle,var(--pa),transparent 70%);animation:throb 2.4s ease-in-out infinite}
+.ring b{font-size:clamp(34px,5vw,48px);color:var(--pt);text-shadow:0 0 20px var(--pa);animation:throb 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes throb{50%{transform:scale(1.12);opacity:.8}}
+.pk{margin:0 0 6px;font-weight:700;color:var(--pa)}
+.portal h2{margin:0 0 10px;font-size:clamp(30px,4.4vw,48px);line-height:1.05;color:var(--pt);-webkit-text-fill-color:currentColor;background:none}
+.portal p{color:var(--pm);max-width:56ch}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:17px;text-decoration:none;color:var(--pbt);background:linear-gradient(90deg,var(--pa),var(--pb));box-shadow:0 0 0 0 var(--pa);animation:beckon 2.2s infinite;margin-top:8px}
+.pbtn.ghost{background:transparent;color:var(--pt);box-shadow:inset 0 0 0 2px var(--pline);animation:none}
+@keyframes beckon{70%{box-shadow:0 0 0 16px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.ask{margin-top:8px;padding:18px 20px;border-radius:18px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--pline);animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.aq{font-size:20px;font-weight:800;color:var(--pt)!important;margin:0 0 4px}
+.as{font-size:15px;margin:0 0 6px}
+.abtns{display:flex;flex-wrap:wrap;gap:10px}
+.pstay{min-height:24px;margin:10px 0 0;font-style:italic}
+.pbtn:focus-visible{outline:3px solid var(--pt);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.portal::before,.ring i,.ring b,.pbtn,.ask{animation:none!important}}
 </style>
 </head>
 <body>
@@ -229,7 +279,7 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
 <nav><div class="wrap">
   <a class="logo" href="#top"><i></i>MADHAV SHARMA</a>
   <div class="links">
-    <a href="#work">Work</a><a href="#craft">Craft</a><a href="#feed">Feed</a><a href="#services">Services</a><a href="#process">Process</a>
+    <a href="#work">Work</a><a href="#craft">Craft</a><a href="#feed">Feed</a><a href="#masterworks">Apps</a><a href="#services">Services</a><a href="#process">Process</a>
   </div>
   <a class="btn" href="#contact">Contact</a>
 </div></nav>
@@ -296,6 +346,19 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   <p class="note" style="margin-top:16px">Live links to my Instagram posts. Artwork on each card is a stand-in until the real stills are added.</p>
 </div></section>
 
+
+<section class="band mw" id="masterworks"><div class="wrap">
+  <div class="mwhead">
+    <div>
+      <h2>Beyond the edit</h2>
+      <p class="lede">I also build engineering tools. Eight of my projects run live in your browser, each on the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, the rest as JavaScript modules with their own test suites. Files and text you open stay on your device.</p>
+    </div>
+    <div class="mwstats"><div><b>8</b>working apps</div><div><b>3</b>languages</div><div><b>0</b>files uploaded</div></div>
+  </div>
+  <div class="tomes" id="tomes"></div>
+  <div class="mwfoot"><a class="btn" href="apps/">Open all eight apps</a><span class="note">Sample data in every app is synthetic.</span></div>
+</div></section>
+
 <section class="band" id="services"><div class="wrap">
   <h2>What I cut</h2>
   <p class="lede">One editor for the whole pipeline, so the look, pace and sound stay consistent across every platform you post on.</p>
@@ -351,6 +414,25 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   </form>
 </div></section>
 
+
+<section class="portal-band" id="mode" aria-labelledby="modeH">
+  <div class="portal">
+    <div class="ring" aria-hidden="true"><i></i><i></i><i></i><b>✦</b></div>
+    <div class="ptext">
+      <p class="pk">Something magical is hidden here</p>
+      <h2 id="modeH">There is a second edition of this portfolio</h2>
+      <p>The same work and the same facts, recast as a candlelit spellbook with gold ink, floating candles and a crest of its own.</p>
+      <button class="pbtn" type="button" id="modeOpen" aria-expanded="false" aria-controls="modeAsk">Reveal it</button>
+      <div class="ask" id="modeAsk" hidden>
+        <p class="aq">Switch to the magical edition?</p>
+        <p class="as">You can come back to this classic edition any time from the end of that page.</p>
+        <div class="abtns"><a class="pbtn" id="modeYes" href="magic/">Yes, take me there</a><button class="pbtn ghost" type="button" id="modeNo">No, stay here</button></div>
+      </div>
+      <p class="pstay" id="modeStay" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
 <a class="hirebar" href="#contact">Hire Madhav · DM in one tap</a>
 <footer><span>Madhav Sharma · Video editor, photographer, creator</span><span>Message or WhatsApp +91 68261 06640 · Instagram @madhav12142020</span></footer>
 <a class="wa" href="https://wa.me/916826106640" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.1-.3-.2-.5-.3z"/></svg></a>
@@ -394,6 +476,31 @@ const art=[
  '<rect width="80" height="100" fill="#ff5a14"/><rect width="80" height="44" fill="#ffb347"/><path d="M0 60 L20 40 L36 56 L52 34 L80 62 V100 H0Z" fill="#5a1206"/><path d="M0 82 Q40 70 80 84 V100 H0Z" fill="#200604"/>'
 ];
 $('feedg').innerHTML=posts.map(([k,t,d,u],i)=>`<a class="post" href="${u}"><svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${art[i%3]}</svg>${k==='reel'?'<em>Reel</em>':''}<div><b>${t}</b><span>${d} · open on Instagram</span></div></a>`).join('');
+
+
+/* master works */
+const A='apps/';
+const sig={
+net:'<circle cx="20" cy="20" r="17" fill="none" stroke="#ffb020" stroke-width="1.5"/><circle cx="20" cy="8" r="3" fill="#ffb020"/><circle cx="9" cy="27" r="3" fill="#ffb020"/><circle cx="31" cy="27" r="3" fill="#ffb020"/><path d="M20 8 L9 27 L31 27Z" fill="none" stroke="#ffb020" stroke-width="1.2"/>',
+log:'<path d="M10 6 h16 l6 6 v22 h-22z" fill="none" stroke="#ffb020" stroke-width="1.6"/><path d="M14 16h14M14 21h14M14 26h9" stroke="#ffb020" stroke-width="1.4"/><circle cx="29" cy="29" r="5" fill="#2a0d09" stroke="#ffb020" stroke-width="1.6"/><path d="M33 33 l4 4" stroke="#ffb020" stroke-width="2"/>',
+kv:'<ellipse cx="20" cy="9" rx="12" ry="4" fill="none" stroke="#ffb020" stroke-width="1.6"/><path d="M8 9v22c0 2.2 5.4 4 12 4s12-1.8 12-4V9M8 20c0 2.2 5.4 4 12 4s12-1.8 12-4" fill="none" stroke="#ffb020" stroke-width="1.6"/>',
+jwt:'<circle cx="14" cy="20" r="7" fill="none" stroke="#ffb020" stroke-width="1.8"/><path d="M21 20h15M30 20v6M35 20v4" stroke="#ffb020" stroke-width="1.8"/>',
+x509:'<path d="M6 8h28v18H6z" fill="none" stroke="#ffb020" stroke-width="1.6"/><path d="M10 13h14M10 18h10" stroke="#ffb020" stroke-width="1.4"/><circle cx="28" cy="28" r="6" fill="#2a0d09" stroke="#ffb020" stroke-width="1.6"/><path d="M25 33l-2 5 5-2 5 2-2-5" fill="#ffb020"/>',
+iam:'<path d="M20 4 L34 10 V20 C34 29 27 34 20 37 C13 34 6 29 6 20 V10Z" fill="none" stroke="#ffb020" stroke-width="1.6"/><path d="M14 20l4 4 8-9" fill="none" stroke="#ffb020" stroke-width="2"/>',
+opt:'<path d="M5 32 Q14 30 20 18 T35 6" fill="none" stroke="#ffb020" stroke-width="1.8"/><path d="M5 35h30M5 5v30" stroke="#ffb020" stroke-width="1.2"/><circle cx="20" cy="18" r="2.5" fill="#ffb020"/>',
+raft:'<circle cx="20" cy="20" r="15" fill="none" stroke="#ffb020" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="20" cy="5" r="4" fill="#ffb020"/><circle cx="34" cy="25" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/><circle cx="6" cy="25" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/><circle cx="12" cy="34" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/><circle cx="28" cy="34" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/>'
+};
+const tomes=[
+ ['net','#0a7a66','Network security · Python','NetFlow Inspector','Open a .pcap or .pcapng capture to see traffic over time, top talkers and flows, plus alerts for port scans, DNS tunnelling and C2 beaconing.','netflow-inspector/'],
+ ['log','#c8371e','Detection engineering · Python','LogSentry','Scan Linux auth logs and web access logs with YAML rules for brute force, password spraying, root shells, path traversal and injection, with evidence for every alert.','logsentry/'],
+ ['kv','#2b8fd6','Systems · C++20','kv-engine playground','A redis-cli style prompt for a Redis-protocol key-value server, showing the raw RESP bytes, pipelining and commands split across reads.','kv-engine/'],
+ ['jwt','#8a5a12','Application security · JavaScript','JWT Attack Lab','Decode and verify JSON Web Tokens, test for weak HMAC secrets and algorithm confusion, and audit headers and claims against RFC 8725.','jwt-attack-lab/web/'],
+ ['x509','#1f5fa8','PKI and TLS · JavaScript','X.509 Certificate Analyser','A hand-written DER parser that reads certificate chains, checks every signature up the chain, matches host names and flags what breaks TLS.','x509-analyser/web/'],
+ ['iam','#c75300','Cloud security · JavaScript','IAM Policy Simulator','Evaluate AWS IAM policies the documented way: explicit deny, SCPs, resource policies, boundaries and every condition operator, with a statement trace and a linter.','iam-policy-simulator/web/'],
+ ['opt','#1d8a4e','Quantitative finance · JavaScript','Options Pricer','Black-Scholes, an American binomial tree and Monte Carlo with confidence intervals, plus implied volatility, Asian options and a strategy builder. Tested against QuantLib.','options-pricer/web/'],
+ ['raft','#6b4fc4','Distributed systems · JavaScript','Raft Consensus Visualiser','Watch Raft elect leaders and replicate logs while you crash servers, split the network and drop messages, with the paper\'s safety properties checked live.','raft-visualiser/web/']
+];
+$('tomes').innerHTML=tomes.map(([k,c,d,t,p,u])=>`<a class="tome" style="--c:${c}" href="${A+u}"><svg viewBox="0 0 40 40" aria-hidden="true">${sig[k]}</svg><small>${d}</small><h3>${t}</h3><p>${p}</p><span class="go">Open the app →</span></a>`).join('');
 
 /* services */
 const ico={
@@ -467,13 +574,19 @@ $('whys').innerHTML=whys.map(([b,h,p])=>`<article><b>${b}</b><h3>${h}</h3><p>${p
 const pr=$('prog');addEventListener('scroll',()=>{const h=document.documentElement;pr.style.setProperty('--sp',(h.scrollTop/(h.scrollHeight-h.clientHeight)).toFixed(3))},{passive:true});
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
   document.documentElement.classList.add('js');
-  const els=document.querySelectorAll('section h2, .lede, .svc, .reel, .post, .step, .whys article, .skills div, .anat, .row');
+  const els=document.querySelectorAll('section h2, .lede, .svc, .reel, .post, .step, .whys article, .tome, .skills div, .portal, .anat, .row');
   els.forEach(e=>e.classList.add('rv'));
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
   els.forEach(e=>io.observe(e));
   const g=document.createElement('div');g.className='glow';document.body.prepend(g);
   addEventListener('pointermove',e=>{g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'},{passive:true});
 }
+
+const STAY='Staying in the classic edition. The magic will wait for you here.';
+/* mode switch: ask first, then switch or stay */
+const mo=$('modeOpen'),ma=$('modeAsk'),ms=$('modeStay');
+mo.addEventListener('click',()=>{ma.hidden=false;mo.hidden=true;mo.setAttribute('aria-expanded','true');ms.textContent='';$('modeYes').focus()});
+$('modeNo').addEventListener('click',()=>{ma.hidden=true;mo.hidden=false;mo.setAttribute('aria-expanded','false');ms.textContent=STAY;mo.focus()});
 
 }
 </script>
