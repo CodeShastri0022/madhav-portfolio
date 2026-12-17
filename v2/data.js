@@ -203,3 +203,31 @@ export const CODEX = {
   "OSI model": { kid: "A seven-floor building where each floor handles one part of sending a message.", pro: "A seven-layer reference model (physical to application) used to reason about network protocols." },
   "TCP/IP": { kid: "The rules computers follow so messages arrive whole and in order.", pro: "The internet protocol suite: IP routing, TCP reliable streams, UDP datagrams and their application protocols." },
 };
+
+/* ---------- Portfolio 2.0 additions ---------- */
+
+/** Experience, newest first. All from the resume. */
+export const EXPERIENCE = [
+  { when: "Jun 2026 – Jul 2026", role: "Software and Network Analyst Intern", org: "Takoyama Plant Science Japan Pvt. Ltd., Delhi",
+    body: "Hybrid role across software development, testing and maintenance, front-end and UI/UX work, network monitoring and system administration. Completion letter dated 3 August 2026." },
+  { when: "Jun 2025 – Sep 2025", role: "Cybersecurity Intern ([[VAPT]])", org: "Software Technology Parks of India (STPI), Noida",
+    body: "Three-month programme under four STPI officers: [[Reconnaissance]] with [[DNS]], [[WHOIS]] and [[Shodan]]; scanning with [[Nmap]]; assessment with [[Nessus]], [[OpenVAS]] and [[Burp Suite]]; [[CVSS]] risk ranking; controlled [[Metasploit]] exploitation in a lab. Wrote a 57-page training report." },
+  { when: "2025 – present", role: "Core Head, then Mentor", org: "Shutter Fly Media Club, GTB4CEC",
+    body: "Led photography, media and event coordination for college events; now mentors the media team." },
+  { when: "2025 – 2026", role: "Cadet", org: "2 Delhi Battalion, National Cadet Corps",
+    body: "Represented the unit at Cariappa Parade Ground during Annual Training Camp 2025. NCC Certificate B, Grade A, and four first places at CATC-17, including Best Cadet." },
+  { when: "Oct 2024", role: "Student Coordinator", org: "Avinya 2024, inter-college fest",
+    body: "Coordinated photography and cultural events; certificate of appreciation." },
+];
+
+/** Tools and languages from the resume, plus JavaScript, which the apps on this site are written in. */
+export const STACK = [
+  { group: "Languages", items: ["Python", "C", "C++", "Java (basic)", "HTML/CSS", "JavaScript"] },
+  { group: "Security", items: ["Wireshark", "Nmap", "Nessus", "OpenVAS", "Burp Suite", "Metasploit", "Shodan", "WHOIS", "Kali Linux"] },
+  { group: "Networking", items: ["TCP/IP", "OSI model", "DNS", "HTTP"] },
+  { group: "Foundations", items: ["Data structures and algorithms", "Operating systems", "DBMS", "Computer networks"] },
+  { group: "Tools", items: ["Git", "Linux", "Figma"] },
+];
+
+/** Apps shown large under Featured projects, in order. The rest appear under Apps. */
+export const FEATURED = ["netflow", "jwt", "iam", "crypto"];
