@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Madhav Sharma · Security Analyst and Software Engineer</title>
+<meta name="description" content="Madhav Sharma: B.Tech CSE 2027, STPI VAPT intern, software and network intern, and builder of fourteen working security and engineering apps.">
+<meta name="theme-color" content="#030706">
+<link rel="icon" href="../favicon.svg">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+<link rel="stylesheet" href="v4.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-name"><span>Madhav</span><span>Portfolio © 2026</span></div>
+  <div class="ld-foot"><span>Version 4.0</span><span id="ldPct">0%</span></div>
+</div>
+
+<header class="top" id="top">
+  <a class="logo" href="#home">MADHAV<sup>©</sup></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#skills"><i>01</i><b data-t="Skills"><span>Skills</span></b></a><a href="#experience"><i>02</i><b data-t="Experience"><span>Experience</span></b></a><a href="#work"><i>03</i><b data-t="Projects"><span>Projects</span></b></a><a href="#connects"><i>04</i><b data-t="Connects"><span>Connects</span></b></a><a href="#codex"><i>05</i><b data-t="Codex"><span>Codex</span></b></a><a href="#about"><i>06</i><b data-t="About"><span>About</span></b></a><a href="#contact"><i>07</i><b data-t="Contact"><span>Contact</span></b></a>
+  </nav>
+  <div class="tops">
+    <a class="tb osb" href="os.html" title="Open MadhavOS, the desktop version"><span class="osd" aria-hidden="true"></span>OS</a>
+    <button class="tb srch" type="button" data-pal aria-label="Search everything (Ctrl K)" title="Search  ·  Ctrl K"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2-1.4 1.4-4.2-4.2A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg><kbd>Ctrl K</kbd></button>
+    <button class="tb" id="theme" type="button" aria-label="Switch light or dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+    <button class="tb" id="motion" type="button" aria-pressed="true" title="Motion on or off">Motion</button>
+    <button class="tb menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Menu">
+    <a href="#skills"><i>01</i>Skills</a><a href="#experience"><i>02</i>Experience</a><a href="#work"><i>03</i>Projects</a><a href="#connects"><i>04</i>Connects</a><a href="#codex"><i>05</i>Codex</a><a href="#about"><i>06</i>About</a><a href="#contact"><i>07</i>Contact</a><a href="projects.html"><i>08</i>All projects</a><a href="os.html"><i>09</i>MadhavOS</a>
+  </nav>
+  <p class="menu-foot"><a id="ghMenu" target="_blank" rel="noopener">GitHub ↗</a><a href="../apps/">All apps ↗</a><button type="button" class="linkish" data-pal>Search ⌕</button></p>
+</div>
+
+<main id="main">
+  <noscript><p class="nojs">Madhav Sharma, B.Tech CSE 2027 (GGSIPU), STPI VAPT intern. <a href="../apps/">Open the apps</a>.</p></noscript>
+
+  <!-- HERO: the photo stands in front of the giant name, overlapping its lower half on every screen size -->
+  <section class="hero" id="home" aria-labelledby="h-name">
+    <h1 class="word" id="h-name" aria-label="Madhav Sharma"><span class="wm" aria-hidden="true">MADHAV</span></h1>
+    <div class="stage">
+      <picture class="cut">
+        <source type="image/webp" srcset="img/madhav-cut-480.webp 480w, img/madhav-cut-695.webp 695w" sizes="(min-width: 900px) 440px, 78vw">
+        <img id="cutImg" src="img/madhav-cut-480.png" width="695" height="960" alt="Madhav Sharma in a white shirt and navy tie, smiling" fetchpriority="high">
+      </picture>
+      <ul class="badges" id="badges" aria-label="Highlights"></ul>
+    </div>
+    <div class="intro">
+      <span class="arrow" aria-hidden="true">↘</span>
+      <p id="introText"></p>
+      <span class="cta-row"><a class="pill-btn" href="#contact"><span>Get in touch</span></a><a class="pill-btn ghost" href="os.html"><span>Try MadhavOS ↗</span></a></span>
+    </div>
+    <p class="tagline"><span>Breaking systems in the lab</span> <span>so they hold up</span> <span>in the world.</span></p>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="mq" id="mq"></div></div>
+
+  <section class="sec" id="skills" aria-labelledby="h-skills">
+    <div class="sec-head">
+      <h2 class="split" id="h-skills">What I do /</h2>
+      <div class="sec-side"><p class="lbl">( Skills )</p><p>I find weaknesses the way an attacker would, then build the tools and write the fixes a defender needs. Tap a row to open it.</p></div>
+    </div>
+    <ol class="skills" id="skillList"></ol>
+  </section>
+
+  <section class="sec" id="experience" aria-labelledby="h-exp">
+    <div class="sec-head"><h2 class="split" id="h-exp">Experience /</h2></div>
+    <ol class="exp" id="expList"></ol>
+  </section>
+
+  <section class="sec" id="journey" aria-labelledby="h-journey">
+    <div class="sec-head">
+      <h2 class="split" id="h-journey">Journey /</h2>
+      <div class="sec-side"><p class="lbl">( 2021 → 2027 )</p><p>Every milestone from my resume on one line. Pick a track to follow just that thread.</p></div>
+    </div>
+    <div class="seg jbar" id="jbar" role="radiogroup" aria-label="Track"></div>
+    <ol class="journey" id="jlist"></ol>
+  </section>
+
+  <section class="proofband" aria-label="Proof">
+    <ul class="proof" id="proof"></ul>
+  </section>
+
+  <section class="sec" id="work" aria-labelledby="h-work">
+    <div class="sec-head">
+      <h2 class="split" id="h-work">Featured projects /</h2>
+      <div class="sec-side"><p class="lbl">( Live )</p><p>Every one of these runs in your browser on synthetic data. Open it, break it, read how it works.</p></div>
+    </div>
+    <ol class="rail" id="rail" aria-hidden="true"></ol>
+    <div class="feat" id="featList"></div>
+  </section>
+
+  <section class="sec" id="apps" aria-labelledby="h-apps">
+    <div class="sec-head"><h2 class="split" id="h-apps">More apps /</h2></div>
+    <ol class="applist" id="appList"></ol>
+    <a class="allproj" href="projects.html" data-cursor="Browse ↗"><span class="c">Project index [ <b id="projCount"></b> ]</span><span class="t">All projects</span><span class="ar" aria-hidden="true">→</span></a>
+    <details class="more" id="moreResume"><summary>From my resume <span class="cnt"></span></summary><ul class="minor" id="resumeList"></ul></details>
+    <details class="more" id="morePlanned"><summary>Building next <span class="cnt"></span></summary><p class="note">Planned, not finished. Each one turns live here when it ships.</p><ul class="minor" id="plannedList"></ul></details>
+  </section>
+
+  <section class="sec" id="connects" aria-labelledby="h-connects">
+    <div class="sec-head">
+      <h2 class="split" id="h-connects">How it connects /</h2>
+      <div class="sec-side"><p class="lbl">( Map )</p><p>My skills feed my projects, and each project rests on a few core ideas. Tap anything to see its threads.</p></div>
+    </div>
+    <div class="gwrap">
+      <div class="graph" id="graph"></div>
+      <aside class="gpanel" id="gpanel" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section class="sec" id="codex" aria-labelledby="h-codex">
+    <div class="sec-head">
+      <h2 class="split" id="h-codex">Codex /</h2>
+      <div class="sec-side"><p class="lbl">( Explained )</p><p>Every glowing term on this page, explained two ways: simply, and the way an interviewer would ask about it.</p></div>
+    </div>
+    <div class="codexbar">
+      <div class="seg" role="radiogroup" aria-label="Explanation level">
+        <button type="button" role="radio" aria-checked="false" data-level="kid">Simple</button>
+        <button type="button" role="radio" aria-checked="true" data-level="pro">Engineer</button>
+      </div>
+      <label class="find"><span class="sr">Find a term</span><input id="codexQ" type="search" placeholder="Find a term" autocomplete="off"></label>
+    </div>
+    <dl class="codex" id="codexList"></dl>
+    <p class="empty" id="codexEmpty" hidden>No term matches. <button type="button" class="linkish" id="codexReset">Show all</button></p>
+  </section>
+
+  <section class="sec" id="stack" aria-labelledby="h-stack">
+    <div class="sec-head"><h2 class="split" id="h-stack">Stack /</h2></div>
+    <div class="stack" id="stackList"></div>
+  </section>
+
+  <section class="sec about" id="about" aria-labelledby="h-about">
+    <h2 class="split" id="h-about">Analyst, engineer, cadet, photographer /</h2>
+    <div class="about-grid">
+      <figure class="head"><picture><source type="image/webp" srcset="img/madhav-headshot.webp"><img src="img/madhav-headshot.jpg" width="600" height="600" alt="Headshot of Madhav Sharma in a suit and tie" loading="lazy"></picture></figure>
+      <div class="about-copy">
+        <p class="big">I like knowing exactly how a system fails, and I like teams that move together under pressure.</p>
+        <p class="lbl">( About me )</p>
+        <p id="aboutText"></p>
+        <ul class="facts" id="facts"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec contact" id="contact" aria-labelledby="h-contact">
+    <p class="pre">Every good engagement starts with a short conversation.</p>
+    <h2 class="split huge" id="h-contact">Let's connect</h2>
+    <div class="contact-row">
+      <a class="pill-btn big" id="gh" target="_blank" rel="noopener"><span>GitHub · CodeShastri0022</span></a>
+      <a class="pill-btn ghost" href="../apps/"><span>All fourteen apps</span></a>
+    </div>
+    <p class="status"><span class="dot" aria-hidden="true"></span> Open to Graduate Engineer Trainee, Associate Analyst and Security Analyst roles from 2027. Resume on request.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-cols">
+    <div><p class="lbl">Menu</p><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#journey">Journey</a><a href="#work">Projects</a><a href="#connects">Connects</a><a href="#codex">Codex</a><a href="#about">About</a></div>
+    <div><p class="lbl">Elsewhere</p><a id="ghFoot" target="_blank" rel="noopener">GitHub</a><a href="projects.html">All projects</a><a href="../apps/">Apps</a></div>
+    <div><p class="lbl">Local time</p><p class="clock"><span class="dot" aria-hidden="true"></span> Delhi · <span id="clock">IST</span></p>
+      <p class="lbl" style="margin-top:18px">Honesty</p><p class="small">Facts come from my resume. Apps run here on synthetic data. Planned work says so. Built with AI assistance; I can explain every part.</p></div>
+  </div>
+  <p class="foot-wm" aria-hidden="true">MADHAV</p>
+  <p class="copy"><span>© 2026 Madhav Sharma</span><button type="button" class="linkish" data-pal>Search · Ctrl K</button><a href="#home" class="totop">Back to top ↑</a></p>
+</footer>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <p class="lbl">Codex</p>
+    <h3 id="sheetT"></h3>
+    <p><b>Simply:</b> <span id="sheetKid"></span></p>
+    <p class="dim"><b>For engineers:</b> <span id="sheetPro"></span></p>
+  </div>
+</div>
+
+<div class="pal" id="pal" hidden role="dialog" aria-modal="true" aria-label="Search everything">
+  <div class="sheet-bg" data-pal-close></div>
+  <div class="pal-card">
+    <label class="pal-in"><span class="sr">Search sections, projects and terms</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2-1.4 1.4-4.2-4.2A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+      <input id="palQ" type="search" placeholder="Search projects, terms, sections…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palList">
+      <button type="button" class="pal-x" data-pal-close aria-label="Close">Esc</button></label>
+    <ul class="pal-list" id="palList" role="listbox"></ul>
+    <p class="pal-foot"><span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span></p>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
