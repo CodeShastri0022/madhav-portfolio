@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>signalpost: signed webhook relay, live</title>
+<meta name="description" content="Watch a webhook relay defend itself: signed reminders, a man-in-the-middle rewriting the body, replay attacks, a receiver outage with jittered retries, SSRF attempts against cloud metadata and localhost, and tampering with a hash-chained audit log. Runs signalpost's real Python code in the browser.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#111317);--ink:light-dark(#1b1d21,#e9e7e2);--mute:light-dark(#5d626b,#9aa0a9);--line:light-dark(#e3e0d8,#2a2e35);--panel:light-dark(#f3f1ec,#181b21);--acc:#3a5bff;--ok:light-dark(#1e7a46,#6fd39a);--warn:light-dark(#9a6200,#f2c060);--err:light-dark(#b3261e,#ff8a80);--atk:light-dark(#7a2bb3,#d3a2ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.01em}h2{font-size:23px;margin-bottom:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{padding:34px 0 20px}
+header p{color:var(--mute);max-width:72ch;margin:10px 0 0}
+.tag{display:inline-block;font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:18px 0}
+.scen button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;min-height:44px}
+.scen button b{display:block;font:600 15px "Inter Tight",Inter}.scen button span{font-size:13px;color:var(--mute)}
+.scen button:hover{border-color:var(--acc)}.scen button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.row label{font-size:14px;color:var(--mute)}
+.row input{flex:1;min-width:220px;font:15px Inter;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+#log{list-style:none;margin:0;padding:0;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace}
+#log li{display:grid;grid-template-columns:64px 78px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#log .t{color:var(--mute)}#log .w{font-weight:600}
+.ok .w,.ok .x{color:var(--ok)}.err .x{color:var(--err)}.err .w{color:var(--err)}.warn .x,.warn .w{color:var(--warn)}.info .x{color:var(--ink)}
+.attacker .w{color:var(--atk)}.wire .w{color:var(--acc)}
+pre{font:12.5px/1.5 "JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--mute);font-weight:500}td:nth-child(2){white-space:nowrap}td code{font-family:"JetBrains Mono",monospace;font-size:12px}
+tr.bad td{color:var(--err)}
+.status{font-size:14px;color:var(--mute);margin:8px 0 0}
+.verdict{font-weight:600;margin-top:8px}.verdict.ok{color:var(--ok)}.verdict.err{color:var(--err)}
+section.info{padding:34px 0;border-top:1px solid var(--line);margin-top:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.cards div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cards h3{font-size:16px;margin-bottom:6px}.cards p{margin:0;font-size:14.5px;color:var(--mute)}
+footer{padding:20px 0 44px;color:var(--mute);font-size:14px}footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <div class="tag">Networking · Security · Live demo</div>
+ <h1>signalpost</h1>
+ <p>A self-hosted relay that delivers reminders as signed webhooks. Pick an attack or a failure below and watch the relay and the receiver handle it. This page runs signalpost's real Python code (signing, SSRF guard, SQLite outbox, retry worker, audit log) in your browser; only the network and DNS are simulated.</p>
+</header>
+<main class="wrap">
+ <div class="row"><label for="text">Reminder text</label><input id="text" value="Standup in 30 min" maxlength="200" autocomplete="off"></div>
+ <div class="scen" role="group" aria-label="Scenarios">
+  <button data-s="deliver" aria-pressed="true"><b>Normal delivery</b><span>Sign, send, verify, accept</span></button>
+  <button data-s="tamper" aria-pressed="false"><b>Man in the middle</b><span>Body rewritten in transit</span></button>
+  <button data-s="replay" aria-pressed="false"><b>Replay attack</b><span>Captured request resent</span></button>
+  <button data-s="outage" aria-pressed="false"><b>Receiver down</b><span>503s, jittered backoff</span></button>
+  <button data-s="ssrf" aria-pressed="false"><b>SSRF attempts</b><span>Metadata, localhost, 10.x</span></button>
+  <button data-s="audit" aria-pressed="false"><b>Audit tampering</b><span>Edit history, get caught</span></button>
+ </div>
+ <p class="status" id="status" role="status">Loading Python (about 10 MB, first visit only)…</p>
+ <div class="grid">
+  <div class="panel"><h2>Timeline</h2><ol id="log" aria-live="polite"></ol></div>
+  <div style="display:grid;gap:18px;align-content:start">
+   <div class="panel"><h2>On the wire</h2><div id="wire" class="status">The signed request appears here.</div></div>
+   <div class="panel"><h2>Audit log</h2><div id="audit" class="status">Hash-chained entries appear here.</div></div>
+  </div>
+ </div>
+ <section class="info">
+  <h2>What each defence does</h2>
+  <div class="cards">
+   <div><h3>HMAC signature</h3><p>SHA-256 HMAC over id, timestamp and body. Change any of the three and verification fails, compared in constant time.</p></div>
+   <div><h3>Replay window</h3><p>Requests older than 5 minutes are refused, and ids seen inside the window are dropped, so a captured request can't be reused.</p></div>
+   <div><h3>Idempotent outbox</h3><p>Messages land in SQLite before sending, keyed by the caller's idempotency key, so a double submit sends once.</p></div>
+   <div><h3>Backoff with jitter</h3><p>Failed sends wait a random time up to 5 s × 2ⁿ (capped at 1 h), so retries don't stampede a recovering server.</p></div>
+   <div><h3>SSRF guard</h3><p>HTTPS only, no credentials in URLs, every resolved address must be public, and redirects are never followed.</p></div>
+   <div><h3>Hash-chained audit</h3><p>Each entry hashes the one before it. Editing or deleting history breaks the chain at that entry.</p></div>
+  </div>
+ </section>
+</main>
+<footer class="wrap">signalpost <span id="ver"></span> · Python in the browser via Pyodide · MIT licence · Known limits (DNS rebinding window, single worker) are listed in the project README.</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
+<script>
+const PKG=['__init__.py','backoff.py','relay.py','signing.py','store.py','urlguard.py'];
+const PY=[...PKG.map(p=>['../src/signalpost/'+p,'signalpost/'+p]),['webapp.py','webapp.py']];
+let run=null,current='deliver';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtT(t,t0){const d=t-t0;return d<60?`+${d}s`:`+${Math.floor(d/60)}m${String(d%60).padStart(2,'0')}`}
+function render(r){
+  const log=$('log');log.innerHTML='';const t0=r.events.length?r.events[0].t:0;let lastWire=null;
+  for(const e of r.events){
+    if(e.who==='wire'){lastWire=e}
+    const li=document.createElement('li');li.className=`${e.kind} ${e.who}`;
+    li.innerHTML=`<span class="t">${fmtT(e.t,t0)}</span><span class="w">${esc(e.who)}</span><span class="x">${esc(e.text)}</span>`;
+    log.appendChild(li);
+  }
+  $('wire').innerHTML=lastWire?`<div><code>${esc(lastWire.text)}</code></div><pre>${esc(Object.entries(lastWire.headers).map(([k,v])=>k+': '+v).join('\n'))}\n\n${esc(lastWire.body)}</pre>`:'<span class="status">No request is sent: every destination is checked before anything leaves the relay.</span>';
+  if(!r.audit.length){$('audit').innerHTML='<span class="status">Nothing to record: URL checks run before a message is stored.</span>';return}
+  const broken=r.broken||null;
+  $('audit').innerHTML=`<table><thead><tr><th>#</th><th>Event</th><th>Data</th></tr></thead><tbody>${r.audit.map(a=>`<tr class="${broken&&a.seq>=broken?'bad':''}"><td>${a.seq}</td><td>${esc(a.event)}</td><td><code>${esc(JSON.stringify(a.data))}</code></td></tr>`).join('')}</tbody></table>`+
+   (broken?`<div class="verdict err">Chain broken at entry ${broken}: tampering detected.</div>`:`<div class="verdict ok">Chain verified: ${r.audit.length} entries intact.</div>`);
+}
+function go(){
+  if(!run)return;
+  try{const r=JSON.parse(run(current,$('text').value,'hooks.madhav.example'));$('ver').textContent='v'+r.version;render(r);$('status').textContent='Ran the “'+document.querySelector(`[data-s="${current}"] b`).textContent+'” scenario. Times are simulated.'}
+  catch(err){$('status').textContent='Error: '+err.message}
+}
+document.querySelectorAll('.scen button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.scen button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));current=b.dataset.s;go()}));
+$('text').addEventListener('change',go);
+(async()=>{
+  try{
+    const py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/'});
+    await py.loadPackage('sqlite3');
+    py.FS.mkdirTree('/app/signalpost');
+    const texts=await Promise.all(PY.map(([u])=>fetch(u).then(r=>{if(!r.ok)throw new Error('missing '+u);return r.text()})));
+    PY.forEach(([,p],i)=>py.FS.writeFile('/app/'+p,texts[i]));
+    py.runPython("import sys; sys.path.insert(0,'/app'); import webapp");
+    run=py.globals.get('webapp').run;
+    go();
+  }catch(err){$('status').textContent='Could not start Python: '+err.message}
+})();
+</script>
+</body>
+</html>
