@@ -1,0 +1,47 @@
+# What "restricted" looks like: this one should pass every check.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ledger
+  namespace: payments
+spec:
+  serviceName: ledger
+  replicas: 2
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {app: ledger}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ledger
+          image: example.registry.local/ledger:3.2.0
+          ports:
+            - containerPort: 8443
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: ledger-db, key: password}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8443, scheme: HTTPS}
+          livenessProbe:
+            httpGet: {path: /live, port: 8443, scheme: HTTPS}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}

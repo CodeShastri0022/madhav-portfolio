@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes Manifest Auditor</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'">
+<style>
+  :root {
+    --sea: #0a1a2f; --deck: #0f2440; --deck-2: #13304f; --line: #234a72; --ink: #e9eef5; --mute: #9fb2c8; --brass: #d4a84b; --brass-2: #f0c96a;
+    --crit: #dc3c3d; --high: #f18a59; --med: #fbb315; --low: #7fa6d1; --ok: #0aac23; --add: #0f5132; --del: #5c1d22;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Iowan Old Style", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 14px/1.5 var(--sans); background: var(--sea);
+    background-image: linear-gradient(rgba(35,74,114,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(35,74,114,.18) 1px, transparent 1px); background-size: 48px 48px; }
+  header { display: flex; align-items: center; gap: 16px; padding: 18px 26px; border-bottom: 2px solid var(--brass); background: rgba(10,26,47,.85); }
+  header svg { flex: none; }
+  h1 { margin: 0; font: 600 26px/1.1 var(--serif); letter-spacing: .02em; }
+  h1 small { display: block; font: 13px var(--sans); color: var(--mute); letter-spacing: 0; margin-top: 4px; }
+  main { display: grid; grid-template-columns: minmax(360px, 44%) 1fr; gap: 18px; padding: 18px 26px 30px; }
+  .panel { background: var(--deck); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+  h2 { font: 600 12px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brass-2); margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, .btn { font: 600 12.5px var(--sans); color: var(--ink); background: var(--deck-2); border: 1px solid var(--line); border-radius: 5px; padding: 6px 11px; cursor: pointer; }
+  button:hover, .btn:hover { border-color: var(--brass); }
+  button.on { background: var(--brass); color: var(--sea); border-color: var(--brass); }
+  button:focus-visible, textarea:focus-visible, .btn:focus-within { outline: 2px solid var(--brass-2); outline-offset: 1px; }
+  textarea { width: 100%; height: 560px; resize: vertical; background: #08162a; color: #dbe6f3; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 12.5px/1.55 var(--mono); tab-size: 2; white-space: pre; }
+  .err { color: #ffb4a9; font: 12.5px var(--mono); margin-top: 6px; min-height: 18px; }
+  .summary { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+  .counts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .count { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 4px; background: var(--deck-2); font-size: 12.5px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font: 700 10.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; color: #0a1a2f; white-space: nowrap; }
+  .chip.critical { background: var(--crit); color: #fff; } .chip.high { background: var(--high); } .chip.medium { background: var(--med); } .chip.low { background: var(--low); }
+  .ladder { display: flex; gap: 0; font-size: 11.5px; }
+  .ladder span { padding: 3px 9px; border: 1px solid var(--line); color: var(--mute); }
+  .ladder span:first-child { border-radius: 4px 0 0 4px; } .ladder span:last-child { border-radius: 0 4px 4px 0; }
+  .ladder span.at { color: var(--sea); font-weight: 700; }
+  .ladder span.at.privileged { background: var(--crit); color: #fff; } .ladder span.at.baseline { background: var(--med); } .ladder span.at.restricted { background: var(--ok); color: #fff; }
+  .res { border-top: 1px solid var(--line); padding: 12px 0 4px; }
+  .res-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .res-head b { font: 600 15px var(--serif); }
+  .res-head .kind { color: var(--brass-2); font: 12px var(--mono); margin-right: 6px; }
+  .finding { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(35,74,114,.7); }
+  .finding:last-child { border-bottom: 0; }
+  .finding .t { font-weight: 600; }
+  .finding .d { color: var(--mute); font-size: 13px; }
+  .finding code { font: 11.5px var(--mono); color: #b9cde3; word-break: break-all; }
+  .finding .fix { font-size: 13px; } .finding .fix::before { content: "Fix: "; color: var(--brass-2); font-weight: 600; }
+  .tag { font: 10.5px var(--mono); color: var(--mute); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; margin-left: 6px; }
+  .clean { color: var(--ok); font-weight: 600; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .diff { background: #08162a; border: 1px solid var(--line); border-radius: 6px; font: 12px/1.5 var(--mono); overflow: auto; max-height: 520px; }
+  .diff div { white-space: pre; padding: 0 10px; }
+  .diff .a { background: var(--add); } .diff .a::before { content: "+ "; color: #7ee2a8; }
+  .diff .r { background: var(--del); } .diff .r::before { content: "− "; color: #ff9b9b; }
+  .diff .s::before { content: "  "; }
+  ul.changes { margin: 8px 0; padding-left: 18px; font-size: 13px; }
+  ul.changes li.review { color: var(--brass-2); }
+  ul.changes code { font: 11.5px var(--mono); color: #b9cde3; }
+  details { margin-top: 12px; } summary { cursor: pointer; color: var(--brass-2); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 8px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--mute); font-weight: 600; }
+  .filters { margin: 10px 0 4px; }
+  footer { padding: 0 26px 26px; color: var(--mute); font-size: 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } textarea { height: 380px; } }
+</style>
+</head>
+<body>
+<header>
+  <svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><circle r="20" fill="none" stroke="#d4a84b" stroke-width="1.5"/><circle r="15" fill="none" stroke="#234a72"/><path d="M0-19L3.5-3.5L19 0L3.5 3.5L0 19L-3.5 3.5L-19 0L-3.5-3.5Z" fill="#d4a84b"/><path d="M0-19L3.5-3.5L0 0Z M19 0L3.5 3.5L0 0Z M0 19L-3.5 3.5L0 0Z M-19 0L-3.5-3.5L0 0Z" fill="#8a6a26"/><circle r="2" fill="#0a1a2f"/></svg>
+  <h1>Kubernetes Manifest Auditor<small>Checks workloads against the Pod Security Standards, flags risky RBAC and Services, and writes a hardened manifest. Runs entirely in your browser.</small></h1>
+</header>
+<main>
+  <section class="panel">
+    <h2>Manifest</h2>
+    <div class="row" style="margin-bottom:10px">
+      <span style="color:var(--mute);font-size:12.5px">Samples:</span>
+      <button data-sample="web-deployment.yaml">Web app</button>
+      <button data-sample="node-agent.yaml">Node agent</button>
+      <button data-sample="batch-and-rbac.yaml">CronJob + RBAC</button>
+      <button data-sample="hardened.yaml">Hardened</button>
+      <label class="btn">Open file…<input type="file" id="file" accept=".yaml,.yml,.json,text/yaml" class="sr"></label>
+    </div>
+    <label for="src" class="sr">YAML manifest</label>
+    <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="err" id="err" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-findings" class="on" aria-selected="true">Findings</button>
+      <button role="tab" id="tab-fix" aria-selected="false">Hardened manifest</button>
+      <button role="tab" id="tab-rules" aria-selected="false">Rules</button>
+    </div>
+
+    <div id="view-findings">
+      <div class="summary">
+        <div id="dial"></div>
+        <div>
+          <div id="headline" style="font:600 17px var(--serif)"></div>
+          <div class="counts" id="counts"></div>
+        </div>
+      </div>
+      <div class="filters row" id="filters"></div>
+      <div id="results"></div>
+    </div>
+
+    <div id="view-fix" hidden>
+      <p style="margin-top:0">Applies every fix that is safe to automate, then audits the result again. Items marked <b style="color:var(--brass-2)">REVIEW</b> change behaviour; anything that needs a person's decision is listed, not guessed.</p>
+      <div class="row"><button id="copy">Copy YAML</button><button id="download">Download</button><button id="load">Load into editor</button><span id="fixstatus" style="font-size:13px"></span></div>
+      <h2 style="margin-top:14px">Changes</h2>
+      <ul class="changes" id="changes"></ul>
+      <div id="manual"></div>
+      <h2 style="margin-top:14px">Diff</h2>
+      <div class="diff" id="diff"></div>
+    </div>
+
+    <div id="view-rules" hidden>
+      <p style="margin-top:0">Baseline and Restricted follow the Kubernetes Pod Security Standards control by control. Hardening and RBAC checks are common practice, not part of the standard.</p>
+      <table id="ruletable"></table>
+    </div>
+  </section>
+</main>
+<footer>Nothing you paste leaves this page: there is no server, and the Content Security Policy blocks other origins. Sample manifests are synthetic.</footer>
+
+<script type="module">
+import { parseAll, dumpAll } from "../src/yaml.js";
+import { auditDocuments, autofix, diffLines, RULES, score, SEVERITY_ORDER } from "../src/audit.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ICON = { critical: "⬣", high: "▲", medium: "◆", low: "●" };
+const CATS = { baseline: "PSS Baseline", restricted: "PSS Restricted", hardening: "Hardening", rbac: "RBAC" };
+let docs = [], results = [], filter = { sev: new Set(SEVERITY_ORDER), cat: new Set(Object.keys(CATS)) };
+
+async function loadSample(name) {
+  const res = await fetch(`samples/${name}`);
+  $("src").value = await res.text();
+  run();
+}
+
+function run() {
+  try {
+    docs = parseAll($("src").value).filter((d) => d.value != null);
+    $("err").textContent = "";
+  } catch (e) {
+    $("err").textContent = `YAML error, ${e.message}`;
+    return;
+  }
+  results = auditDocuments(docs);
+  drawSummary(); drawFilters(); drawResults(); drawFix();
+}
+
+function drawSummary() {
+  const sc = score(results), all = results.flatMap((r) => r.findings);
+  const r = 52, c = 2 * Math.PI * r, col = sc >= 90 ? "var(--ok)" : sc >= 60 ? "var(--med)" : "var(--crit)";
+  $("dial").innerHTML = `<svg viewBox="0 0 140 140" width="140" role="img" aria-label="Score ${sc} out of 100"><circle cx="70" cy="70" r="${r}" fill="none" stroke="#13304f" stroke-width="12"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(c * sc) / 100} ${c}" transform="rotate(-90 70 70)"/><text x="70" y="78" text-anchor="middle" font-size="34" font-weight="700" fill="#e9eef5" font-family="Georgia, serif">${sc}</text><text x="70" y="98" text-anchor="middle" font-size="11" fill="#9fb2c8">of 100</text></svg>`;
+  const w = results.filter((x) => x.workload), lv = (l) => w.filter((x) => x.level === l).length;
+  $("headline").textContent = !results.length ? "No documents." : !all.length ? "No findings. Every check passes." : `${all.length} finding${all.length > 1 ? "s" : ""} in ${results.length} document${results.length > 1 ? "s" : ""}${w.length ? `; workloads meeting Restricted: ${lv("restricted")} of ${w.length}` : ""}.`;
+  $("counts").innerHTML = SEVERITY_ORDER.map((s) => `<span class="count"><span class="chip ${s}">${ICON[s]} ${s}</span> ${all.filter((f) => f.severity === s).length}</span>`).join("");
+}
+
+function drawFilters() {
+  const b = (kind, v, label) => `<button data-f="${kind}" data-v="${v}" class="${filter[kind].has(v) ? "on" : ""}" aria-pressed="${filter[kind].has(v)}">${label}</button>`;
+  $("filters").innerHTML = SEVERITY_ORDER.map((s) => b("sev", s, `${ICON[s]} ${s}`)).join("") + `<span style="width:10px"></span>` + Object.entries(CATS).map(([k, l]) => b("cat", k, l)).join("");
+}
+$("filters").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  const set = filter[t.dataset.f]; set.has(t.dataset.v) ? set.delete(t.dataset.v) : set.add(t.dataset.v);
+  drawFilters(); drawResults();
+});
+
+function ladder(level) {
+  return `<span class="ladder" aria-label="Pod Security level: ${level}">${["privileged", "baseline", "restricted"].map((l) => `<span class="${l === level ? `at ${l}` : ""}">${l[0].toUpperCase() + l.slice(1)}</span>`).join("")}</span>`;
+}
+
+function drawResults() {
+  $("results").innerHTML = results.map((r) => {
+    const shown = r.findings.filter((f) => filter.sev.has(f.severity) && filter.cat.has(f.level));
+    return `<div class="res"><div class="res-head"><div><span class="kind">${esc(r.kind)}</span><b>${esc(r.name)}</b>${r.namespace ? ` <span class="tag">${esc(r.namespace)}</span>` : ""} <button data-line="${r.line}" title="Show in editor" style="padding:1px 7px;font-size:11px">line ${r.line}</button></div>${r.workload ? ladder(r.level) : ""}</div>
+      ${!r.findings.length ? `<div class="clean">✓ No findings</div>` : !shown.length ? `<div class="d" style="color:var(--mute)">${r.findings.length} hidden by filters</div>` : shown.map((f) => `<div class="finding"><div><span class="chip ${f.severity}">${ICON[f.severity]} ${f.severity}</span></div><div><div class="t">${esc(f.title)}<span class="tag">${CATS[f.level]}</span></div><div class="d">${esc(f.detail ?? "")}</div><code>${esc(f.path)}</code><div class="fix">${esc(f.fix)}</div></div></div>`).join("")}</div>`;
+  }).join("");
+}
+$("results").addEventListener("click", (e) => {
+  const t = e.target.closest("button[data-line]"); if (!t) return;
+  const lines = $("src").value.split("\n"), n = +t.dataset.line - 1;
+  let start = 0; for (let i = 0; i < n; i++) start += lines[i].length + 1;
+  $("src").focus(); $("src").setSelectionRange(start, start + (lines[n]?.length ?? 0));
+  $("src").scrollTop = Math.max(0, (n - 3) * 19);
+});
+
+let fixedText = "";
+function drawFix() {
+  const fixes = docs.map((d) => autofix(d.value));
+  const before = dumpAll(docs.map((d) => d.value)), after = dumpAll(fixes.map((f) => f.fixed));
+  fixedText = after;
+  const changes = fixes.flatMap((f, i) => f.changes.map((c) => ({ ...c, doc: results[i] })));
+  $("changes").innerHTML = changes.length ? changes.map((c) => `<li class="${/REVIEW/.test(c.what) || c.manual ? "review" : ""}">${esc(c.doc.kind)} ${esc(c.doc.name)}: ${esc(c.what)} <code>${esc(c.path)}</code></li>`).join("") : "<li>Nothing to change.</li>";
+  const manual = fixes.flatMap((f, i) => f.manual.map((m) => ({ ...m, doc: results[i] })));
+  const pss = manual.filter((m) => m.level === "baseline" || m.level === "restricted").length;
+  $("fixstatus").innerHTML = pss ? `<span style="color:var(--crit)">${pss} Pod Security finding${pss > 1 ? "s" : ""} still need a person</span>` : `<span class="clean">✓ Every workload now meets Restricted</span>`;
+  $("manual").innerHTML = manual.length ? `<h2 style="margin-top:14px">Still needs a person (${manual.length})</h2><ul class="changes">${manual.map((m) => `<li><span class="chip ${m.severity}">${ICON[m.severity]} ${m.severity}</span> ${esc(m.doc.kind)} ${esc(m.doc.name)}: ${esc(m.title)}. ${esc(m.detail ?? "")}</li>`).join("")}</ul>` : "";
+  $("diff").innerHTML = diffLines(before.trimEnd(), after.trimEnd()).map(([op, l]) => `<div class="${op === "+" ? "a" : op === "-" ? "r" : "s"}">${esc(l) || " "}</div>`).join("");
+}
+$("copy").addEventListener("click", async () => { await navigator.clipboard.writeText(fixedText); $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy YAML"), 1200); });
+$("download").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([fixedText], { type: "text/yaml" })); a.download = "hardened.yaml"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+$("load").addEventListener("click", () => { $("src").value = fixedText; run(); show("findings"); });
+
+function show(which) {
+  for (const t of ["findings", "fix", "rules"]) { $(`view-${t}`).hidden = t !== which; $(`tab-${t}`).classList.toggle("on", t === which); $(`tab-${t}`).setAttribute("aria-selected", t === which); }
+}
+for (const t of ["findings", "fix", "rules"]) $(`tab-${t}`).addEventListener("click", () => show(t));
+
+$("ruletable").innerHTML = `<thead><tr><th>Check</th><th>Group</th><th>Severity</th><th>Fix</th></tr></thead><tbody>${Object.entries(RULES).map(([id, r]) => `<tr><td><b>${esc(r.title)}</b><br><code style="font:11px var(--mono);color:var(--mute)">${id}</code></td><td>${CATS[r.level]}</td><td><span class="chip ${r.severity}">${ICON[r.severity]} ${r.severity}</span></td><td>${esc(r.fix)}</td></tr>`).join("")}</tbody>`;
+
+for (const b of document.querySelectorAll("[data-sample]")) b.addEventListener("click", () => loadSample(b.dataset.sample));
+$("file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) { $("src").value = await f.text(); run(); } });
+let timer; $("src").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 250); });
+loadSample("web-deployment.yaml");
+</script>
+</body>
+</html>

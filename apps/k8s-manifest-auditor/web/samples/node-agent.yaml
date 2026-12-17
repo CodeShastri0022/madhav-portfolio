@@ -1,0 +1,40 @@
+# A node-level log agent: the classic "needs the host" workload.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: log-agent
+  namespace: observability
+spec:
+  selector:
+    matchLabels: {app: log-agent}
+  template:
+    metadata:
+      labels: {app: log-agent}
+    spec:
+      hostNetwork: true
+      hostPID: true
+      securityContext:
+        sysctls:
+          - name: kernel.msgmax
+            value: "65536"
+          - name: net.ipv4.tcp_syncookies
+            value: "1"
+      containers:
+        - name: agent
+          image: example.registry.local/log-agent:2.4.1
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            seccompProfile:
+              type: Unconfined
+          volumeMounts:
+            - name: varlog
+              mountPath: /var/log
+              readOnly: true
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 128Mi}
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log

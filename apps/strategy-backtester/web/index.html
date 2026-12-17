@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy Backtester</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<style>
+  :root {
+    --paper: #f6ead8; --paper-2: #efe0c9; --rule: #d8c4a6; --ink: #2a1f14; --mute: #6b5a46;
+    --strat: #1b64be; --bench: #d9541a; --price: #4a3c2c; --up: #1b7a35; --down: #b3261e;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans); }
+  header { border-bottom: 3px double var(--ink); padding: 22px 28px 14px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  h1 { font: 700 34px/1 var(--serif); margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--mute); font: italic 15px var(--serif); max-width: 70ch; }
+  main { display: grid; grid-template-columns: 290px 1fr; gap: 0; }
+  aside { border-right: 1px solid var(--rule); padding: 18px 22px; }
+  section.col { padding: 18px 26px 40px; min-width: 0; }
+  h2 { font: 700 13px var(--sans); text-transform: uppercase; letter-spacing: .09em; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--ink); }
+  h2:first-child { margin-top: 0; }
+  h3 { font: 600 17px var(--serif); margin: 0 0 4px; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 7px 0; font-size: 13px; }
+  label.check { justify-content: flex-start; align-items: flex-start; }
+  input[type=number], select { width: 120px; font: 13px var(--mono); padding: 4px 6px; background: #fbf4e8; border: 1px solid var(--rule); color: var(--ink); border-radius: 3px; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--strat); outline-offset: 1px; }
+  .radio { display: grid; gap: 4px; margin: 6px 0; font-size: 13px; }
+  .radio label { justify-content: flex-start; margin: 0; }
+  button { font: 600 13px var(--sans); background: var(--ink); color: var(--paper); border: 0; padding: 8px 14px; border-radius: 3px; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .note { color: var(--mute); font-size: 12.5px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  .kpi { padding: 10px 12px; border-left: 1px solid var(--rule); }
+  .kpi:first-child { border-left: 0; padding-left: 0; }
+  .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+  .kpi .v { font: 700 24px/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+  .kpi .b { font: 12px var(--mono); color: var(--mute); }
+  .warn { background: #f9d9c7; border-left: 4px solid var(--down); padding: 8px 12px; margin: 12px 0; font-size: 13px; display: none; }
+  .warn.on { display: block; }
+  .charts { display: grid; gap: 14px; margin-top: 14px; }
+  figure { margin: 0; }
+  figcaption { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; font-size: 12.5px; color: var(--mute); margin-bottom: 2px; }
+  figcaption b { color: var(--ink); font: 600 15px var(--serif); }
+  .key { display: inline-flex; align-items: center; gap: 5px; }
+  .sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .chart { position: relative; }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font: 12px var(--mono); padding: 6px 8px; border-radius: 3px; white-space: nowrap; display: none; z-index: 2; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); border-bottom: 1px solid var(--ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .grids { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 10px; }
+  .verdict { font: 15px/1.5 var(--serif); margin: 10px 0; }
+  .pos { color: var(--up); } .neg { color: var(--down); }
+  footer { border-top: 1px solid var(--rule); padding: 12px 28px 24px; color: var(--mute); font-size: 12px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--rule); } .kpis { grid-template-columns: repeat(2, 1fr); } .two, .grids { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Strategy Backtester</h1>
+  <p>Test a trading rule on a synthetic market with costs, no look-ahead, and an honest check of whether its edge is real.</p>
+</header>
+<main>
+<aside>
+  <h2>Market</h2>
+  <label>Seed <input type="number" id="seed" value="7" min="1" step="1"></label>
+  <label>Years <input type="number" id="years" value="8" min="2" max="20" step="1"></label>
+  <label class="check"><input type="checkbox" id="regimes" checked> <span>Regime-switching (bull, bear, flat). Untick for a pure random walk, where no rule has a real edge.</span></label>
+
+  <h2>Strategy</h2>
+  <label>Rule <select id="strategy"></select></label>
+  <div id="params"></div>
+
+  <h2>Costs</h2>
+  <label>Commission (bps) <input type="number" id="fee" value="1" min="0" step="0.5"></label>
+  <label>Slippage (bps) <input type="number" id="slip" value="2" min="0" step="0.5"></label>
+
+  <h2>Execution</h2>
+  <div class="radio" role="radiogroup" aria-label="Execution timing">
+    <label><input type="radio" name="lag" value="1" checked> Next day's return (correct)</label>
+    <label><input type="radio" name="lag" value="0"> Same close (look-ahead bug)</label>
+  </div>
+  <p class="note">A signal computed from today's close can only be traded after that close, so it earns tomorrow's return. Pick the second option to see how much a one-day slip distorts results: trend rules look far better, reversion rules often worse.</p>
+</aside>
+
+<section class="col">
+  <div class="warn" id="lagwarn"><b>Look-ahead is on.</b> Positions earn the same day's return they were computed from. These numbers are not achievable.</div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="charts">
+    <figure>
+      <figcaption><b>Price</b><span class="key"><span class="sw" style="background:var(--price)"></span>close</span><span id="indkeys"></span><span class="key">▲ entry long ▼ entry short ✕ exit</span><span id="regkey"></span></figcaption>
+      <div class="chart" id="price"></div>
+    </figure>
+    <figure>
+      <figcaption><b>Growth of 1</b> (log scale)<span class="key"><span class="sw" style="background:var(--strat)"></span>strategy</span><span class="key"><span class="sw" style="background:var(--bench)"></span>buy and hold</span></figcaption>
+      <div class="chart" id="equity"></div>
+    </figure>
+    <figure>
+      <figcaption><b>Drawdown</b> from the previous peak<span class="key"><span class="sw" style="background:var(--strat)"></span>strategy</span><span class="key"><span class="sw" style="background:var(--bench)"></span>buy and hold</span></figcaption>
+      <div class="chart" id="dd"></div>
+    </figure>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2>Performance</h2>
+      <table id="metrics"></table>
+    </div>
+    <div>
+      <h2>Trades</h2>
+      <p class="note" id="tradesum"></p>
+      <table id="trades"></table>
+    </div>
+  </div>
+
+  <h2>Overfitting lab</h2>
+  <p class="note">Tries every moving-average crossover in a grid on the first 60% of the history, picks the best, then scores the same rules on the last 40%, which the search never saw. The deflated Sharpe ratio asks whether the winner beats what the best of that many coin-flip rules would score by luck.</p>
+  <button id="grid">Run the grid search</button>
+  <div id="lab"></div>
+</section>
+</main>
+<footer>Synthetic, seeded data only; not investment advice. Indicators and metrics are tested against pandas and SciPy; the no-look-ahead property is tested by rewriting the future and checking that no past position changes.</footer>
+
+<script type="module">
+import { STRATEGIES, backtest, bollinger, drawdown, metrics, overfitGrid, probabilisticSharpe, rsi, sma, syntheticPrices, DAYS } from "../src/backtest.js";
+
+const $ = (id) => document.getElementById(id);
+const pct = (v, d = 1) => (Number.isFinite(v) ? `${(v * 100).toFixed(d)}%` : "–");
+const num = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : "–");
+const PARAM_LABEL = { fast: "Fast average (days)", slow: "Slow average (days)", short: "Go short (1 yes, 0 no)", n: "Lookback (days)", lower: "Buy below RSI", exit: "Sell above RSI", lookback: "Lookback (days)", target: "Target volatility", k: "Band width (σ)" };
+
+for (const [k, s] of Object.entries(STRATEGIES)) if (k !== "buyHold") $("strategy").append(new Option(s.label, k));
+$("strategy").value = "smaCross";
+
+function renderParams() {
+  const s = STRATEGIES[$("strategy").value];
+  $("params").innerHTML = Object.entries(s.params).map(([k, v]) => `<label>${PARAM_LABEL[k] ?? k} <input type="number" data-p="${k}" value="${v}" step="${k === "target" ? 0.01 : 1}" min="0"></label>`).join("");
+  for (const el of $("params").querySelectorAll("input")) el.addEventListener("change", run);
+}
+const params = () => Object.fromEntries([...$("params").querySelectorAll("input")].map((el) => [el.dataset.p, +el.value]));
+
+// ---------- SVG helpers ----------
+const W = 900;
+function frame(h, m) { return { W, H: h, m, iw: W - m.l - m.r, ih: h - m.t - m.b }; }
+const path = (xs, ys) => { let d = "", pen = false; xs.forEach((x, i) => { const y = ys[i]; if (!Number.isFinite(y)) { pen = false; return; } d += `${pen ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`; pen = true; }); return d; };
+function niceTicks(lo, hi, n = 5) {
+  const step0 = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(step0)), e = step0 / p;
+  const step = (e < 1.5 ? 1 : e < 3 ? 2 : e < 7 ? 5 : 10) * p;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10)); return out;
+}
+const yearTicks = (n) => { const out = []; for (let d = 0; d < n; d += DAYS) out.push(d); return out; };
+
+function hover(el, f, n, onMove) {
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), cross = svg.querySelector(".cross");
+  svg.addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect(), sx = ((e.clientX - r.left) / r.width) * f.W;
+    const i = Math.max(0, Math.min(n - 1, Math.round(((sx - f.m.l) / f.iw) * (n - 1))));
+    const x = f.m.l + (i / (n - 1)) * f.iw;
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.style.display = "";
+    tip.innerHTML = onMove(i); tip.style.display = "block";
+    const px = (x / f.W) * r.width;
+    tip.style.left = `${Math.min(px + 12, r.width - tip.offsetWidth - 4)}px`; tip.style.top = `8px`;
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.style.display = "none"; });
+}
+
+// ---------- state ----------
+let S = null;
+
+function run() {
+  const days = Math.round(+$("years").value * DAYS) + 1;
+  const mkt = syntheticPrices({ days, seed: +$("seed").value, regimes: $("regimes").checked });
+  const key = $("strategy").value, p = params();
+  const lag = +document.querySelector("input[name=lag]:checked").value;
+  const cost = { feeBps: +$("fee").value, slippageBps: +$("slip").value };
+  const res = backtest(mkt.close, STRATEGIES[key].signal(mkt.close, p), { ...cost, lag });
+  const bh = backtest(mkt.close, STRATEGIES.buyHold.signal(mkt.close), { ...cost, lag: 1 });
+  S = { mkt, key, p, lag, cost, res, bh, m: metrics(res), mb: metrics(bh) };
+  $("lagwarn").classList.toggle("on", lag === 0);
+  drawKpis(); drawPrice(); drawEquity(); drawDD(); drawMetrics(); drawTrades();
+  $("lab").innerHTML = "";
+}
+
+function drawKpis() {
+  const { m, mb } = S;
+  const k = [["CAGR", pct(m.cagr), pct(mb.cagr)], ["Sharpe", num(m.sharpe), num(mb.sharpe)], ["Max drawdown", pct(m.maxDrawdown), pct(mb.maxDrawdown)], ["Volatility", pct(m.vol), pct(mb.vol)], ["Trades", m.trades, "1"]];
+  $("kpis").innerHTML = k.map(([l, v, b]) => `<div class="kpi"><div class="k">${l}</div><div class="v">${v}</div><div class="b">buy and hold ${b}</div></div>`).join("");
+}
+
+const REG_FILL = { bull: "rgba(27,122,53,.10)", bear: "rgba(179,38,30,.12)", flat: "rgba(107,90,70,.06)" };
+
+function drawPrice() {
+  const { mkt, key, p, res } = S, c = mkt.close, n = c.length;
+  const f = frame(300, { l: 52, r: 16, t: 8, b: 26 });
+  const lo = Math.min(...c), hi = Math.max(...c);
+  const X = (i) => f.m.l + (i / (n - 1)) * f.iw, Y = (v) => f.m.t + f.ih - ((Math.log(v) - Math.log(lo * 0.97)) / (Math.log(hi * 1.03) - Math.log(lo * 0.97))) * f.ih;
+  let s = `<svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="Synthetic price with indicators and trade markers">`;
+  // regime bands (only meaningful when switching is on)
+  if ($("regimes").checked) {
+    let start = 0;
+    for (let i = 1; i <= n; i++) if (i === n || mkt.regime[i] !== mkt.regime[start]) { s += `<rect x="${X(start)}" y="${f.m.t}" width="${Math.max(0.5, X(i - 1) - X(start))}" height="${f.ih}" fill="${REG_FILL[mkt.regime[start]]}"/>`; start = i; }
+    $("regkey").innerHTML = `shading: <span style="background:${REG_FILL.bull};padding:0 4px">bull</span> <span style="background:${REG_FILL.bear};padding:0 4px">bear</span> <span style="background:${REG_FILL.flat};padding:0 4px">flat</span>`;
+  } else $("regkey").textContent = "";
+  for (const v of niceTicks(lo, hi, 5)) if (v > 0) s += `<line x1="${f.m.l}" x2="${W - f.m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${f.m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+  for (const d of yearTicks(n)) s += `<text x="${X(d)}" y="${f.H - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">yr ${d / DAYS}</text>`;
+  const xs = c.map((_, i) => X(i));
+  s += `<path d="${path(xs, c.map(Y))}" fill="none" stroke="var(--price)" stroke-width="1.4"/>`;
+  // indicators drawn by the strategy
+  let keys = "";
+  const line = (arr, col, dash, label) => { s += `<path d="${path(xs, arr.map((v) => (Number.isFinite(v) ? Y(v) : NaN)))}" fill="none" stroke="${col}" stroke-width="1.6" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`; keys += `<span class="key"><span class="sw" style="background:${col}"></span>${label}</span> `; };
+  if (key === "smaCross") { line(sma(c, p.fast), "var(--strat)", "", `${p.fast}-day average`); line(sma(c, p.slow), "var(--bench)", "", `${p.slow}-day average`); }
+  if (key === "bollingerRevert") { const b = bollinger(c, p.n, p.k); line(b.mid, "var(--strat)", "", `${p.n}-day average`); line(b.upper, "var(--bench)", "4 3", `±${p.k}σ bands`); line(b.lower, "var(--bench)", "4 3", ""); }
+  $("indkeys").innerHTML = keys;
+  // trade markers at the day the position is first held
+  for (const t of res.trades) {
+    const x = X(t.entry), y = Y(c[t.entry - 1]);
+    s += t.dir > 0 ? `<path d="M${x},${y + 4}l-5,9h10z" fill="var(--up)"/>` : `<path d="M${x},${y - 4}l-5,-9h10z" fill="var(--down)"/>`;
+    if (!t.open) { const xe = X(t.exit + 1 < n ? t.exit + 1 : t.exit), ye = Y(c[t.exit]); s += `<path d="M${xe - 3.5},${ye - 3.5}l7,7m0,-7l-7,7" stroke="var(--ink)" stroke-width="1.4"/>`; }
+  }
+  if (key === "rsiReversion") s += `<text x="${W - f.m.r}" y="${f.m.t + 12}" text-anchor="end" font-size="11" fill="var(--mute)">RSI(${p.n}) at the end: ${num(rsi(c, p.n).at(-1), 1)}</text>`;
+  s += `<line class="cross" y1="${f.m.t}" y2="${f.m.t + f.ih}" stroke="var(--ink)" stroke-dasharray="2 3" style="display:none"/></svg><div class="tip"></div>`;
+  $("price").innerHTML = s;
+  hover($("price"), f, n, (i) => `day ${i} · close ${c[i].toFixed(2)}${$("regimes").checked ? ` · ${mkt.regime[i]}` : ""}<br>position held ${num(res.held[i], 2)}`);
+}
+
+function drawEquity() {
+  const { res, bh } = S, a = res.equity, b = bh.equity, n = a.length;
+  const f = frame(260, { l: 52, r: 110, t: 10, b: 26 });
+  const all = [...a, ...b], lo = Math.min(...all) * 0.97, hi = Math.max(...all) * 1.03;
+  const X = (i) => f.m.l + (i / (n - 1)) * f.iw, Y = (v) => f.m.t + f.ih - ((Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo))) * f.ih;
+  let s = `<svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="Growth of one unit, strategy against buy and hold, log scale">`;
+  const ticks = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16].filter((v) => v >= lo && v <= hi);
+  for (const v of ticks) s += `<line x1="${f.m.l}" x2="${W - f.m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 1 ? "var(--mute)" : "var(--rule)"}"/><text x="${f.m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}×</text>`;
+  for (const d of yearTicks(n)) s += `<text x="${X(d)}" y="${f.H - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">yr ${d / DAYS}</text>`;
+  const xs = a.map((_, i) => X(i));
+  s += `<path d="${path(xs, b.map(Y))}" fill="none" stroke="var(--bench)" stroke-width="2"/>`;
+  s += `<path d="${path(xs, a.map(Y))}" fill="none" stroke="var(--strat)" stroke-width="2"/>`;
+  // direct end labels, nudged apart
+  let ya = Y(a.at(-1)), yb = Y(b.at(-1));
+  if (Math.abs(ya - yb) < 14) { const mid = (ya + yb) / 2, sgn = ya < yb ? -1 : 1; ya = mid + sgn * 7; yb = mid - sgn * 7; }
+  s += `<text x="${W - f.m.r + 6}" y="${ya + 4}" font-size="12" fill="var(--ink)">strategy ${a.at(-1).toFixed(2)}×</text><text x="${W - f.m.r + 6}" y="${yb + 4}" font-size="12" fill="var(--ink)">buy-hold ${b.at(-1).toFixed(2)}×</text>`;
+  s += `<line class="cross" y1="${f.m.t}" y2="${f.m.t + f.ih}" stroke="var(--ink)" stroke-dasharray="2 3" style="display:none"/></svg><div class="tip"></div>`;
+  $("equity").innerHTML = s;
+  hover($("equity"), f, n, (i) => `day ${i} (yr ${(i / DAYS).toFixed(1)})<br><span style="color:#8fb8ef">■</span> strategy ${a[i].toFixed(3)}×<br><span style="color:#f19a6f">■</span> buy-hold ${b[i].toFixed(3)}×`);
+}
+
+function drawDD() {
+  const da = drawdown(S.res.equity).series, db = drawdown(S.bh.equity).series, n = da.length;
+  const f = frame(150, { l: 52, r: 110, t: 6, b: 22 });
+  const lo = Math.min(...da, ...db, -0.05);
+  const X = (i) => f.m.l + (i / (n - 1)) * f.iw, Y = (v) => f.m.t + (v / lo) * f.ih;
+  let s = `<svg viewBox="0 0 ${f.W} ${f.H}" role="img" aria-label="Drawdown from previous peak, strategy against buy and hold">`;
+  for (const v of niceTicks(lo, 0, 3)) s += `<line x1="${f.m.l}" x2="${W - f.m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${f.m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(v * 100)}%</text>`;
+  const xs = da.map((_, i) => X(i));
+  s += `<path d="${path(xs, db.map(Y))}" fill="none" stroke="var(--bench)" stroke-width="1.5"/>`;
+  s += `<path d="${path(xs, da.map(Y))}L${X(n - 1)},${Y(0)}L${X(0)},${Y(0)}Z" fill="var(--strat)" fill-opacity=".16" stroke="none"/><path d="${path(xs, da.map(Y))}" fill="none" stroke="var(--strat)" stroke-width="1.5"/>`;
+  s += `<text x="${W - f.m.r + 6}" y="${Y(S.m.maxDrawdown) + 4}" font-size="12" fill="var(--ink)">worst ${pct(S.m.maxDrawdown)}</text>`;
+  s += `<line class="cross" y1="${f.m.t}" y2="${f.m.t + f.ih}" stroke="var(--ink)" stroke-dasharray="2 3" style="display:none"/></svg><div class="tip"></div>`;
+  $("dd").innerHTML = s;
+  hover($("dd"), f, n, (i) => `day ${i}<br>strategy ${pct(da[i])}<br>buy-hold ${pct(db[i])}`);
+}
+
+function drawMetrics() {
+  const { m, mb } = S;
+  const sr = m.sharpe / Math.sqrt(DAYS), srb = mb.sharpe / Math.sqrt(DAYS);
+  const psr = probabilisticSharpe(sr, m.days, m.skew, m.kurtosis), psrb = probabilisticSharpe(srb, mb.days, mb.skew, mb.kurtosis);
+  const rows = [
+    ["Total return", pct(m.totalReturn), pct(mb.totalReturn)], ["CAGR", pct(m.cagr, 2), pct(mb.cagr, 2)], ["Annual volatility", pct(m.vol), pct(mb.vol)],
+    ["Sharpe ratio", num(m.sharpe), num(mb.sharpe)], ["Sortino ratio", num(m.sortino), num(mb.sortino)], ["Calmar ratio", num(m.calmar), num(mb.calmar)],
+    ["P(true Sharpe > 0)", pct(psr), pct(psrb)],
+    ["Max drawdown", pct(m.maxDrawdown), pct(mb.maxDrawdown)], ["Longest drawdown (days)", m.longestDrawdown, mb.longestDrawdown],
+    ["Time in market", pct(m.exposure, 0), pct(mb.exposure, 0)], ["Turnover per year", num(m.turnover, 1), num(mb.turnover, 1)],
+    ["Costs paid (sum of daily %)", pct(m.costPaid, 2), pct(mb.costPaid, 2)], ["Skewness / kurtosis", `${num(m.skew)} / ${num(m.kurtosis, 1)}`, `${num(mb.skew)} / ${num(mb.kurtosis, 1)}`],
+  ];
+  $("metrics").innerHTML = `<thead><tr><th>Metric</th><th style="color:var(--strat)">Strategy</th><th style="color:var(--bench)">Buy and hold</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody>`;
+}
+
+function drawTrades() {
+  const tr = S.res.trades, closed = tr.filter((t) => !t.open);
+  const wins = closed.filter((t) => t.ret > 0), avg = (a) => (a.length ? a.reduce((s, t) => s + t.ret, 0) / a.length : NaN);
+  $("tradesum").textContent = closed.length ? `${closed.length} closed trades, ${pct(wins.length / closed.length, 0)} winners. Average winner ${pct(avg(wins))}, average loser ${pct(avg(closed.filter((t) => t.ret <= 0)))}. Returns are before costs; showing the latest 12.` : "No closed trades yet.";
+  $("trades").innerHTML = `<thead><tr><th>Side</th><th>Entry day</th><th>Exit day</th><th>Days</th><th>Return</th></tr></thead><tbody>${tr.slice(-12).reverse().map((t) => `<tr><td>${t.dir > 0 ? "Long" : "Short"}</td><td>${t.entry}</td><td>${t.open ? "open" : t.exit}</td><td>${t.exit - t.entry + 1}</td><td class="${t.ret > 0 ? "pos" : "neg"}">${t.ret > 0 ? "+" : ""}${pct(t.ret)}</td></tr>`).join("")}</tbody>`;
+}
+
+// ---------- overfitting lab ----------
+// Diverging blue (positive Sharpe) to red (negative) through a neutral grey, clamped at ±1.5.
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const NEU = hex("#efefef"), POS = hex("#1757ac"), NEG = hex("#c62f30");
+const divColor = (v) => { const t = Math.min(1, Math.abs(v) / 1.5); const c = mix(NEU, v >= 0 ? POS : NEG, t); return { fill: `rgb(${c})`, ink: t > 0.55 ? "#fff" : "#2a1f14" }; };
+
+function heat(g, grid, title, best) {
+  const cw = 58, ch = 30, l = 46, t = 22, w = l + g.slows.length * cw, h = t + g.fasts.length * ch + 30;
+  let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${title}">`;
+  g.slows.forEach((sl, j) => (s += `<text x="${l + j * cw + cw / 2}" y="${t - 7}" text-anchor="middle" font-size="11" fill="var(--mute)">${sl}</text>`));
+  g.fasts.forEach((fa, i) => {
+    s += `<text x="${l - 6}" y="${t + i * ch + ch / 2 + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${fa}</text>`;
+    g.slows.forEach((sl, j) => {
+      const v = grid[i][j], x = l + j * cw, y = t + i * ch;
+      if (Number.isNaN(v)) { s += `<rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${ch - 2}" fill="none" stroke="var(--rule)" stroke-dasharray="2 2"/>`; return; }
+      const c = divColor(v), isBest = fa === best.fast && sl === best.slow;
+      s += `<rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${ch - 2}" rx="2" fill="${c.fill}" ${isBest ? 'stroke="var(--ink)" stroke-width="2.5"' : ""}><title>fast ${fa}, slow ${sl}: Sharpe ${v.toFixed(2)}</title></rect><text x="${x + cw / 2}" y="${y + ch / 2 + 4}" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="${c.ink}" pointer-events="none">${v.toFixed(2)}</text>`;
+    });
+  });
+  s += `<text x="${l + (g.slows.length * cw) / 2}" y="${h - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">slow average (days) → · rows: fast average (days)</text></svg>`;
+  return `<figure><h3>${title}</h3>${s}</figure>`;
+}
+
+$("grid").addEventListener("click", () => {
+  const { mkt, cost } = S;
+  const g = overfitGrid(mkt.close, { short: 1, ...cost });
+  const b = g.best, real = g.deflated > 0.95;
+  $("lab").innerHTML = `<div class="grids">${heat(g, g.isGrid, `In-sample Sharpe (days 0–${g.cut - 1})`, b)}${heat(g, g.oosGrid, `Out-of-sample Sharpe (days ${g.cut}–${mkt.close.length - 1})`, b)}</div>
+  <p class="note">Cells: annualised Sharpe of a long/short crossover after costs. Blue is positive, red negative, grey near zero. The outlined cell is the in-sample winner.</p>
+  <p class="verdict">The best in-sample rule, <b>${b.fast}/${b.slow}</b>, scored a Sharpe of <b>${num(b.isSharpe)}</b> in sample and <b class="${b.oosSharpe >= 0 ? "pos" : "neg"}">${num(b.oosSharpe)}</b> out of sample.
+  With ${g.trials} rules tried, the best of ${g.trials} rules with no edge would be expected to reach about <b>${num(g.expectedMaxAnnual)}</b> by luck.
+  An undeflated test gives ${pct(g.naive)} confidence that its edge is real; the <b>deflated Sharpe ratio gives ${pct(g.deflated)}</b>, ${real ? "which clears the 95% bar." : "below the 95% bar, so the winner is not distinguishable from luck."}</p>
+  <p class="note">${$("regimes").checked ? "Untick regime-switching to run the same search on a pure random walk, where every apparent edge is luck." : real ? "This market is a random walk with no drift, so this is a false positive: a 95% test still passes about one luck-only search in twenty. Try other seeds." : "This market is a random walk with no drift, so every apparent edge here is luck."}</p>`;
+});
+
+for (const id of ["seed", "years", "regimes", "fee", "slip"]) $(id).addEventListener("change", run);
+for (const el of document.querySelectorAll("input[name=lag]")) el.addEventListener("change", run);
+$("strategy").addEventListener("change", () => { renderParams(); run(); });
+renderParams();
+run();
+</script>
+</body>
+</html>

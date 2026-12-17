@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Workbench</title>
+<meta name="description" content="SHA-256, HMAC, AES and AES-GCM written from the standards and shown step by step, with a live demonstration of the GCM nonce-reuse forgery attack.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfaf4;--grid:#dfe8f1;--ink:#1d2a3a;--mute:#5d6b7b;--pen:#1f4fa3;--red:#c0392b;--green:#21794a;--hl:#fff3a6;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 "Source Serif 4",Georgia,serif;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+header{padding:30px 0 12px;border-bottom:2px solid var(--ink);margin-bottom:6px;position:relative}
+header::before{content:"";position:absolute;left:-10px;top:0;bottom:0;border-left:2px solid #e8a0a0}
+h1{font:700 46px/1 Caveat,cursive;margin:0;color:var(--pen)}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+nav button{font:600 14px "IBM Plex Mono",monospace;background:var(--paper);border:1.5px solid var(--ink);border-radius:2px;padding:7px 14px;cursor:pointer;min-height:38px;box-shadow:2px 2px 0 var(--ink)}
+nav button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.page{display:none}.page.on{display:block}
+.card{background:rgba(251,250,244,.94);border:1.5px solid var(--ink);border-radius:2px;padding:16px 18px;margin:0 0 16px;box-shadow:3px 3px 0 rgba(29,42,58,.15)}
+h2{font:700 30px/1.1 Caveat,cursive;color:var(--pen);margin:0 0 8px}
+h3{font:600 15px "IBM Plex Mono",monospace;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.note{color:var(--mute);font-size:14px;margin:6px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+label{display:block;font:600 13px "IBM Plex Mono",monospace;margin:8px 0 4px}
+textarea,input,select{width:100%;font:13px/1.5 "IBM Plex Mono",monospace;background:#fff;border:1.5px solid var(--ink);border-radius:2px;padding:7px 9px;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.act{font:600 13px "IBM Plex Mono",monospace;background:var(--pen);color:#fff;border:0;border-radius:2px;padding:8px 14px;cursor:pointer;min-height:38px}
+.act.alt{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
+.out{font:13px/1.6 "IBM Plex Mono",monospace;overflow-wrap:anywhere;background:#fff;border:1px dashed var(--mute);padding:8px 10px;border-radius:2px;margin-top:4px}
+.ok{color:var(--green);font-weight:600}.bad{color:var(--red);font-weight:600}
+.grid4{display:grid;grid-template-columns:repeat(4,2.6em);gap:3px;font:13px "IBM Plex Mono",monospace;margin:6px 0}
+.grid4 span{display:grid;place-items:center;height:2.1em;background:#fff;border:1px solid #b9c6d4;border-radius:2px}
+.grid4 span.ch{background:var(--hl);border-color:#d4b400}
+table{border-collapse:collapse;font:12px "IBM Plex Mono",monospace;width:100%}
+th,td{padding:3px 6px;border-bottom:1px solid #d8dee6;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500}
+td.ch{background:var(--hl)}
+.scroll{max-height:420px;overflow:auto}
+.stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=range]{padding:0;border:0;accent-color:var(--pen)}
+.stamp{display:inline-block;font:700 22px Caveat,cursive;padding:0 10px;border:2.5px solid currentColor;border-radius:4px;transform:rotate(-3deg)}
+ol.steps{margin:6px 0 0 1.2em;padding:0}
+ol.steps li{margin:6px 0}
+footer{color:var(--mute);font-size:14px;padding:6px 0 30px}
+code{font:13px "IBM Plex Mono",monospace;background:#eef2f6;padding:0 4px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Crypto Workbench</h1>
+  <p>SHA-256, HMAC, AES and AES-GCM, written from the standards and opened up so you can watch every round. The last page breaks GCM when a nonce is reused. Everything runs in this page.</p>
+</header>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-p="hash" aria-selected="true">SHA-256</button>
+  <button role="tab" data-p="hmac" aria-selected="false">HMAC</button>
+  <button role="tab" data-p="aes" aria-selected="false">AES rounds</button>
+  <button role="tab" data-p="gcm" aria-selected="false">AES-GCM</button>
+  <button role="tab" data-p="reuse" aria-selected="false">Nonce reuse attack</button>
+</nav>
+
+<section class="page on" id="hash">
+  <div class="card">
+    <h2>SHA-256, round by round</h2>
+    <label for="h-in">Message (UTF-8)</label>
+    <textarea id="h-in">abc</textarea>
+    <h3>Digest</h3><div class="out" id="h-out"></div>
+    <div class="row" id="h-check"></div>
+    <h3>Padding</h3><div class="out" id="h-pad"></div>
+    <p class="note">The message, then 0x80, then zeros, then its length in bits as a 64-bit number, filling whole 64-byte blocks (FIPS 180-4 §5.1.1).</p>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h2>Compression rounds</h2>
+      <div class="stepper"><label for="h-blk" style="margin:0">Block</label><select id="h-blk" style="width:auto"></select><label for="h-r" style="margin:0">Round <b id="h-rv">0</b></label><input id="h-r" type="range" min="0" max="63" value="0" style="flex:1"></div>
+      <table aria-label="Working variables"><thead><tr><th>var</th><th>before</th><th>after this round</th></tr></thead><tbody id="h-vars"></tbody></table>
+      <p class="note">Each round, a..h shift down by one; only a and e get new values. Highlighted cells changed.</p>
+    </div>
+    <div class="card">
+      <h2>Message schedule W</h2>
+      <div class="scroll"><table aria-label="Message schedule"><thead><tr><th>t</th><th>W[t]</th><th>source</th></tr></thead><tbody id="h-w"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="hmac">
+  <div class="card">
+    <h2>HMAC-SHA-256</h2>
+    <div class="cols">
+      <div><label for="m-key">Key (UTF-8)</label><input id="m-key" value="Jefe"></div>
+      <div><label for="m-msg">Message (UTF-8)</label><input id="m-msg" value="what do ya want for nothing?"></div>
+    </div>
+    <ol class="steps" id="m-steps"></ol>
+    <div class="row" id="m-check"></div>
+    <p class="note">The default key and message are RFC 4231 test case 2. Why two hashes? A single <code>SHA-256(key ‖ message)</code> is open to length extension: anyone who sees the hash can append data and compute a valid new one.</p>
+  </div>
+</section>
+
+<section class="page" id="aes">
+  <div class="card">
+    <h2>One AES block, every step</h2>
+    <div class="cols">
+      <div><label for="a-key">Key (hex: 16, 24 or 32 bytes)</label><input id="a-key" value="000102030405060708090a0b0c0d0e0f"></div>
+      <div><label for="a-pt">Plaintext block (hex, 16 bytes)</label><input id="a-pt" value="00112233445566778899aabbccddeeff"></div>
+    </div>
+    <div class="row"><span class="note" style="margin:0">Defaults are FIPS 197 Appendix C.1. Expected ciphertext <code>69c4e0d8…b4c55a</code>.</span></div>
+    <h3>Ciphertext</h3><div class="out" id="a-out"></div>
+    <div class="row" id="a-check"></div>
+  </div>
+  <div class="card">
+    <div class="stepper"><label for="a-s" style="margin:0">Step <b id="a-sv"></b></label><input id="a-s" type="range" min="0" value="0" style="flex:1"><button class="act alt" id="a-prev" aria-label="Previous step">◀</button><button class="act alt" id="a-next" aria-label="Next step">▶</button></div>
+    <div class="cols" style="margin-top:10px">
+      <div><h3>State before</h3><div class="grid4" id="a-before"></div></div>
+      <div><h3>State after</h3><div class="grid4" id="a-after"></div></div>
+      <div><h3>What this step does</h3><p id="a-explain" style="margin:0"></p></div>
+    </div>
+    <p class="note">The state is a 4×4 grid of bytes filled column by column. Yellow bytes changed in this step.</p>
+  </div>
+</section>
+
+<section class="page" id="gcm">
+  <div class="card">
+    <h2>AES-GCM: encrypt, then tamper</h2>
+    <div class="cols">
+      <div><label for="g-key">Key (hex)</label><input id="g-key"></div>
+      <div><label for="g-iv">Nonce (hex, 12 bytes is standard)</label><input id="g-iv"></div>
+    </div>
+    <label for="g-pt">Plaintext (UTF-8)</label><input id="g-pt" value="transfer 100.00 to account 4411">
+    <label for="g-aad">Associated data, authenticated but not encrypted (UTF-8)</label><input id="g-aad" value="user=alice; seq=7">
+    <div class="row"><button class="act" id="g-enc">Encrypt</button><button class="act alt" id="g-rand">New random key and nonce</button></div>
+    <h3>Ciphertext</h3><div class="out" id="g-ct"></div>
+    <h3>Tag</h3><div class="out" id="g-tag"></div>
+    <div class="row" id="g-check"></div>
+  </div>
+  <div class="card">
+    <h2>Tamper and decrypt</h2>
+    <p class="note">Change one hex digit of the ciphertext or tag, or one letter of the associated data, and decrypt.</p>
+    <label for="g-ct2">Ciphertext to decrypt (hex)</label><input id="g-ct2">
+    <label for="g-tag2">Tag (hex)</label><input id="g-tag2">
+    <label for="g-aad2">Associated data</label><input id="g-aad2">
+    <div class="row"><button class="act" id="g-dec">Decrypt</button></div>
+    <div class="out" id="g-res" style="min-height:2.4em"></div>
+  </div>
+</section>
+
+<section class="page" id="reuse">
+  <div class="card">
+    <h2>Two messages, one nonce</h2>
+    <p class="note" style="max-width:80ch">GCM's security depends on never using the same key and nonce twice. Here the sender makes that mistake with two one-block messages. Watch what the attacker gets from the ciphertexts and tags alone.</p>
+    <div class="cols">
+      <div><label for="r-p1">Message 1 (16 characters)</label><input id="r-p1" value="pay alice 10 usd" maxlength="16"></div>
+      <div><label for="r-p2">Message 2 (16 characters)</label><input id="r-p2" value="pay bob 20 usd!!" maxlength="16"></div>
+    </div>
+    <div class="row"><button class="act" id="r-go">Encrypt both with the same nonce, then attack</button></div>
+    <p class="note">The key is random and hidden from the attack code; it only sees ciphertexts and tags.</p>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h2>Leak 1: the plaintexts' XOR</h2>
+      <div id="r-leak"></div>
+    </div>
+    <div class="card">
+      <h2>Leak 2: the hash key H</h2>
+      <div id="r-h"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Forgery</h2>
+    <label for="r-target">Message the attacker wants accepted (16 characters, never sent by anyone)</label>
+    <input id="r-target" value="pay mallory 9999" maxlength="16">
+    <div class="row"><button class="act" id="r-forge" disabled>Forge it and send it to the real decryptor</button></div>
+    <div id="r-out" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<footer>Implements FIPS 180-4 (SHA-256), RFC 2104 (HMAC), FIPS 197 (AES) and NIST SP 800-38D (GCM). The forgery is Joux's "forbidden attack" (2006). Results are checked live against the browser's Web Crypto. This code is for learning and is not constant-time; use Web Crypto for real work.</footer>
+</div>
+
+<script type="module">
+import { aesEncryptBlock, expandKey, forbiddenAttack, fromHex, gcmDecrypt, gcmEncrypt, hex, hmacSha256, nonceReuseLeak, sha256, utf8, xor } from "../src/crypto.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const w8 = (x) => (x >>> 0).toString(16).padStart(8, "0");
+const subtle = globalThis.crypto && crypto.subtle;
+const badge = (ok, text) => `<span class="${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"} ${esc(text)}</span>`;
+const noCrypto = `<span class="note">Web Crypto is not available here (it needs HTTPS or localhost), so the cross-check is skipped.</span>`;
+
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  for (const x of $("tabs").children) x.setAttribute("aria-selected", x === b);
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.id === b.dataset.p));
+});
+
+// ---------- SHA-256 ----------
+let ht;
+async function doHash() {
+  const m = utf8($("h-in").value);
+  ht = sha256(m, { trace: true });
+  $("h-out").textContent = hex(ht.digest);
+  $("h-pad").innerHTML = hex(ht.padded).replace(/(.{128})/g, "$1\n").trim().split("\n").map((l, i) => `<div>block ${i}: ${l}</div>`).join("");
+  $("h-blk").innerHTML = ht.blocks.map((_, i) => `<option value="${i}">${i}</option>`).join("");
+  drawRound();
+  if (subtle) { const ref = new Uint8Array(await subtle.digest("SHA-256", m)); $("h-check").innerHTML = badge(hex(ref) === hex(ht.digest), "matches the browser's Web Crypto SHA-256"); } else $("h-check").innerHTML = noCrypto;
+}
+function drawRound() {
+  const b = ht.blocks[+$("h-blk").value || 0], r = +$("h-r").value;
+  $("h-rv").textContent = r;
+  const before = r === 0 ? b.before : b.rounds[r - 1], after = b.rounds[r];
+  $("h-vars").innerHTML = "abcdefgh".split("").map((n, i) => `<tr><td>${n}</td><td>${w8(before[i])}</td><td class="${before[i] !== after[i] && (i === 0 || i === 4) ? "ch" : ""}">${w8(after[i])}</td></tr>`).join("");
+  $("h-w").innerHTML = b.W.map((w, t) => `<tr${t === r ? ' style="background:var(--hl)"' : ""}><td>${t}</td><td>${w8(w)}</td><td style="text-align:left;color:var(--mute)">${t < 16 ? "message word" : `σ1(W${t - 2}) + W${t - 7} + σ0(W${t - 15}) + W${t - 16}`}</td></tr>`).join("");
+}
+$("h-in").addEventListener("input", doHash);
+$("h-r").addEventListener("input", drawRound);
+$("h-blk").addEventListener("change", drawRound);
+
+// ---------- HMAC ----------
+async function doHmac() {
+  const k = utf8($("m-key").value), m = utf8($("m-msg").value);
+  const r = hmacSha256(k, m);
+  const short = (b) => (b.length > 24 ? hex(b.slice(0, 12)) + "…" + hex(b.slice(-4)) : hex(b));
+  $("m-steps").innerHTML = [
+    `Key ${k.length > 64 ? "is longer than 64 bytes, so it is hashed first, then" : "is"} zero-padded to 64 bytes: <code>${short(r.key0)}</code>`,
+    `Inner hash = SHA-256((K ⊕ 0x36…) ‖ message) = <code>${hex(r.inner)}</code>`,
+    `HMAC = SHA-256((K ⊕ 0x5c…) ‖ inner hash) = <code><b>${hex(r.mac)}</b></code>`,
+  ].map((x) => `<li>${x}</li>`).join("");
+  if (subtle && k.length) {
+    const key = await subtle.importKey("raw", k, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const ref = new Uint8Array(await subtle.sign("HMAC", key, m));
+    $("m-check").innerHTML = badge(hex(ref) === hex(r.mac), "matches Web Crypto HMAC");
+  } else $("m-check").innerHTML = subtle ? `<span class="note">Web Crypto refuses empty HMAC keys, so no cross-check.</span>` : noCrypto;
+}
+$("m-key").addEventListener("input", doHmac);
+$("m-msg").addEventListener("input", doHmac);
+
+// ---------- AES ----------
+let at = null;
+const EXPLAIN = {
+  input: "The plaintext block, loaded into the state column by column.",
+  AddRoundKey: "XOR with this round's key from the key schedule. Without this step the cipher would be a fixed public permutation.",
+  SubBytes: "Each byte goes through the S-box: its inverse in GF(2⁸) followed by an affine map. This is the only non-linear step.",
+  ShiftRows: "Row i rotates left by i bytes, so each column's bytes spread across four columns in the next round.",
+  MixColumns: "Each column is multiplied by a fixed matrix over GF(2⁸): every output byte depends on all four input bytes. Skipped in the final round.",
+};
+async function doAes() {
+  try {
+    const k = fromHex($("a-key").value), p = fromHex($("a-pt").value);
+    if (p.length !== 16) throw new Error("the plaintext block must be exactly 16 bytes");
+    at = aesEncryptBlock(expandKey(k), p, { trace: true });
+    $("a-out").textContent = hex(at.out);
+    $("a-s").max = at.steps.length - 1;
+    if (+$("a-s").value > at.steps.length - 1) $("a-s").value = 0;
+    drawAes();
+    if (subtle && k.length !== 24) {
+      // Web Crypto has no raw ECB, but CBC with a zero IV on one block gives the same first block.
+      const key = await subtle.importKey("raw", k, "AES-CBC", false, ["encrypt"]);
+      const ref = new Uint8Array(await subtle.encrypt({ name: "AES-CBC", iv: new Uint8Array(16) }, key, p)).slice(0, 16);
+      $("a-check").innerHTML = badge(hex(ref) === hex(at.out), "matches Web Crypto AES");
+    } else $("a-check").innerHTML = subtle ? `<span class="note">Browsers do not support 192-bit AES keys, so no cross-check.</span>` : noCrypto;
+  } catch (e) { $("a-out").innerHTML = `<span class="bad">${esc(e.message)}</span>`; $("a-check").innerHTML = ""; }
+}
+function grid(h, prev) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const r = i % 4, c = Math.floor(i / 4), idx = 4 * c + r; // show as rows, stored as columns
+    const now = h.slice(2 * idx, 2 * idx + 2), was = prev ? prev.slice(2 * idx, 2 * idx + 2) : now;
+    return `<span class="${now !== was ? "ch" : ""}">${now}</span>`;
+  }).join("");
+}
+function drawAes() {
+  if (!at) return;
+  const i = +$("a-s").value, s = at.steps[i], prev = at.steps[Math.max(0, i - 1)];
+  $("a-sv").textContent = `${i + 1} of ${at.steps.length} · round ${s.round} · ${s.step}`;
+  $("a-before").innerHTML = grid(i ? prev.state : s.state);
+  $("a-after").innerHTML = grid(s.state, i ? prev.state : s.state);
+  $("a-explain").textContent = EXPLAIN[s.step];
+}
+$("a-key").addEventListener("input", doAes);
+$("a-pt").addEventListener("input", doAes);
+$("a-s").addEventListener("input", drawAes);
+$("a-prev").addEventListener("click", () => { $("a-s").value = Math.max(0, +$("a-s").value - 1); drawAes(); });
+$("a-next").addEventListener("click", () => { $("a-s").value = Math.min(+$("a-s").max, +$("a-s").value + 1); drawAes(); });
+
+// ---------- GCM ----------
+const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
+function newKeys() { $("g-key").value = hex(rand(16)); $("g-iv").value = hex(rand(12)); }
+async function doGcm() {
+  try {
+    const k = fromHex($("g-key").value), iv = fromHex($("g-iv").value), p = utf8($("g-pt").value), a = utf8($("g-aad").value);
+    const r = gcmEncrypt(k, iv, p, a);
+    $("g-ct").textContent = hex(r.ciphertext); $("g-tag").textContent = hex(r.tag);
+    $("g-ct2").value = hex(r.ciphertext); $("g-tag2").value = hex(r.tag); $("g-aad2").value = $("g-aad").value;
+    $("g-res").textContent = "";
+    if (subtle && k.length !== 24) {
+      const key = await subtle.importKey("raw", k, "AES-GCM", false, ["encrypt"]);
+      const ref = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: a }, key, p));
+      $("g-check").innerHTML = badge(hex(ref) === hex(r.ciphertext) + hex(r.tag), "ciphertext and tag match Web Crypto AES-GCM");
+    } else $("g-check").innerHTML = subtle ? "" : noCrypto;
+  } catch (e) { $("g-check").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+$("g-enc").addEventListener("click", doGcm);
+$("g-rand").addEventListener("click", () => { newKeys(); doGcm(); });
+$("g-dec").addEventListener("click", () => {
+  try {
+    const p = gcmDecrypt(fromHex($("g-key").value), fromHex($("g-iv").value), fromHex($("g-ct2").value), fromHex($("g-tag2").value), utf8($("g-aad2").value));
+    $("g-res").innerHTML = `<span class="stamp ok">ACCEPTED</span> &nbsp;plaintext: <b>${esc(new TextDecoder().decode(p))}</b>`;
+  } catch (e) { $("g-res").innerHTML = `<span class="stamp bad">REJECTED</span> &nbsp;${esc(e.message)}. No plaintext is released.`; }
+});
+
+// ---------- nonce reuse ----------
+let secret = null, sent = null;
+const pad16 = (s) => { const b = utf8(s); if (b.length !== 16) throw new Error(`"${s}" is ${b.length} bytes; it must be exactly 16`); return b; };
+$("r-go").addEventListener("click", () => {
+  try {
+    const p1 = pad16($("r-p1").value), p2 = pad16($("r-p2").value);
+    secret = { key: rand(16), iv: rand(12) };
+    const m1 = gcmEncrypt(secret.key, secret.iv, p1), m2 = gcmEncrypt(secret.key, secret.iv, p2);
+    sent = { m1: { ciphertext: m1.ciphertext, tag: m1.tag }, m2: { ciphertext: m2.ciphertext, tag: m2.tag }, p1, realH: m1.H };
+    const leak = nonceReuseLeak(sent.m1.ciphertext, sent.m2.ciphertext, p1);
+    $("r-leak").innerHTML = `<p class="note">C1 ⊕ C2 cancels the keystream and leaves P1 ⊕ P2:</p><div class="out">${hex(leak.p1xorp2)}</div><p class="note">If the attacker knows or guesses message 1 (payment formats are predictable), message 2 falls out:</p><div class="out"><b>${esc(new TextDecoder().decode(leak.recoveredP2))}</b></div>`;
+    const atk = forbiddenAttack(sent.m1, sent.m2);
+    sent.atk = atk;
+    $("r-h").innerHTML = `<p class="note">For one-block messages, T = C·H² ⊕ L·H ⊕ E(J0). XOR the two equations: E(J0) and the length term cancel, leaving (C1⊕C2)·H² = T1⊕T2. Divide and take the unique square root in GF(2¹²⁸):</p><div class="out">recovered H = ${hex(atk.H)}</div><div class="row">${badge(hex(atk.H) === hex(sent.realH), "equals the real hash key, AES_K(0¹²⁸)")}</div>`;
+    $("r-forge").disabled = false;
+    $("r-out").innerHTML = "";
+  } catch (e) { $("r-leak").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+});
+$("r-forge").addEventListener("click", () => {
+  try {
+    const target = pad16($("r-target").value);
+    // Flip bits: C' = C1 ⊕ P1 ⊕ P'. Then compute the tag with the recovered H and mask.
+    const ct = xor(sent.m1.ciphertext, xor(sent.p1, target));
+    const tag = sent.atk.forge(ct);
+    const p = gcmDecrypt(secret.key, secret.iv, ct, tag);
+    $("r-out").innerHTML = `<div class="out">forged ciphertext ${hex(ct)}<br>forged tag ${hex(tag)}</div><p><span class="stamp ok">ACCEPTED</span> &nbsp;The real decryptor, holding the secret key, authenticated <b>${esc(new TextDecoder().decode(p))}</b>, a message nobody encrypted.</p><p class="note">The fix: never reuse a nonce with the same key. Use a counter, or random 96-bit nonces with a bounded number of messages per key, or a nonce-misuse-resistant mode such as AES-GCM-SIV (RFC 8452).</p>`;
+  } catch (e) { $("r-out").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+});
+
+newKeys();
+doHash(); doHmac(); doAes(); doGcm();
+</script>
+</body>
+</html>

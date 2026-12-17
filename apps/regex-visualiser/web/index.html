@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regex Engine Visualiser</title>
+<meta name="description" content="A regular-expression engine built from scratch: watch Thompson's NFA construction and simulation, and race it against a backtracking matcher on patterns that explode.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--board:#1f3a2e;--board2:#244234;--chalk:#eef1e8;--dust:#b9c4b4;--yellow:#f4e285;--pink:#f2a7b5;--blue:#9fd3f0;--line:rgba(238,241,232,.25);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--chalk);font:17px/1.5 Kalam,cursive;background:#3a2a1c}
+.frame{max-width:1240px;margin:18px auto;border:14px solid #6b4a2b;border-radius:6px;background:radial-gradient(ellipse at 30% 20%,var(--board2),var(--board));box-shadow:inset 0 0 80px rgba(0,0,0,.35);padding:22px 26px 10px}
+h1{font:700 44px/1 Kalam,cursive;margin:0}
+.sub{color:var(--dust);margin:4px 0 16px;max-width:75ch}
+h2{font:700 26px/1.1 Kalam,cursive;margin:0 0 8px;color:var(--yellow)}
+.mono,input,code,td,th{font-family:"Fira Code",monospace}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{display:block;font-size:15px;color:var(--dust)}
+input[type=text]{font-size:16px;background:rgba(0,0,0,.22);color:var(--chalk);border:2px dashed var(--line);border-radius:4px;padding:8px 10px;width:100%}
+input[type=range]{accent-color:var(--yellow)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button{font:700 16px Kalam,cursive;background:transparent;color:var(--chalk);border:2px solid var(--chalk);border-radius:6px;padding:4px 12px;cursor:pointer;min-height:38px}
+button:hover{color:var(--yellow);border-color:var(--yellow)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{font-size:14px;min-height:32px;border-width:1.5px}
+.panel{border-top:2px dashed var(--line);padding:14px 0}
+.verdict{font-size:22px}
+.yes{color:#a8e6a1}.no{color:var(--pink)}
+.err{color:var(--pink);min-height:1.3em}
+svg{display:block;width:100%;height:auto}
+.tape{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0;font:16px "Fira Code",monospace}
+.tape span{width:1.9em;height:1.9em;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:3px}
+.tape span.done{color:var(--dust)}.tape span.cur{border-color:var(--yellow);color:var(--yellow)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:4px 8px;border-bottom:1px dashed var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dust);font-weight:400}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--dust);flex-wrap:wrap}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+.tip{position:fixed;pointer-events:none;background:#10201a;border:1px solid var(--line);padding:4px 8px;font:13px "Fira Code",monospace;display:none;border-radius:3px;z-index:5}
+footer{color:var(--dust);font-size:14px;padding:8px 0 6px}
+</style>
+</head>
+<body>
+<div class="frame">
+<h1>Regex Engine Visualiser</h1>
+<p class="sub">A regular-expression engine written from scratch, two ways. Thompson's construction turns the pattern into a small automaton and tracks every possible state at once, so it never slows down exponentially. A backtracking matcher, the way most standard libraries work, tries one path at a time and can.</p>
+
+<div class="row">
+  <div style="flex:2 1 280px"><label for="re">Pattern</label><input type="text" id="re" value="(ab|a)*c" spellcheck="false" autocomplete="off"></div>
+  <div style="flex:2 1 280px"><label for="txt">Input</label><input type="text" id="txt" value="ababac" spellcheck="false" autocomplete="off"></div>
+</div>
+<div class="chips" id="presets"></div>
+<p class="err" id="err" role="alert"></p>
+
+<div class="panel">
+  <h2>The automaton</h2>
+  <div class="legend"><span><i style="background:var(--chalk)"></i>consumes a character</span><span><i style="background:var(--blue)"></i>ε (free move)</span><span><i style="background:var(--yellow)"></i>live at this step</span></div>
+  <div id="graph"></div>
+</div>
+
+<div class="panel">
+  <h2>Step through the input</h2>
+  <div class="row"><label for="pos" style="flex:1 1 300px">Position <b id="posv" class="mono"></b> <input type="range" id="pos" min="0" value="0" style="width:100%"></label><button id="back" aria-label="Previous character">◀</button><button id="fwd" aria-label="Next character">▶</button></div>
+  <div class="tape" id="tape" aria-label="Input characters"></div>
+  <p id="live" class="mono" style="font-size:14px"></p>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+</div>
+
+<div class="panel cols">
+  <div>
+    <h2>The race: a?ⁿaⁿ against aⁿ</h2>
+    <p class="sub" style="margin-top:0">Russ Cox's example. Both engines answer "match" every time; the question is how much work it takes. Steps are counted state visits, on a log scale.</p>
+    <div class="legend"><span><i style="background:var(--yellow)"></i>Thompson NFA</span><span><i style="background:var(--pink)"></i>backtracking</span></div>
+    <div id="race"></div>
+  </div>
+  <div>
+    <h2>Numbers</h2>
+    <table aria-label="Steps by n"><thead><tr><th>n</th><th>NFA steps</th><th>backtracking steps</th><th>ratio</th></tr></thead><tbody id="racetab"></tbody></table>
+    <p class="sub" id="cmp"></p>
+  </div>
+</div>
+<footer>Supports literals, <code>.</code>, classes and ranges, <code>\d \w \s</code> and their negations, <code>|</code>, groups, <code>* + ?</code>, <code>{n,m}</code>, <code>^</code> and <code>$</code>. Results are checked against JavaScript's own RegExp in the test suite. After Thompson (1968) and Russ Cox, "Regular Expression Matching Can Be Simple And Fast" (2007).</footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script type="module">
+import { backtrackTest, compile, label, nfaTest } from "../src/regex.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const PRESETS = [["(ab|a)*c", "ababac"], ["^\\d{3}-\\d{4}$", "555-0199"], ["colou?r", "my favourite colour"], ["[a-z]+@[a-z]+\\.com", "write to me@site.com"], ["(a+)+b", "aaaaaaaaaaaaaaaaaaaaaaa"], ["a?a?a?aaa", "aaa"]];
+$("presets").innerHTML = PRESETS.map(([r, t], i) => `<button data-i="${i}">/${esc(r)}/</button>`).join("");
+$("presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; [$("re").value, $("txt").value] = PRESETS[b.dataset.i]; run(); });
+
+let nfa, res, chars;
+function run() {
+  $("err").textContent = "";
+  try { nfa = compile($("re").value); }
+  catch (e) { $("err").textContent = e.message; $("graph").innerHTML = ""; $("verdict").textContent = ""; return; }
+  chars = Array.from($("txt").value);
+  res = nfaTest(nfa, $("txt").value, { trace: true });
+  $("pos").max = res.trace.length - 1;
+  $("pos").value = res.trace.length - 1;
+  const bt = backtrackTest($("re").value, $("txt").value, { limit: 2e6 });
+  $("verdict").innerHTML = `${res.matched ? '<span class="yes">Match</span>' : '<span class="no">No match</span>'}. Thompson NFA: <b class="mono">${res.steps.toLocaleString()}</b> steps. Backtracking: <b class="mono">${bt.gaveUp ? "gave up after " + bt.steps.toLocaleString() : bt.steps.toLocaleString()}</b> steps${bt.gaveUp ? " (it would have taken far longer)" : ""}.`;
+  draw();
+}
+
+// Arc diagram: states in creation order along a line; consuming edges as arcs above, ε edges below.
+function draw() {
+  const i = +$("pos").value, live = new Set(res.trace[i].states);
+  $("posv").textContent = `${i} of ${chars.length}`;
+  $("tape").innerHTML = chars.map((c, k) => `<span class="${k < i ? "done" : k === i ? "cur" : ""}">${esc(c === " " ? "␣" : c)}</span>`).join("") + `<span class="${i === chars.length ? "cur" : ""}" title="end of input">⊣</span>`;
+  $("live").textContent = `live states: {${[...live].join(", ") || "none"}}`;
+  const S = nfa.states, n = S.length, gap = Math.max(34, Math.min(70, 1100 / n)), W = Math.max(900, gap * (n + 1));
+  // Lay states out in the order a breadth-first walk from the start reaches them, so the picture reads left to right.
+  const rank = new Map(), queue = [nfa.start];
+  while (queue.length) { const st = queue.shift(); if (!st || rank.has(st.id)) continue; rank.set(st.id, rank.size); queue.push(st.out, st.out1); }
+  for (const st of S) if (!rank.has(st.id)) rank.set(st.id, rank.size);
+  const x = (k) => gap * (rank.get(k) + 0.8);
+  const span = Math.max(...S.flatMap((st) => [st.out, st.out1].filter(Boolean).map((t) => Math.abs(x(t.id) - x(st.id)))), 40);
+  const reach = Math.min(120, 18 + span * 0.35), mid = reach + 30, H = mid + reach + 40;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NFA with ${n} states">`;
+  s += `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--chalk)"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--blue)"/></marker></defs>`;
+  const arc = (a, b, eps, lbl) => {
+    if (b === undefined || b === null) return "";
+    const x1 = x(a), x2 = x(b.id ?? b), dx = x2 - x1;
+    const h = Math.min(120, 18 + Math.abs(dx) * 0.35) * (eps ? 1 : -1);
+    const cx = (x1 + x2) / 2, cy = mid + h;
+    const sx = x1 + (dx >= 0 ? 12 : -12), ex = x2 + (dx >= 0 ? -12 : 12);
+    let out = `<path d="M${sx},${mid + (eps ? 8 : -8)} Q${cx},${cy} ${ex},${mid + (eps ? 8 : -8)}" fill="none" stroke="${eps ? "var(--blue)" : "var(--chalk)"}" stroke-width="1.6" ${eps ? 'stroke-dasharray="4 3"' : ""} marker-end="url(#${eps ? "ab" : "ar"})"/>`;
+    if (lbl) out += `<text x="${cx}" y="${mid + h / 2 - 4}" text-anchor="middle" fill="var(--chalk)" font-family="Fira Code" font-size="13">${esc(lbl)}</text>`;
+    return out;
+  };
+  for (const st of S) {
+    if (st.type === "char" || st.type === "set") s += arc(st.id, st.out, false, label(st));
+    else if (st.type === "split") { s += arc(st.id, st.out, true); s += arc(st.id, st.out1, true); }
+    else if (st.type === "eps" || st.type === "bol" || st.type === "eol") s += arc(st.id, st.out, true, st.type === "eps" ? "" : label(st));
+  }
+  for (const st of S) {
+    const on = live.has(st.id), isStart = st === nfa.start, isEnd = st.type === "match";
+    s += `<g data-id="${st.id}"><circle cx="${x(st.id)}" cy="${mid}" r="12" fill="${on ? "var(--yellow)" : "var(--board)"}" stroke="${on ? "var(--yellow)" : "var(--chalk)"}" stroke-width="2"/>`;
+    if (isEnd) s += `<circle cx="${x(st.id)}" cy="${mid}" r="16" fill="none" stroke="var(--chalk)" stroke-width="1.5"/>`;
+    s += `<text x="${x(st.id)}" y="${mid + 4}" text-anchor="middle" font-family="Fira Code" font-size="11" fill="${on ? "#1f3a2e" : "var(--chalk)"}">${st.id}</text></g>`;
+    if (isStart) s += `<text x="${x(st.id)}" y="${mid - 22}" text-anchor="middle" fill="var(--dust)" font-size="14">start</text>`;
+  }
+  s += `<text x="10" y="${H - 8}" fill="var(--dust)" font-size="14">${n} states · arcs above consume a character · dashed arcs below are free moves</text></svg>`;
+  $("graph").innerHTML = s;
+}
+$("pos").addEventListener("input", draw);
+$("back").addEventListener("click", () => { $("pos").value = Math.max(0, +$("pos").value - 1); draw(); });
+$("fwd").addEventListener("click", () => { $("pos").value = Math.min(+$("pos").max, +$("pos").value + 1); draw(); });
+$("re").addEventListener("input", run);
+$("txt").addEventListener("input", run);
+
+// ---------- race ----------
+function race() {
+  const rows = [];
+  for (let n = 1; n <= 24; n++) {
+    const re = "a?".repeat(n) + "a".repeat(n), s = "a".repeat(n);
+    const a = nfaTest(compile(re), s), b = backtrackTest(re, s, { limit: 3e6 });
+    rows.push({ n, nfa: a.steps, bt: b.steps, gaveUp: b.gaveUp });
+    if (b.gaveUp) break;
+  }
+  const W = 560, H = 300, m = { l: 78, r: 16, t: 10, b: 34 };
+  const maxN = rows.at(-1).n, maxY = Math.log10(Math.max(...rows.map((r) => r.bt)) * 2);
+  const X = (n) => m.l + ((n - 1) / (maxN - 1)) * (W - m.l - m.r), Y = (v) => H - m.b - (Math.log10(v) / maxY) * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Steps against n for both engines, log scale">`;
+  for (let e = 0; e <= Math.floor(maxY); e++) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l - 8}" y="${Y(10 ** e) + 4}" text-anchor="end" fill="var(--dust)" font-family="Fira Code" font-size="11">${(10 ** e).toLocaleString()}</text>`;
+  for (let n = 1; n <= maxN; n += Math.ceil(maxN / 8)) s += `<text x="${X(n)}" y="${H - m.b + 18}" text-anchor="middle" fill="var(--dust)" font-family="Fira Code" font-size="11">${n}</text>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle" fill="var(--dust)" font-size="14">n</text>`;
+  const line = (k, col) => `<path d="${rows.map((r, i) => `${i ? "L" : "M"}${X(r.n).toFixed(1)},${Y(r[k]).toFixed(1)}`).join("")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s += line("nfa", "var(--yellow)") + line("bt", "var(--pink)");
+  const last = rows.at(-1);
+  s += `<text x="${X(last.n) - 4}" y="${Y(last.bt) - 8}" text-anchor="end" fill="var(--chalk)" font-size="15">backtracking</text><text x="${X(last.n) - 4}" y="${Y(last.nfa) - 8}" text-anchor="end" fill="var(--chalk)" font-size="15">NFA</text>`;
+  for (const r of rows) s += `<circle class="pt" cx="${X(r.n)}" cy="${Y(r.bt)}" r="9" fill="transparent" data-t="n=${r.n}: backtracking ${r.bt.toLocaleString()}${r.gaveUp ? "+ (stopped)" : ""}, NFA ${r.nfa.toLocaleString()}"/><circle class="pt" cx="${X(r.n)}" cy="${Y(r.nfa)}" r="9" fill="transparent" data-t="n=${r.n}: NFA ${r.nfa.toLocaleString()}"/>`;
+  $("race").innerHTML = s + "</svg>";
+  $("race").addEventListener("pointermove", (e) => { const p = e.target.closest(".pt"); const t = $("tip"); if (!p) { t.style.display = "none"; return; } t.textContent = p.dataset.t; t.style.display = "block"; t.style.left = e.clientX + 12 + "px"; t.style.top = e.clientY + 12 + "px"; });
+  $("race").addEventListener("pointerleave", () => ($("tip").style.display = "none"));
+  $("racetab").innerHTML = rows.filter((r) => r.n % 3 === 0 || r === last).map((r) => `<tr><td>${r.n}</td><td>${r.nfa.toLocaleString()}</td><td>${r.bt.toLocaleString()}${r.gaveUp ? "+" : ""}</td><td>${(r.bt / r.nfa).toFixed(0)}×</td></tr>`).join("");
+  $("cmp").textContent = last.gaveUp ? `At n = ${last.n} the backtracker passed its 3 million step limit and was stopped; the NFA needed ${last.nfa.toLocaleString()} steps. Each extra character roughly doubles the backtracker's work.` : `At n = ${last.n} the backtracker needed ${(last.bt / last.nfa).toFixed(0)} times the NFA's work.`;
+}
+run();
+race();
+</script>
+</body>
+</html>

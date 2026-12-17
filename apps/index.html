@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engineering apps · Madhav Sharma</title>
-<meta name="description" content="Nine engineering projects by Madhav Sharma, running in the browser: network and log security tools, a signed-webhook relay, a key-value server, JWT and X.509 analysers, an AWS IAM policy simulator, an options pricer and a Raft consensus visualiser.">
+<meta name="description" content="Fourteen engineering projects by Madhav Sharma, running in the browser: network and log security tools, a signed-webhook relay, a key-value server, JWT and X.509 analysers, an AWS IAM policy simulator, a Kubernetes manifest auditor, a crypto workbench, a regex engine, a neural network from scratch, an options pricer, a strategy backtester and a Raft consensus visualiser.">
 <link rel="icon" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ footer a{color:inherit}
 <body>
 <header><div class="wrap">
  <h1>Engineering apps</h1>
- <p>Nine of my projects, running in the browser. Each one runs the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, and the rest as plain JavaScript modules with their own test suites. Files and text you paste stay on your device.</p>
+ <p>Fourteen of my projects, running in the browser. Each one runs the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, and the rest as plain JavaScript modules with their own test suites. Files and text you paste stay on your device.</p>
 </div></header>
 <div class="wrap">
 <main>
@@ -87,6 +87,36 @@ footer a{color:inherit}
   <span class="tag">Distributed systems · JavaScript</span>
   <h2>Raft Consensus Visualiser</h2>
   <p>Watch Raft elect leaders and replicate logs while you crash servers, split the network and drop messages, with the paper's safety properties checked live.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="crypto-workbench/web/" style="--c:#0e6f8a">
+  <span class="tag">Cryptography · JavaScript</span>
+  <h2>Crypto Workbench</h2>
+  <p>SHA-256, HMAC, AES and AES-GCM built from the standards with every round on screen, then a live GCM nonce-reuse attack that forges a message the real decryptor accepts.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="regex-visualiser/web/" style="--c:#7d3c98">
+  <span class="tag">Compilers · JavaScript</span>
+  <h2>Regex Engine Visualiser</h2>
+  <p>A Thompson NFA regex engine drawn state by state, raced against a backtracking engine to show catastrophic backtracking. Checked against the browser's own RegExp on 3,000 random patterns.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="neural-net-scratch/web/" style="--c:#3d6b00">
+  <span class="tag">Machine learning · JavaScript</span>
+  <h2>Neural Net from Scratch</h2>
+  <p>An autodiff engine and neural network with no ML library. Train it live and watch the decision boundary bend, with gradients checked against finite differences and NumPy.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="strategy-backtester/web/" style="--c:#8a4b14">
+  <span class="tag">Quantitative finance · JavaScript</span>
+  <h2>Strategy Backtester</h2>
+  <p>Backtest trading rules with costs and no look-ahead, then an overfitting lab that scores a parameter grid out of sample and applies the deflated Sharpe ratio. Tested against pandas.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="k8s-manifest-auditor/web/" style="--c:#1b4f72">
+  <span class="tag">Cloud security · JavaScript</span>
+  <h2>Kubernetes Manifest Auditor</h2>
+  <p>Checks manifests against every Pod Security Standards control, flags risky RBAC, and writes a hardened manifest with a diff that it audits again.</p>
   <span class="go">Open app</span>
  </a>
 </main>

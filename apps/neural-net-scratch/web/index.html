@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neural Net from Scratch</title>
+<meta name="description" content="Train a neural network in the browser on a hand-written autograd engine: decision boundary, loss curve, weight heatmaps and a live gradient check.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1f;--panel:#0d1430;--line:#26305c;--ink:#e6ecff;--mute:#8d97c4;--c0:#2fd3ff;--c1:#ff4fd8;--c2:#ffd23f;--glow:0 0 12px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1b1f5e,transparent),var(--bg);color:var(--ink);font:14px/1.5 "Space Mono",monospace}
+header{padding:20px 24px 6px;max-width:1280px;margin:0 auto}
+h1{font:800 30px Orbitron,sans-serif;margin:0;letter-spacing:.04em;background:linear-gradient(90deg,var(--c0),var(--c1));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--mute);margin:6px 0 0;max-width:80ch}
+main{max-width:1280px;margin:0 auto;padding:14px 24px 20px;display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,.8fr);gap:16px}
+@media (max-width:1100px){main{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){main{grid-template-columns:1fr}}
+.panel{background:rgba(13,20,48,.85);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+h2{font:600 13px Orbitron,sans-serif;letter-spacing:.12em;color:var(--mute);margin:0 0 10px;text-transform:uppercase}
+label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0;color:var(--mute);font-size:13px}
+select,input[type=number]{font:13px "Space Mono",monospace;background:#070b1f;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:9.5em}
+input[type=range]{accent-color:var(--c1);width:9.5em}
+button{font:700 13px "Space Mono",monospace;background:transparent;color:var(--ink);border:1px solid var(--c0);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:36px}
+button.go{background:var(--c0);color:#04102a;box-shadow:var(--glow) rgba(47,211,255,.5)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);image-rendering:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.stat b{font:800 20px Orbitron,sans-serif}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;font:11px "Space Mono",monospace}
+.heat{display:grid;gap:10px}
+.heat figure{margin:0}
+.heat figcaption{color:var(--mute);font-size:12px;margin-bottom:3px}
+.ok{color:#6dffb0}.bad{color:#ff6b8a}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.wide{grid-column:span 2}
+@media (max-width:700px){.wide{grid-column:auto}}
+footer{max-width:1280px;margin:0 auto;padding:0 24px 24px;color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>NEURAL NET FROM SCRATCH</h1>
+  <p>A small automatic-differentiation engine and a multi-layer perceptron, written without any machine-learning library. Train it here and watch the decision boundary bend.</p>
+</header>
+<main>
+  <section class="panel" aria-labelledby="h-cfg">
+    <h2 id="h-cfg">Setup</h2>
+    <label>Dataset <select id="data"><option value="moons">two moons</option><option value="circles">circles</option><option value="xor">XOR</option><option value="spiral">3-arm spiral</option></select></label>
+    <label>Noise <input type="range" id="noise" min="0" max="0.3" step="0.01" value="0.1"></label>
+    <label>Hidden layers <select id="arch"><option value="8">8</option><option value="16,16" selected>16 → 16</option><option value="32,32">32 → 32</option><option value="8,8,8">8 → 8 → 8</option><option value="">none (linear)</option></select></label>
+    <label>Activation <select id="act"><option>relu</option><option>tanh</option><option>sigmoid</option></select></label>
+    <label>Optimiser <select id="opt"><option value="adam">Adam</option><option value="sgd">SGD + momentum</option></select></label>
+    <label>Learning rate <input type="number" id="lr" value="0.02" step="0.005" min="0.0005" max="1"></label>
+    <label>L2 penalty <input type="number" id="l2" value="0" step="0.0005" min="0" max="0.1"></label>
+    <label>Seed <input type="number" id="seed" value="1"></label>
+    <div class="btns"><button class="go" id="play">▶ Train</button><button id="stepb">Step</button><button id="reset">Reset</button></div>
+    <h2 style="margin-top:18px">Gradient check</h2>
+    <p class="note" style="margin-top:0">Compares the engine's backpropagated gradients with finite differences, (f(w+h) − f(w−h)) / 2h, on the current network.</p>
+    <div class="btns"><button id="gc">Run check</button></div>
+    <p id="gcout" class="note"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-b">
+    <h2 id="h-b">Decision boundary</h2>
+    <canvas id="board" width="520" height="520" aria-label="Decision regions with the training points"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="stats">
+      <div class="stat"><small>Step</small><b id="s-step">0</b></div>
+      <div class="stat"><small>Loss</small><b id="s-loss">–</b></div>
+      <div class="stat"><small>Train acc</small><b id="s-acc">–</b></div>
+    </div>
+    <p class="note" id="s-test"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-l">
+    <h2 id="h-l">Loss and accuracy</h2>
+    <div id="curve"></div>
+    <h2 style="margin-top:16px">Weights</h2>
+    <div class="heat" id="heat"></div>
+    <p class="note">Each cell is one weight: cyan positive, magenta negative, brighter is larger.</p>
+  </section>
+</main>
+<footer>Reverse-mode autodiff over 2-D tensors (matmul, bias, tanh, ReLU, sigmoid, softmax cross-entropy, L2), He and Glorot initialisation, SGD with momentum and Adam. Gradients are tested against finite differences and an independent NumPy implementation. Datasets are synthetic and seeded.</footer>
+
+<script type="module">
+import { Adam, dataset, l2, MLP, numericalGrad, SGD, softmaxCrossEntropy, Tensor, trainStep } from "../src/nn.js";
+const $ = (id) => document.getElementById(id);
+const COLORS = ["#2fd3ff", "#ff4fd8", "#ffd23f"];
+const RGB = [[47, 211, 255], [255, 79, 216], [255, 210, 63]];
+let d, testD, X, model, opt, step = 0, hist = [], playing = false;
+
+function reset() {
+  const noise = +$("noise").value, seed = +$("seed").value || 1, name = $("data").value;
+  d = dataset(name, { n: 240, noise, seed });
+  testD = dataset(name, { n: 240, noise, seed: seed + 1000 });
+  X = Tensor.from(d.X);
+  const hidden = $("arch").value ? $("arch").value.split(",").map(Number) : [];
+  model = new MLP([2, ...hidden, d.classes], { activation: $("act").value, seed });
+  opt = $("opt").value === "adam" ? new Adam(model.params(), { lr: +$("lr").value }) : new SGD(model.params(), { lr: +$("lr").value, momentum: 0.9 });
+  step = 0; hist = [];
+  $("legend").innerHTML = Array.from({ length: d.classes }, (_, k) => `<span><i style="background:${COLORS[k]};box-shadow:0 0 6px ${COLORS[k]}"></i>class ${k}</span>`).join("") + `<span>○ held-out test point</span>`;
+  $("gcout").textContent = "";
+  draw();
+}
+
+// ---------- drawing ----------
+const R = 1.6; // plot covers [-R, R] in both axes
+function draw() {
+  const c = $("board"), g = c.getContext("2d"), W = c.width, N = 64;
+  const grid = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) grid.push([-R + (2 * R * (j + 0.5)) / N, R - (2 * R * (i + 0.5)) / N]);
+  const P = model.probabilities(grid);
+  const img = g.createImageData(N, N);
+  P.forEach((p, k) => {
+    let best = 0; p.forEach((v, j) => { if (v > p[best]) best = j; });
+    const conf = (p[best] - 1 / p.length) / (1 - 1 / p.length); // 0 at a tie, 1 when certain
+    const a = 0.12 + 0.38 * conf, base = [7, 11, 31];
+    for (let ch = 0; ch < 3; ch++) img.data[4 * k + ch] = base[ch] * (1 - a) + RGB[best][ch] * a;
+    img.data[4 * k + 3] = 255;
+  });
+  const off = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(N, N) : Object.assign(document.createElement("canvas"), { width: N, height: N });
+  off.getContext("2d").putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(off, 0, 0, W, W);
+  const px = (x) => ((x + R) / (2 * R)) * W, py = (y) => ((R - y) / (2 * R)) * W;
+  g.strokeStyle = "rgba(141,151,196,.15)"; g.lineWidth = 1;
+  for (let v = -1; v <= 1; v++) { g.beginPath(); g.moveTo(px(v), 0); g.lineTo(px(v), W); g.moveTo(0, py(v)); g.lineTo(W, py(v)); g.stroke(); }
+  testD.X.forEach(([x, y], i) => { g.beginPath(); g.arc(px(x), py(y), 4, 0, 7); g.strokeStyle = COLORS[testD.y[i]]; g.lineWidth = 1.2; g.globalAlpha = 0.55; g.stroke(); g.globalAlpha = 1; });
+  d.X.forEach(([x, y], i) => { g.beginPath(); g.arc(px(x), py(y), 4.5, 0, 7); g.fillStyle = COLORS[d.y[i]]; g.shadowColor = COLORS[d.y[i]]; g.shadowBlur = 6; g.fill(); g.shadowBlur = 0; g.strokeStyle = "#070b1f"; g.lineWidth = 1.5; g.stroke(); });
+
+  const last = hist.at(-1);
+  $("s-step").textContent = step;
+  $("s-loss").textContent = last ? last.loss.toFixed(3) : "–";
+  $("s-acc").textContent = last ? (last.acc * 100).toFixed(1) + "%" : "–";
+  const pred = model.predict(testD.X), tacc = pred.filter((p, i) => p === testD.y[i]).length / pred.length;
+  if (last) last.test = tacc;
+  $("s-test").textContent = `Held-out accuracy on ${testD.X.length} fresh points (hollow): ${(tacc * 100).toFixed(1)}%`;
+  drawCurve();
+  drawHeat();
+}
+
+function drawCurve() {
+  // Two panels on one shared step axis, so each measure keeps its own honest scale.
+  const W = 420, PH = 100, m = { l: 44, r: 14, t: 28 }, H = 2 * PH + 44;
+  if (hist.length < 2) { $("curve").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--mute)">press Train</text></svg>`; return; }
+  const n = hist.length, maxL = Math.max(...hist.map((h) => h.loss)) * 1.05;
+  const X = (i) => m.l + (i / (n - 1)) * (W - m.l - m.r);
+  const panel = (top, key, max, ticks, fmt, color, title) => {
+    const Y = (v) => top + PH - (v / max) * (PH - m.t);
+    let s = `<text x="${m.l}" y="${top + 11}" fill="var(--ink)">${title}: ${fmt(hist.at(-1)[key])}</text>`;
+    for (const v of ticks) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1c2450"/><text x="${m.l - 5}" y="${Y(v) + 4}" text-anchor="end" fill="var(--mute)">${fmt(v)}</text>`;
+    s += `<path d="${hist.map((h, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(h[key]).toFixed(1)}`).join("")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+    return s;
+  };
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Training loss and training accuracy by step, in two panels">`;
+  s += panel(0, "loss", maxL, [0, maxL / 2, maxL], (v) => (v > 0 && v < 0.001 ? v.toExponential(1) : v.toFixed(v < 0.1 ? 3 : 2)), "var(--c1)", "Loss");
+  s += panel(PH + 18, "acc", 1, [0, 0.5, 1], (v) => `${(v * 100).toFixed(0)}%`, "var(--c0)", "Train accuracy");
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" fill="var(--mute)">step ${hist[0].step}–${hist.at(-1).step}</text></svg>`;
+  $("curve").innerHTML = s;
+}
+
+function drawHeat() {
+  $("heat").innerHTML = model.layers.map((l, i) => {
+    const max = Math.max(...l.W.data.map(Math.abs)) || 1, cs = Math.max(4, Math.min(14, Math.floor(260 / l.W.cols)));
+    let cells = "";
+    for (let r = 0; r < l.W.rows; r++) for (let c = 0; c < l.W.cols; c++) {
+      const v = l.W.get(r, c) / max, col = v >= 0 ? "47,211,255" : "255,79,216";
+      cells += `<rect x="${c * cs}" y="${r * cs}" width="${cs - 1}" height="${cs - 1}" fill="rgba(${col},${(0.1 + 0.9 * Math.abs(v)).toFixed(2)})"><title>W${i + 1}[${r},${c}] = ${l.W.get(r, c).toFixed(3)}</title></rect>`;
+    }
+    return `<figure><figcaption>Layer ${i + 1}: ${l.W.rows} → ${l.W.cols} (max |w| ${max.toFixed(2)})</figcaption><svg viewBox="0 0 ${l.W.cols * cs} ${l.W.rows * cs}" style="max-width:${l.W.cols * cs}px">${cells}</svg></figure>`;
+  }).join("");
+}
+
+// ---------- training loop ----------
+function train(k) {
+  for (let i = 0; i < k; i++) {
+    const s = trainStep(model, opt, X, d.y, { l2Lambda: +$("l2").value });
+    step++;
+    if (step % 2 === 0 || hist.length === 0) hist.push({ step, loss: s.loss, acc: s.accuracy });
+    if (hist.length > 400) hist = hist.filter((_, j) => j % 2 === 0);
+  }
+}
+function loop() {
+  if (!playing) return;
+  train(5);
+  draw();
+  requestAnimationFrame(loop);
+}
+$("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "❚❚ Pause" : "▶ Train"; if (playing) loop(); });
+$("stepb").addEventListener("click", () => { train(1); draw(); });
+$("reset").addEventListener("click", reset);
+for (const id of ["data", "noise", "arch", "act", "opt", "lr", "seed"]) $(id).addEventListener("change", () => { const was = playing; playing = false; reset(); if (was) { playing = true; loop(); } });
+$("lr").addEventListener("change", () => { opt.lr = +$("lr").value; });
+
+$("gc").addEventListener("click", () => {
+  const sub = Tensor.from(d.X.slice(0, 40)), ys = d.y.slice(0, 40), lam = +$("l2").value;
+  const f = () => softmaxCrossEntropy(model.forward(sub), ys).data[0] + (lam ? l2(model.weights(), lam).data[0] : 0);
+  let loss = softmaxCrossEntropy(model.forward(sub), ys);
+  if (lam) { const r = l2(model.weights(), lam); const s = new Tensor(1, 1, Float64Array.of(loss.data[0] + r.data[0]), [loss, r], null, "add"); s.back = () => { loss.ensureGrad()[0] += s.grad[0]; r.ensureGrad()[0] += s.grad[0]; }; loss = s; }
+  loss.backward();
+  // A ReLU input sitting within h of zero makes the central difference straddle the kink.
+  // Such entries are re-measured with a 100× smaller step; the count is reported, not hidden.
+  const rel = (a, b) => Math.abs(a - b) / Math.max(1e-6, Math.abs(a) + Math.abs(b));
+  const one = (p, i, h) => { const o = p.data[i]; p.data[i] = o + h; const a = f(); p.data[i] = o - h; const b = f(); p.data[i] = o; return (a - b) / (2 * h); };
+  let worst = 0, count = 0, retried = 0;
+  for (const p of model.params()) {
+    const num = numericalGrad(f, p), an = p.grad.slice();
+    num.forEach((v, i) => {
+      let e = rel(v, an[i]);
+      if (e >= 1e-5) { retried++; e = rel(one(p, i, 1e-7), an[i]); }
+      worst = Math.max(worst, e); count++;
+    });
+  }
+  const ok = worst < 1e-4;
+  $("gcout").innerHTML = `<span class="${ok ? "ok" : "bad"}">${ok ? "✓ passed" : "✗ check this"}</span>: ${count.toLocaleString()} parameters, worst relative error ${worst.toExponential(2)}.` +
+    (retried ? ` ${retried} ${retried === 1 ? "entry was" : "entries were"} re-measured with a smaller step because a ReLU input sat right at its kink.` : "") +
+    ` Gradients under 10⁻⁶ are compared absolutely, since finite differences can't resolve them.`;
+});
+reset();
+</script>
+</body>
+</html>
