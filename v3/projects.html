@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All projects · Madhav Sharma</title>
+<meta name="description" content="Every project by Madhav Sharma: live security and engineering apps, resume projects and planned builds, filterable by skill and status.">
+<meta name="theme-color" content="#030706">
+<link rel="icon" href="../favicon.svg">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+<link rel="stylesheet" href="v3.css">
+</head>
+<body data-page="index">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top sub" id="top">
+  <a class="logo" href="./">MADHAV<sup>©</sup></a>
+  <nav class="subnav" aria-label="Site"><a href="./">Home</a><a href="projects.html">All projects</a><a href="./#connects">Connects</a></nav>
+  <div class="tops">
+    <button class="tb" id="theme" type="button" aria-label="Switch light or dark" title="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+    <button class="tb" id="motion" type="button" aria-pressed="true" title="Motion on or off">Motion</button>
+  </div>
+</header>
+<main id="main">
+  <section class="sec px-head">
+    <p class="lbl">( Index )</p>
+    <h1 class="px-h">All projects <sup>[ <span id="total"></span> ]</sup></h1>
+    <p class="dim">Live apps run in your browser. Resume projects and planned builds are marked as such.</p>
+    <div class="filters">
+      <div class="seg" id="fP" role="radiogroup" aria-label="Skill"></div>
+      <div class="seg" id="fS" role="radiogroup" aria-label="Status"></div>
+      <label class="find"><span class="sr">Search projects</span><input id="fQ" type="search" placeholder="Search, e.g. TLS or Raft" autocomplete="off"></label>
+    </div>
+    <p class="count" aria-live="polite">Showing <b id="shown"></b></p>
+  </section>
+  <section class="sec px-body">
+    <ol class="pgrid" id="grid"></ol>
+    <p class="empty" id="empty" hidden>No project matches. <button type="button" class="linkish" id="reset">Clear filters</button></p>
+  </section>
+</main>
+<footer class="foot">
+  <p class="copy"><span>© 2026 Madhav Sharma</span><span class="clock"><span class="dot" aria-hidden="true"></span> Delhi · <span id="clock">IST</span></span><a class="ghLink" target="_blank" rel="noopener">GitHub ↗</a><a href="./">Back to the portfolio ↑</a></p>
+</footer>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <p class="lbl">Codex</p>
+    <h3 id="sheetT"></h3>
+    <p><b>Simply:</b> <span id="sheetKid"></span></p>
+    <p class="dim"><b>For engineers:</b> <span id="sheetPro"></span></p>
+  </div>
+</div>
+<script type="module" src="sub.js"></script>
+</body>
+</html>
