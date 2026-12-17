@@ -276,6 +276,23 @@ footer i{color:var(--gold2)}
 .pstay{min-height:24px;margin:10px 0 0;font-style:italic}
 .pbtn:focus-visible{outline:3px solid var(--pt);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.portal::before,.ring i,.ring b,.pbtn,.ask{animation:none!important}}
+
+/* 2027 series */
+.series{background:linear-gradient(180deg,var(--night),var(--night2))}
+.ser{list-style:none;margin:0;padding:0 0 0 34px;display:grid;gap:18px;position:relative}
+.ser::before{content:"";position:absolute;left:12px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--gold2),var(--gold) 40%,rgba(214,168,74,.15))}
+.ser li{position:relative;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;padding:20px 22px;border-radius:6px;background:radial-gradient(120% 90% at 20% 10%,#f7ecd0,var(--parch) 45%,var(--parch2));color:var(--ink);box-shadow:0 18px 40px -18px #000}
+.ser li::before{content:"✦";position:absolute;left:-31px;top:20px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--night);border:1px solid var(--gold);color:var(--gold2);font-size:12px}
+.ser li.now::before{background:var(--gold2);color:#22140a;box-shadow:0 0 16px var(--gold2)}
+.ser li.later{opacity:.82}
+@media(max-width:620px){.ser li{grid-template-columns:minmax(0,1fr);gap:6px}}
+.ser .st{font:700 14px Cinzel,serif;color:var(--ember)}
+.ser .st span{display:block;font:italic 400 15px "EB Garamond",serif;color:var(--inkm)}
+.ser h3{color:var(--ink);margin-bottom:4px}
+.ser p{margin:0;color:var(--inkm);font-size:17px}
+.ser .pb{height:8px;border-radius:99px;background:rgba(90,64,36,.18);margin-top:10px;overflow:hidden}
+.ser .pb i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#8e2a22,#d6a84a)}
+
 </style>
 </head>
 <body>
@@ -306,7 +323,7 @@ footer i{color:var(--gold2)}
 <nav><div class="wrap">
   <a class="logo" href="#top"><svg aria-hidden="true"><use href="#crest"/></svg><span>Madhav Sharma</span></a>
   <div class="links">
-    <a href="#work">Enchanted reels</a><a href="#feed">Pages</a><a href="#masterworks">Master works</a><a href="#services">Disciplines</a><a href="#craft">The craft</a><a href="#process">The ritual</a>
+    <a href="#work">Enchanted reels</a><a href="#feed">Pages</a><a href="#masterworks">Master works</a><a href="#series">2027</a><a href="#services">Disciplines</a><a href="#craft">The craft</a><a href="#process">The ritual</a>
   </div>
   <a class="btn" href="#contact">Send word</a>
 </div></nav>
@@ -400,6 +417,14 @@ footer i{color:var(--gold2)}
   </div>
   <div class="tomes" id="tomes"></div>
   <div class="vfoot"><a class="btn" href="../apps/">Open the full collection</a><span class="note">Sample data in every app is synthetic.</span></div>
+</div></section>
+
+<section class="band series" id="series"><div class="wrap">
+  <svg class="orn"><use href="#flour"/></svg>
+  <h2>The 2027 series</h2>
+  <p class="lede">The chapters still being written, in order. Each project is forged one milestone at a time, with a written spec and tests before the code.</p>
+  <ol class="ser" id="ser"></ol>
+  <p class="note" style="margin-top:16px">Dates are targets. This list is updated as each milestone is merged. Code: <a href="https://github.com/CodeShastri0022" style="color:var(--gold2)">github.com/CodeShastri0022</a></p>
 </div></section>
 
 <section class="band" id="services"><div class="wrap">
@@ -558,6 +583,16 @@ const tomes=[
 ];
 $('tomes').innerHTML=tomes.map(([k,c,d,t,p,u])=>`<a class="tome" style="--c:${c}" href="${A+u}"><svg viewBox="0 0 40 40" aria-hidden="true">${sig[k]}</svg><small>${d}</small><h3>${t}</h3><p>${p}</p><span class="go">Open the app ✦</span></a>`).join('');
 
+/* 2027 series */
+const series=[
+ ['Shipped','Dec 2026','kv-engine · M1','Redis-protocol server core in C++20: RESP parser, epoll event loop and the first commands, with sanitizer-tested suites.',100],
+ ['Current focus','Target: 31 Dec 2026','kv-engine · M2','My own open-addressing hash table with tombstones and rehashing, replacing the standard map behind the keyspace.',0],
+ ['Next','Target: Jan 2027','kv-engine · M3','Key expiry with the EX and PX options, built against a written spec and 18 tests.',0],
+ ['Next','Target: Feb 2027','orderbook · O1','A limit order book and matching engine in C++20 with price-time priority, checked against a reference model on 100,000 random operations.',0],
+ ['Planned','Later in 2027','kv-engine M4 and M5 · orderbook O2','The next milestones, each specified once the previous one is merged.',0]
+];
+$('ser').innerHTML=series.map(([st,d,t,p,w])=>`<li class="${st==='Current focus'?'now':st==='Planned'?'later':''}"><div class="st">${st}<span>${d}</span></div><div><h3>${t}</h3><p>${p}</p>${w?`<div class="pb"><i style="--w:${w}%"></i></div>`:''}</div></li>`).join('');
+
 /* disciplines */
 const ink='#2a1a0c',gd='#a8782a',em='#8e2a22';
 const ico={
@@ -633,7 +668,7 @@ $('whys').innerHTML=whys.map(([b,h,p])=>`<article><b>${b}</b><h3>${h}</h3><p>${p
 const pr=$('prog');addEventListener('scroll',()=>{const h=document.documentElement;pr.style.setProperty('--sp',(h.scrollTop/(h.scrollHeight-h.clientHeight)).toFixed(3))},{passive:true});
 if(!still&&'IntersectionObserver' in window){
   document.documentElement.classList.add('js');
-  const els=document.querySelectorAll('section h2, .lede, .svc, .reel, .post, .step, .whys article, .tome, .skills div, .portal, .anat, .tat, .letter');
+  const els=document.querySelectorAll('section h2, .lede, .svc, .reel, .post, .step, .whys article, .tome, .ser li, .skills div, .portal, .anat, .tat, .letter');
   els.forEach(e=>e.classList.add('rv'));
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
   els.forEach(e=>io.observe(e));
