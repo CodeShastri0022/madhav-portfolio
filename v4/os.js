@@ -199,7 +199,7 @@ RENDER.about = { draw(el) {
       <button type="button" class="btn ghost" data-app="terminal">Open the terminal</button>
       <a class="btn ghost" href="${esc(PROFILE.github)}" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
-    <p class="fine">Every fact here is from my resume. ${esc(SOURCES.missing)}: phone and email are kept off the site; my resume is available on request.</p>
+    <p class="fine">Every fact here is from my resume. Phone and email are kept off the site; my resume is available on request.</p>
   </div>`;
 } };
 
