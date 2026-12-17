@@ -34,7 +34,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 5px;
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-width: 0; min-height: 44px; }
 .mono { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font: 700 14px var(--mono);
   color: #022; background: linear-gradient(135deg, var(--e3), var(--e1)); box-shadow: 0 0 18px rgba(52, 211, 153, .45); flex: none; }
-.brand-t .dim { display: none; }
+
 .brand-t { font: 600 15px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topnav { display: none; }
 .tools { margin-left: auto; display: flex; gap: 6px; flex: none; }
@@ -242,7 +242,7 @@ body.still *, body.still *::before, body.still *::after { animation: none !impor
 @media (min-width: 768px) {
   body { padding-bottom: 0; }
   .dock { display: none; }
-  .brand-t .dim { display: inline; }
+
   .hero { padding: 72px 28px 28px; }
   .proof { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sec { padding: 72px 28px 16px; }

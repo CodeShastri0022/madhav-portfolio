@@ -15,7 +15,6 @@ export const SOURCES = {
 
 export const PROFILE = {
   name: "Madhav Sharma",
-  handle: "Madish",
   roles: ["Associate Security Analyst", "Graduate Engineer Trainee", "Software Engineer"],
   place: "Delhi, India",
   degree: "B.Tech Computer Science and Engineering, GGSIPU, class of 2027",
