@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network security projects · Madhav Sharma</title>
+<meta name="description" content="A project showcase for network security and systems engineering work: a PCAP threat-detection tool, a log-based detection engine, a C++ key-value server and an order-matching engine, with MITRE ATT&CK coverage, test counts, design decisions and stated limitations.">
+<link rel="canonical" href="https://codeshastri0022.github.io/madhav-portfolio/security/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#fff,#071a16);--ink:light-dark(#0d1f1b,#e9f4ef);--mute:light-dark(#4d615b,#a9c2b9);--line:light-dark(#d7e4df,#1d3a33);--card:light-dark(#f3f8f5,#0c2621)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}h3{font-size:22px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px}
+pre,.scroll{overflow-x:auto}code{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+nav{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;border-bottom:1px solid #0a5a4d}
+nav .wrap{display:flex;gap:18px;align-items:center;padding:10px max(5vw,16px);max-width:none}
+nav b{font:700 18px "Inter Tight",sans-serif;margin-right:auto}
+nav a{text-decoration:none;color:var(--lime);padding:10px 0;white-space:nowrap}
+@media(max-width:640px){nav .links{display:none}}
+.hero{background:var(--g);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:880px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero .lede{color:#cfe6dc;margin-top:16px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--lime);color:#00332b;font-weight:600;text-decoration:none}
+.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #2f7a6b}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.pipe{width:100%;height:auto;display:block}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:1px solid #2f7a6b;margin-top:34px}
+.figs div{padding:16px 14px 0 0}
+.figs b{display:block;font:700 clamp(36px,5vw,52px)/1 "Inter Tight",sans-serif;color:var(--lime)}
+.figs span{color:#cfe6dc;font-size:14px}
+.projects{display:grid;gap:22px}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:26px;border-radius:16px;background:var(--card)}
+@media(max-width:880px){.proj{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--g);color:var(--lime);margin:0 6px 8px 0}
+.tag.w{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.proj ul{margin:8px 0 0;padding-left:18px}
+.proj li{margin-bottom:6px}
+.term{background:#06231d;color:#d9efe6;border-radius:12px;padding:14px 16px;font-size:13px}
+.term .h{color:var(--coral);font-weight:600}
+.term .d{color:#8fb8aa}
+.status{font-size:14px;color:var(--mute);margin-top:12px}
+.att{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) minmax(0,150px);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,90px) minmax(0,1fr)}.row em{grid-column:2}}
+.row code{font-weight:600;color:var(--coral)}
+.row em{font-style:normal;font-size:14px;color:var(--mute)}
+.alt{background:var(--card)}
+.prac{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
+.prac h3{font-size:19px;margin-bottom:6px}
+.prac p{color:var(--mute);font-size:15px}
+.lim{border-left:4px solid var(--coral);padding:4px 0 4px 16px}
+.prof{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.prof a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;background:var(--g);color:#fff;text-decoration:none;font-weight:600}
+footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Madhav Sharma</b><span class="links"><a href="#projects">Projects</a> · <a href="#attack">ATT&amp;CK coverage</a> · <a href="#practice">Engineering</a> · <a href="#profiles">Profiles</a></span><a href="../">← Portfolio</a></div></nav>
+
+<header class="hero band"><div class="wrap">
+  <div>
+    <h1>Detection engineering and systems work, built to be read</h1>
+    <p class="lede">Four projects across network security and low-level systems: a PCAP threat detector, a rule-based log detection engine, a C++ key-value server and an order-matching engine. Every alert explains itself, every detection maps to MITRE ATT&amp;CK, and every limitation is written down.</p>
+    <div class="btns"><a class="btn" href="#projects">See the projects</a><a class="btn o" href="../apps/">Try the apps</a><a class="btn o" href="https://github.com/CodeShastri0022">GitHub profile</a></div>
+  </div>
+  <svg class="pipe" viewBox="0 0 560 330" role="img" aria-label="Pipeline: packet captures and server logs are parsed into flows and events, run through detectors and rules, and produce alerts mapped to ATT&CK">
+    <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#0a5a4d"/><stop offset="1" stop-color="#0e6b5b"/></linearGradient></defs>
+    <g font-family="Inter,sans-serif" font-size="13" fill="#e6f5c8">
+      <rect x="8" y="40" width="120" height="70" rx="12" fill="url(#gl)"/><text x="68" y="70" text-anchor="middle" font-weight="600">PCAP / PCAPNG</text><text x="68" y="90" text-anchor="middle" fill="#a9d4c4">packets</text>
+      <rect x="8" y="200" width="120" height="70" rx="12" fill="url(#gl)"/><text x="68" y="230" text-anchor="middle" font-weight="600">auth.log, access.log</text><text x="68" y="250" text-anchor="middle" fill="#a9d4c4">server logs</text>
+      <rect x="200" y="40" width="130" height="70" rx="12" fill="#0d3b33" stroke="#2f7a6b"/><text x="265" y="70" text-anchor="middle" font-weight="600">Flow table</text><text x="265" y="90" text-anchor="middle" fill="#a9d4c4">bidirectional flows</text>
+      <rect x="200" y="200" width="130" height="70" rx="12" fill="#0d3b33" stroke="#2f7a6b"/><text x="265" y="230" text-anchor="middle" font-weight="600">Event stream</text><text x="265" y="250" text-anchor="middle" fill="#a9d4c4">normalised fields</text>
+      <rect x="390" y="20" width="162" height="110" rx="12" fill="#0d3b33" stroke="#e6f5c8"/><text x="471" y="46" text-anchor="middle" font-weight="600">3 detectors</text><text x="471" y="70" text-anchor="middle" fill="#a9d4c4">port scan</text><text x="471" y="90" text-anchor="middle" fill="#a9d4c4">DNS tunnelling</text><text x="471" y="110" text-anchor="middle" fill="#a9d4c4">C2 beaconing</text>
+      <rect x="390" y="180" width="162" height="110" rx="12" fill="#0d3b33" stroke="#e6f5c8"/><text x="471" y="206" text-anchor="middle" font-weight="600">11 YAML rules</text><text x="471" y="230" text-anchor="middle" fill="#a9d4c4">match</text><text x="471" y="250" text-anchor="middle" fill="#a9d4c4">threshold (window)</text><text x="471" y="270" text-anchor="middle" fill="#a9d4c4">sequence</text>
+    </g>
+    <g stroke="#e6f5c8" stroke-width="2" fill="none"><path d="M128 75H200M128 235H200M330 75H390M330 235H390"/></g>
+    <g fill="#e6f5c8"><path d="M200 75l-8-5v10zM200 235l-8-5v10zM390 75l-8-5v10zM390 235l-8-5v10z"/></g>
+    <rect x="300" y="138" width="200" height="34" rx="17" fill="#ff6f59"/><text x="400" y="160" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="600" fill="#2a0a05">Alert + evidence + ATT&amp;CK ID</text>
+  </svg>
+</div>
+<div class="wrap"><div class="figs">
+  <div><b>4</b><span>projects, two security and two systems</span></div>
+  <div><b>134</b><span>automated tests in the two security tools (51 + 83)</span></div>
+  <div><b>14</b><span>detections, each mapped to an ATT&amp;CK technique</span></div>
+  <div><b>3</b><span>Python versions in CI, plus a container check</span></div>
+</div></div></header>
+
+<section class="band" id="projects"><div class="wrap">
+  <h2>The projects</h2>
+  <p class="lede">Each one states its problem, its scope and what it does not do yet. Sample outputs are from the synthetic data in each repository.</p>
+  <div class="projects" id="pl"></div>
+</div></section>
+
+<section class="band alt" id="attack"><div class="wrap">
+  <h2>What gets detected, by ATT&amp;CK technique</h2>
+  <p class="lede">Detections from both security tools, grouped by the technique they map to.</p>
+  <div class="att" id="att"></div>
+</div></section>
+
+<section class="band" id="practice"><div class="wrap">
+  <h2>How they are engineered</h2>
+  <div class="prac" id="pr"></div>
+  <div class="lim" style="margin-top:30px">
+    <h3 style="font-size:19px;margin-bottom:6px">Stated limitations</h3>
+    <p>Both security tools are early releases (v0.1.0). Detectors and rules are validated against synthetic captures and logs plus their test suites, not yet against large real-world datasets. Thresholds are heuristic and will produce false positives on busy networks; slow scans, heavily jittered beacons and low-and-slow exfiltration can evade them. Each README lists these in full.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="profiles"><div class="wrap">
+  <h2>Where to find the work</h2>
+  <p>Code, problem solving and contest practice, in one place.</p>
+  <div class="prof">
+    <a href="https://github.com/CodeShastri0022">GitHub · CodeShastri0022</a>
+    <a href="https://leetcode.com/u/madhavsharmateched5000/">LeetCode</a>
+    <a href="https://codeforces.com/profile/CODingchupis">Codeforces</a>
+    <a href="../">Portfolio</a>
+  </div>
+  <p class="status">The four repositories are currently private. Built with AI assistance, as each README notes; the design, review and extensions are the author's.</p>
+</div></section>
+
+<footer>Madhav Sharma · Network security and systems engineering</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=[
+ {n:'netflow-inspector',t:['Python','Scapy','PCAP','MITRE ATT&CK','Pyodide web app'],
+  d:'Offline traffic analysis for packet captures. Reads PCAP and PCAPNG, rebuilds bidirectional TCP, UDP and ICMP flows, reports top talkers and services, and runs three behavioural detectors whose reasoning is spelled out in every alert.',
+  b:['Single-pass analyser over a typed packet stream; each detector is under 150 lines','Thresholds in a validated TOML file; unknown keys fail loudly','Untrusted input bounded: 2 GiB size cap, per-packet failures contained','<code>--fail-on high</code> turns it into a CI gate for test environments','Runs in the browser through Pyodide with a standard-library PCAP reader'],
+  term:'<span class="d">$ netflow-inspector analyze samples/mixed.pcap</span>\nAlerts (3)\n  <span class="h">HIGH</span>  Periodic beaconing [T1071]\n        10.20.0.42 → 192.0.2.200:8443 every 30.0s (jitter 1.8%)\n  <span class="h">HIGH</span>  Vertical port scan [T1046]\n        203.0.113.66 → 100 ports on 198.51.100.10 in 60s\n  <span class="h">HIGH</span>  Possible DNS tunnelling [T1071.004]\n        35 unique subdomains, mean entropy 4.64 bits/char',
+  s:'51 tests · CI on Python 3.11, 3.12, 3.13 · v0.1.0'},
+ {n:'logsentry',t:['Python','YAML rules','Linux auth logs','Nginx','Hardened Docker'],
+  d:'Rule-based detection for Linux authentication and web access logs. Parsers normalise every line into one event shape; a small rule language expresses single matches, sliding-window thresholds and ordered sequences such as many failed logins followed by a success.',
+  b:['Rules are data: <code>yaml.safe_load</code> plus a strict schema; bad regexes and invalid ATT&CK IDs fail at load','Exact O(n) two-pointer windows per group; bounded deques for sequences','Grouped alerts: 500 probes from one IP become one alert with evidence lines','Container runs as UID 10001, read-only, no capabilities, no network','Each rule lists its known false positives'],
+  term:'<span class="d">$ logsentry scan --auth samples/auth.log --nginx samples/access.log</span>\nScanned 483 events with 11 rules: 11 alert(s)\n\n<span class="h">CRITICAL</span> SSH login succeeded after repeated failures\n  [T1110, T1078]  src_ip=203.0.113.50\n  74 failures, then <span class="h">Accepted password for root</span>\n  2026-03-09 11:00:01 → 11:01:48',
+  s:'83 tests · CI builds the image and checks 11 alerts via Compose · v0.1.0'},
+ {n:'kv-engine',t:['C++20','epoll','RESP2','CMake','WebAssembly playground'],
+  d:'A key-value server that speaks the Redis wire protocol, built milestone by milestone to prove event loops, non-blocking I/O, protocol parsing and storage engine design.',
+  b:['Milestone 1 merged: RESP2 parser, epoll server and core commands','Milestone 2 (hash table) has its specification and acceptance tests in place','Later milestones: key expiry, persistence, benchmarks','Browser playground compiled to WebAssembly'],
+  term:'<span class="d">$ redis-cli -p 6380</span>\n127.0.0.1:6380&gt; SET session:42 active\nOK\n127.0.0.1:6380&gt; GET session:42\n"active"',
+  s:'Milestone 1 of 5 complete · in active development'},
+ {n:'orderbook',t:['C++','Matching engine','Lock-free queues','Latency'],
+  d:'A price-time priority matching engine with latency measurement. The specification, order types, a reference model and acceptance tests are written; the implementation is the next stage.',
+  b:['Reference model to check the engine against randomised order streams','Acceptance tests and CI already in the repository','Planned: lock-free ingress queue and latency histograms'],
+  term:'',
+  s:'Specification stage · implementation planned from early 2027'}
+];
+const esc=s=>s.replace(/&(?![a-z#0-9]+;)/g,'&amp;');
+$('pl').innerHTML=P.map(p=>`<article class="proj"><div><h3>${p.n}</h3><div style="margin:12px 0 4px">${p.t.map((x,i)=>`<span class="tag${i?' w':''}">${esc(x)}</span>`).join('')}</div><p>${p.d}</p><ul>${p.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="status">${p.s}</p></div><div>${p.term?`<pre class="term"><code>${p.term}</code></pre>`:`<div class="term" style="height:100%;display:grid;place-items:center;text-align:center;font-size:15px">Implementation not started yet.<br>Spec and tests are in the repo.</div>`}</div></article>`).join('');
+const A=[
+ ['T1046','Network service discovery: vertical and horizontal port scans','netflow-inspector'],
+ ['T1071','Application-layer protocol: periodic C2 beaconing','netflow-inspector'],
+ ['T1071.004','DNS: tunnelling by entropy and label length','netflow-inspector'],
+ ['T1110','Brute force, then a successful login','logsentry'],
+ ['T1110.001','Password guessing from one source','logsentry'],
+ ['T1110.003','Password spraying across user names','logsentry'],
+ ['T1078','Valid accounts, including root over SSH','logsentry'],
+ ['T1548.003','Sudo abuse: root shells and repeated failures','logsentry'],
+ ['T1059.004','Unix shell started as root','logsentry'],
+ ['T1190','Exploit public-facing app: SQLi, XSS, JNDI, path traversal','logsentry'],
+ ['T1595.002','Vulnerability scanners by user agent','logsentry'],
+ ['T1595.003','Content discovery and sensitive-file probes','logsentry'],
+ ['T1552.001','Credentials in files: .env, .git, backups','logsentry'],
+ ['T1083','File and directory discovery via traversal','logsentry']
+];
+$('att').innerHTML=A.map(([c,d,t])=>`<div class="row"><code>${c}</code><span>${d}</span><em>${t}</em></div>`).join('');
+const R=[
+ ['Explainable by default','Every alert carries the numbers that triggered it and the evidence lines behind it, so an analyst can check it in seconds.'],
+ ['Hostile input assumed','Captures and logs are attacker-controlled: size limits, contained parse failures, safe YAML loading and a sandboxed container.'],
+ ['Tested at the edges','Unit tests cover threshold edges and the false positives each detector must avoid; integration tests drive the CLI end to end.'],
+ ['Configurable, not magic','Thresholds live in validated config files; rules are short YAML with rationale. Nothing is hidden in code.'],
+ ['Fits a pipeline','Text, JSON and JSON Lines output and severity-based exit codes, so either tool can gate CI or feed a SIEM.'],
+ ['Honest scope','Each README states what is out of scope and how the detectors can be evaded, instead of claiming coverage they do not have.']
+];
+$('pr').innerHTML=R.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+}
+</script>
+</body>
+</html>
