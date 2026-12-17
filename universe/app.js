@@ -1,5 +1,5 @@
 // Universe portfolio: renders everything from data.js. No libraries, no network calls.
-import { PROFILE, PROOF, PILLARS, TIMELINE, WORK, CODEX, SOURCES } from "./data.js";
+import { PROFILE, FLOATS, PROOF, PILLARS, TIMELINE, WORK, CODEX, SOURCES } from "./data.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -34,6 +34,11 @@ function applyMotion() {
 let heroGen = 0;
 function hero() {
   $("#summary").innerHTML = rich(PROFILE.summary);
+  $("#floats").innerHTML = FLOATS.map((f, i) => `<li class="float f${i + 1}"><span>${esc(f.k)}</span><b>${esc(f.v)}</b></li>`).join("");
+  const img = $("#portrait img");
+  const noPhoto = () => $("#portrait").classList.add("nophoto");
+  img.addEventListener("error", noPhoto);
+  if (img.complete && !img.naturalWidth) noPhoto();
   $("#proof").innerHTML = PROOF.map((p) => `<li><b>${esc(p.value)}</b><span>${esc(p.label)}</span>${tag(p.src)}</li>`).join("");
   const el = $("#roles");
   if (!motionOn) { el.textContent = PROFILE.roles.join(" · "); return; }

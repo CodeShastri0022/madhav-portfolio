@@ -45,7 +45,7 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 5px;
 #kidMode[aria-pressed="true"] { background: rgba(252, 211, 77, .12); border-color: var(--gold); color: var(--gold); }
 
 /* hero */
-.hero { padding: 36px 18px 18px; max-width: 1180px; margin: 0 auto; }
+.hero { padding: 14px 18px 18px; max-width: 1180px; margin: 0 auto; }
 .kicker { display: flex; gap: 10px; align-items: flex-start; font: 12.5px/1.5 var(--mono); color: var(--e3); margin: 0 0 18px; }
 .pulse { flex: none; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: var(--e2); box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); animation: ping 2.2s var(--ease) infinite; }
 @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
@@ -70,6 +70,36 @@ h1 .n2 { display: block; background: linear-gradient(90deg, var(--e3), var(--e1)
 .btn.pri { background: linear-gradient(135deg, var(--e2), var(--e1)); color: #021; border: 0; box-shadow: 0 10px 30px rgba(16, 185, 129, .3); }
 .btn:active { transform: scale(.97); }
 .hint { font-size: 13px; color: var(--mute); margin: 16px 0 0; }
+
+/* portrait with overlapping layers: badges sit on the lower half only, so the face stays clear */
+.hero-grid { display: grid; gap: 0; }
+.portrait { position: relative; margin: 0 auto; width: min(100%, 440px); aspect-ratio: 900 / 928; isolation: isolate; }
+.portrait::before { content: ""; position: absolute; inset: 8% -6% -4%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(16, 185, 129, .45), rgba(16, 185, 129, 0)); filter: blur(10px); }
+.portrait picture, .portrait img { display: block; width: 100%; height: 100%; }
+.portrait img { object-fit: cover; object-position: 50% 20%; border-radius: 28px 28px 0 0;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%);
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, .25); }
+.portrait::after { content: ""; position: absolute; inset: 0; border-radius: 28px 28px 0 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(110, 231, 183, .22), transparent 30%), linear-gradient(transparent 55%, rgba(3, 7, 6, .55));
+  -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
+.portrait.nophoto { aspect-ratio: 900 / 600; border: 1px dashed var(--line); border-radius: 28px; display: grid; place-items: center; }
+.portrait.nophoto picture { display: none; }
+.portrait.nophoto::after { content: "MS"; display: grid; place-items: center; font: 700 64px var(--mono); color: var(--e2); background: none; }
+.floats { list-style: none; margin: 0; padding: 0; }
+.float { position: absolute; z-index: 3; padding: 8px 12px; border-radius: 14px; background: rgba(4, 14, 11, .78); border: 1px solid rgba(110, 231, 183, .35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 12px 30px rgba(0, 0, 0, .45); max-width: 46%; }
+.float span { display: block; font: 600 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--e2); }
+.float b { display: block; font: 600 13.5px/1.25 var(--sans); }
+.float.f1 { left: 0; top: 50%; }
+.float.f2 { right: 0; top: 62%; }
+.float.f3 { display: none; }
+.hero-copy { position: relative; z-index: 4; margin-top: -16%; }
+.hero-copy .kicker { margin-bottom: 10px; }
+body.still .float { animation: none; }
+.float { animation: bob 6s var(--ease) infinite alternate; }
+.float.f2 { animation-delay: -2s; } .float.f3 { animation-delay: -4s; }
+@keyframes bob { to { transform: translateY(-6px); } }
 
 /* glowing terms */
 .term { font: inherit; background: none; border: 0; padding: 0 1px; margin: 0; cursor: pointer; color: var(--e3);
@@ -233,6 +263,18 @@ body.still *, body.still *::before, body.still *::after { animation: none !impor
   .sheet { align-items: center; }
   .sheet-card { border-radius: 20px; }
   #timeline .chips { top: 70px; }
+}
+@media (min-width: 1024px) {
+  .hero { padding-top: 40px; }
+  .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; }
+  .portrait { order: 2; width: 100%; max-width: 520px; justify-self: end; }
+  .hero-copy { order: 1; margin-top: 0; padding-bottom: 56px; }
+  /* the surname slides over the portrait's left edge, below the face */
+  .hero-copy h1 { font-size: clamp(96px, 10vw, 150px); margin-right: -32%; position: relative; z-index: 5; }
+  .hero-copy h1 .n2 { margin-left: 1.55em; width: max-content; text-shadow: 0 10px 40px rgba(3, 7, 6, .7); }
+  .float.f1 { left: -6%; top: 54%; } .float.f2 { right: -4%; top: 66%; }
+  .float.f3 { display: block; left: 8%; top: 80%; }
+  .proof { position: relative; z-index: 6; margin-top: -28px; }
 }
 @media (min-width: 1100px) {
   .topnav { display: flex; gap: 4px; margin-left: 18px; }

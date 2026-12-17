@@ -8,6 +8,7 @@ A phone-first personal portfolio. Every fact about me comes from my resume; ever
 
 | # | Section | What it does |
 |---|---------|--------------|
+| — | Hero | Portrait with the surname and three resume badges overlapping its lower half; the face is never covered. On phones the copy overlaps the photo's faded bottom edge. |
 | 01 | Pillars | Six numbered capability pillars (offence, defence, software, cloud/data/ML, leadership, creative). Tap to open each one. |
 | 02 | Map | An SVG planet map: each pillar is a planet, each live app is a moon. Tap anything to inspect it. |
 | 03 | Timeline | A vertical spine of real events from 2021 to 2027, filterable by pillar. It becomes a two-sided timeline on wide screens. |
@@ -38,6 +39,9 @@ universe/
 The app list and the 21 planned builds are imported from `../multiverse/data.js`, so the two pages never disagree.
 
 ## Updating it
+
+To swap the portrait, replace the four files in `universe/img/` (`madhav-480` and `madhav-900`, each as `.webp` and `.jpg`) with a waist-up photo whose face sits in the top half. The badges float over the lower half only. If the image fails to load, the frame shows an MS monogram instead.
+
 
 1. Edit `universe/data.js`. Wrap a term in `[[ ]]` to make it tappable; add the term to `CODEX`.
 2. Tag every fact with its source: `resume`, `site` or `planned`.

@@ -24,7 +24,16 @@ export const PROFILE = {
     "Final-year B.Tech CSE student. I trained in [[VAPT]] at STPI, worked as a software and network intern, and build security and analysis tools in Python and JavaScript. I also lead a student media team and serve as an NCC cadet.",
   github: "https://github.com/CodeShastri0022",
   linkedin: null, // the resume mentions LinkedIn but gives no address
+  // To swap the portrait: replace the four files in universe/img/ (same names), keeping the face in the top half.
+  photo: { alt: "Madhav Sharma in a white shirt and dark tie, smiling, against an emerald studio backdrop" },
 };
+
+/** Badges that float over the lower half of the portrait (never over the face). */
+export const FLOATS = [
+  { k: "STPI Noida", v: "VAPT intern", src: "resume" },
+  { k: "HackArena 2025", v: "Top 10 finals", src: "resume" },
+  { k: "NCC", v: "Certificate B · Grade A", src: "resume" },
+];
 
 /** Headline proof, each one checkable against the resume or this site. */
 export const PROOF = [
