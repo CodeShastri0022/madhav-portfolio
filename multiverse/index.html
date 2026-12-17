@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Multiverse · Madhav Sharma, security engineering</title>
+<meta name="description" content="Madhav Sharma's security engineering portfolio as a branching world tree: red team, blue team, cloud and AI security, and reporting, with live browser apps and an honest roadmap.">
+<meta name="theme-color" content="#030706">
+<link rel="icon" href="../favicon.svg">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'">
+<link rel="stylesheet" href="multiverse.css">
+</head>
+<body class="intro-on">
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Doomsday intro: plays once per visit, skippable, never shown with reduced motion -->
+<div id="intro" role="dialog" aria-modal="true" aria-label="Introduction">
+  <div class="intro-ring" aria-hidden="true"></div>
+  <p class="intro-count" id="introCount" aria-hidden="true">T−03</p>
+  <div class="intro-lines">
+    <p class="l1">Every timeline was collapsing.</p>
+    <p class="l2">Each one a system, a breach, a log no one read.</p>
+    <p class="l3">One engineer chose to hold them together.</p>
+  </div>
+  <button id="enter" class="enter">Enter the Nexus</button>
+  <button id="skipIntro" class="skipintro">Skip intro <kbd>Esc</kbd></button>
+</div>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#" data-home>
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M16 30V14M16 14C16 8 10 6 5 3M16 14c0-6 6-8 11-11M16 20c-4-2-8-2-11 0M16 20c4-2 8-2 11 0" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="14" r="3" fill="#6ee7b7"/></svg>
+    <span>The Multiverse <small>Madhav Sharma · security engineering</small></span>
+  </a>
+  <div class="search">
+    <label for="q" class="sr">Search the index</label>
+    <input id="q" type="search" placeholder="Search the index" autocomplete="off" aria-controls="results" aria-expanded="false">
+    <kbd class="hint">/</kbd>
+    <ul id="results" role="listbox" hidden></ul>
+  </div>
+  <nav class="tools">
+    <button id="motion" aria-pressed="false" title="Reduce motion">Motion: on</button>
+    <a href="../" class="ghost">Portfolio</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="nexus" aria-labelledby="nexusTitle">
+    <div class="hero">
+      <p class="eyebrow">Main branch · the Nexus</p>
+      <h1 id="nexusTitle">Seven domains.<br><em>One continuous story.</em></h1>
+      <p class="lede">A security engineering portfolio grown as a world tree. Branches are disciplines, the twigs are projects: <span class="k live">bright</span> ones run now in your browser, <span class="k partial">half-lit</span> ones are partly built, and <span class="k planned">hollow</span> ones are planned labs, labelled as planned.</p>
+      <div class="stats" id="stats"></div>
+      <p class="kbdhelp"><kbd>←</kbd><kbd>→</kbd> move between branches · <kbd>Enter</kbd> open · <kbd>Esc</kbd> back · <kbd>/</kbd> search</p>
+    </div>
+    <div class="treewrap">
+      <svg id="tree" viewBox="0 0 1000 760" role="group" aria-label="World tree of the seven portfolio domains"></svg>
+      <aside id="hud" class="hud" aria-live="polite" hidden></aside>
+      <ol id="branchlist" class="branchlist" aria-label="Branches"></ol>
+    </div>
+    <section class="queue" aria-labelledby="queueTitle">
+      <h2 id="queueTitle">Build queue <span>21 apps, one by one</span></h2>
+      <p class="note">Each slot lights up when its app ships. Until then it is planned work, not finished work.</p>
+      <ol id="queueList"></ol>
+    </section>
+  </section>
+
+  <section id="portal" class="portal" hidden aria-labelledby="portalTitle" tabindex="-1">
+    <div class="portal-head">
+      <button id="back" class="back">← Back to the tree <kbd>Esc</kbd></button>
+      <p class="eyebrow" id="portalEyebrow"></p>
+      <h1 id="portalTitle"></h1>
+      <p class="lede" id="portalBlurb"></p>
+      <div class="legend"><span class="chip live">Live</span><span class="chip partial">Partial</span><span class="chip planned">[Planned Lab]</span></div>
+    </div>
+    <div class="portal-body">
+      <ol id="items" class="items"></ol>
+      <aside class="gitpanel" aria-labelledby="gitTitle">
+        <h2 id="gitTitle">On <code>main</code></h2>
+        <div id="gitmap"></div>
+      </aside>
+    </div>
+    <nav class="portal-nav" id="portalNav" aria-label="Other branches"></nav>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>All sample data is synthetic. Offensive techniques are shown for education and authorised testing only. Built with AI assistance; the design, review and direction are the author's.</p>
+</footer>
+
+<noscript><p class="noscript">This page needs JavaScript for the tree. The <a href="../apps/">apps list</a> works without it.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
