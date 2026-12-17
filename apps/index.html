@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Engineering apps · Madhav Sharma</title>
-<meta name="description" content="Eight engineering projects by Madhav Sharma, running in the browser: network and log security tools, a key-value server, JWT and X.509 analysers, an AWS IAM policy simulator, an options pricer and a Raft consensus visualiser.">
+<meta name="description" content="Nine engineering projects by Madhav Sharma, running in the browser: network and log security tools, a signed-webhook relay, a key-value server, JWT and X.509 analysers, an AWS IAM policy simulator, an options pricer and a Raft consensus visualiser.">
 <link rel="icon" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ footer a{color:inherit}
 <body>
 <header><div class="wrap">
  <h1>Engineering apps</h1>
- <p>Eight of my projects, running in the browser. Each one runs the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, and the rest as plain JavaScript modules with their own test suites. Files and text you paste stay on your device.</p>
+ <p>Nine of my projects, running in the browser. Each one runs the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, and the rest as plain JavaScript modules with their own test suites. Files and text you paste stay on your device.</p>
 </div></header>
 <div class="wrap">
 <main>
@@ -45,6 +45,12 @@ footer a{color:inherit}
   <span class="tag">Detection engineering · Python</span>
   <h2>LogSentry</h2>
   <p>Scan Linux auth logs and web access logs with YAML rules for brute force, password spraying, root shells, path traversal and injection, with evidence for every alert.</p>
+  <span class="go">Open app</span>
+ </a>
+ <a class="card" href="signalpost/web/" style="--c:#b8326e">
+  <span class="tag">Network security · Python</span>
+  <h2>signalpost</h2>
+  <p>A webhook relay that defends itself: signed messages, replay protection, an SSRF guard, jittered retries and a hash-chained audit log, with six attack and failure scenarios to run live.</p>
   <span class="go">Open app</span>
  </a>
  <a class="card" href="kv-engine/" style="--c:#2b8fd6">
