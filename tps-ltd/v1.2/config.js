@@ -15,8 +15,8 @@ const CONFIG = {
 
   hq: {
     name: "Head office, Delhi",
-    address: "Village Bhalaswa, Delhi",
-    map: "https://www.google.com/maps/search/?api=1&query=Bhalaswa+Village+Delhi",
+    address: "H. No. 255, near Meetha Kua, Gas Godown, Bhalswa Jahangir Village, Jahangirpuri, Delhi 110033",
+    map: "https://www.google.com/maps/search/?api=1&query=Bhalswa+Jahangir+Village+Jahangirpuri+Delhi+110033",
   },
 
   /* Regional offices. Add one per verified office:

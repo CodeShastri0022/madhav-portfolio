@@ -183,7 +183,7 @@
     if (!w) return;
     const items = (q.items || []).map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.name || i.product_id)}</td><td>${esc(i.qty)} ${esc(i.unit)}</td><td>${inr(i.unit_price)}</td><td>${inr(Number(i.qty) * Number(i.unit_price))}</td></tr>`).join("");
     w.document.write(`<!DOCTYPE html><title>${esc(q.ref)}</title><style>body{font:0.875rem/1.5 system-ui;margin:40px;color:#222}h1{font-family:Georgia;font-weight:400;color:#173d2b;margin:0}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}.wm{position:fixed;top:40%;left:10%;font-size:5rem;color:rgba(180,40,30,.15);transform:rotate(-25deg)}</style>
-      ${valid ? "" : `<div class="wm">DRAFT · NOT VALID</div>`}<h1>Takoyama Plant Science Japan Pvt. Ltd.</h1><p>Village Bhalaswa, Delhi</p><hr>
+      ${valid ? "" : `<div class="wm">DRAFT · NOT VALID</div>`}<h1>Takoyama Plant Science Japan Pvt. Ltd.</h1><p>H. No. 255, near Meetha Kua, Gas Godown, Bhalswa Jahangir Village, Jahangirpuri, Delhi 110033</p><hr>
       <p><b>Quotation ${esc(q.ref)}</b>${q.revision > 1 ? ` (revision ${q.revision})` : ""}<br>Issued: ${new Date(q.approved_at || q.created_at).toLocaleDateString("en-IN")} · Valid until: ${esc(q.valid_until)}<br>Approval: ${valid ? "Approved" : "Pending approval"}</p>
       <p><b>To:</b> ${esc(q.customer?.name)}${q.customer?.firm ? ", " + esc(q.customer.firm) : ""}, ${esc(q.customer?.state || "")}</p>
       <table><tr><th>#</th><th>Product</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr>${items}</table>
