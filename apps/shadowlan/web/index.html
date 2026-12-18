@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>shadowlan: LAN attack and defence lab</title>
+<meta name="description" content="Run ARP spoofing, SSL stripping and Kaminsky DNS cache poisoning against a simulated LAN, switch on defences such as dynamic ARP inspection, HSTS and source port randomisation, and watch which ones stop each attack. Runs shadowlan's Python simulator in the browser.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1014;--panel:#131a20;--line:#25303a;--ink:#e6edf2;--mute:#93a1ad;--acc:#4cc2ff;--atk:#ff5d73;--ok:#5ee0a0;--warn:#ffc857;--alert:#ff9f43}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:21px;margin-bottom:10px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+header{padding:32px 0 14px}header p{color:var(--mute);max-width:74ch;margin:10px 0 0}
+.tag{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--atk);margin-bottom:8px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin:16px 0}
+@media(max-width:860px){.controls{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.seg{display:grid;gap:8px}
+.seg button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:#0f151b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.seg button b{font:600 15px "Inter Tight"}.seg button span{display:block;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{border-color:var(--atk);box-shadow:inset 0 0 0 1px var(--atk)}
+.toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.toggles label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0f151b;cursor:pointer;min-height:44px}
+.toggles input{width:18px;height:18px;margin-top:3px;accent-color:var(--ok)}
+.toggles b{font:600 14px Inter;display:block}.toggles span{font-size:12.5px;color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.verdict{border-radius:14px;padding:14px 18px;margin:4px 0 16px;border:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.verdict .lvl{font:700 13px Inter;letter-spacing:.08em;padding:5px 10px;border-radius:999px}
+.stolen{background:rgba(255,93,115,.12);border-color:var(--atk)}.stolen .lvl{background:var(--atk);color:#1a0207}
+.exposed{background:rgba(255,200,87,.1);border-color:var(--warn)}.exposed .lvl{background:var(--warn);color:#211600}
+.safe{background:rgba(94,224,160,.1);border-color:var(--ok)}.safe .lvl{background:var(--ok);color:#03190e}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+.node rect{fill:#0f151b;stroke:var(--line);stroke-width:1.5}.node text{fill:var(--ink);font:600 13px Inter}.node .sub{fill:var(--mute);font:11px "JetBrains Mono"}
+.node.atk rect{stroke:var(--atk)}.node.atk text:first-of-type{fill:var(--atk)}
+.link{stroke:#2f3c48;stroke-width:2}.link.hot{stroke:var(--atk);stroke-dasharray:6 5;stroke-width:2.5}
+#log{list-style:none;margin:0;padding:0;font:13px/1.5 "JetBrains Mono",monospace;max-height:520px;overflow:auto}
+#log li{display:grid;grid-template-columns:52px 76px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#log .t{color:var(--mute)}#log .w{font-weight:600}
+.attack .x,.attack .w{color:var(--atk)}.alert .x,.alert .w{color:var(--alert)}.drop .x,.drop .w{color:var(--ok)}.ok .x{color:var(--ok)}.warn .x{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{color:var(--mute);font-weight:500}td code{font:12.5px "JetBrains Mono",monospace}
+td.bad code{color:var(--atk)}
+.caches{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.status{color:var(--mute);font-size:14px}
+.mx td{text-align:center;font:600 12px Inter;text-transform:uppercase;letter-spacing:.04em}
+.mx td.stolen{color:var(--atk);background:none}.mx td.exposed{color:var(--warn);background:none}.mx td.safe{color:var(--ok);background:none}
+.mx th{font-size:12px}.scroll{overflow-x:auto}
+section{padding:28px 0;border-top:1px solid var(--line);margin-top:28px}
+footer{padding:18px 0 40px;color:var(--mute);font-size:14px}
+.btn{font:600 14px Inter;color:var(--ink);background:#0f151b;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--acc)}
+</style>
+</head>
+<body>
+<header class="wrap">
+ <div class="tag">Network security lab · simulated</div>
+ <h1>shadowlan</h1>
+ <p>Pick an attack, switch defences on and off, and see what the attacker gets. A victim types <code>bank.example</code> and logs in. Every host, switch and packet is simulated by shadowlan's Python code, running here in your browser. No real traffic is sent.</p>
+</header>
+<main class="wrap">
+ <div class="controls">
+  <div class="panel"><h2>Attack</h2><div class="seg" role="group" aria-label="Attack">
+   <button data-s="arp-mitm" aria-pressed="false"><b>ARP spoofing</b><span>Get between victim and gateway</span></button>
+   <button data-s="ssl-strip" aria-pressed="true"><b>SSL stripping</b><span>Downgrade the login to plain HTTP</span></button>
+   <button data-s="dns-poison" aria-pressed="false"><b>DNS cache poisoning</b><span>Kaminsky race against the resolver</span></button>
+  </div></div>
+  <div class="panel"><h2>Defences</h2><div class="toggles">
+   <label><input type="checkbox" data-d="dai"><div><b>Dynamic ARP inspection</b><span>Switch drops ARP that contradicts DHCP bindings</span></div></label>
+   <label><input type="checkbox" data-d="source_guard"><div><b>IP source guard</b><span>Ports may only send from their own IP</span></div></label>
+   <label><input type="checkbox" data-d="static_arp"><div><b>Static ARP on victim</b><span>Victim pins the gateway's MAC</span></div></label>
+   <label><input type="checkbox" data-d="hsts"><div><b>HSTS preload</b><span>Browser never uses HTTP for bank.example</span></div></label>
+   <label><input type="checkbox" data-d="port_randomisation"><div><b>DNS port randomisation</b><span>Resolver picks a random source port</span></div></label>
+  </div></div>
+ </div>
+ <p class="status" id="status" role="status">Loading Python (about 10 MB, first visit only)…</p>
+ <div id="verdict" class="verdict" hidden></div>
+ <div class="grid">
+  <div class="panel">
+   <h2>Network</h2>
+   <svg viewBox="0 0 560 300" role="img" aria-label="Network diagram" id="topo">
+    <line class="link" id="l-v" x1="140" y1="70" x2="280" y2="150"/><line class="link" id="l-r" x1="140" y1="230" x2="280" y2="150"/>
+    <line class="link" id="l-a" x1="420" y1="230" x2="280" y2="150"/><line class="link" id="l-g" x1="420" y1="70" x2="280" y2="150"/>
+    <line class="link" x1="490" y1="70" x2="535" y2="70"/>
+    <g class="node"><rect x="232" y="128" width="96" height="44" rx="8"/><text x="280" y="155" text-anchor="middle">switch</text></g>
+    <g class="node"><rect x="40" y="44" width="120" height="52" rx="8"/><text x="100" y="67" text-anchor="middle">victim</text><text class="sub" x="100" y="85" text-anchor="middle">10.0.0.10 · :0a</text></g>
+    <g class="node"><rect x="40" y="204" width="120" height="52" rx="8"/><text x="100" y="227" text-anchor="middle">DNS resolver</text><text class="sub" x="100" y="245" text-anchor="middle">10.0.0.53 · :35</text></g>
+    <g class="node"><rect x="370" y="44" width="120" height="52" rx="8"/><text x="430" y="67" text-anchor="middle">gateway</text><text class="sub" x="430" y="85" text-anchor="middle">10.0.0.1 · :01</text></g>
+    <g class="node atk"><rect x="370" y="204" width="120" height="52" rx="8"/><text x="430" y="227" text-anchor="middle">attacker</text><text class="sub" x="430" y="245" text-anchor="middle">10.0.0.66 · :66</text></g>
+    <text x="545" y="60" fill="#93a1ad" font-size="11" font-family="Inter" text-anchor="end">internet →</text>
+   </svg>
+   <div class="caches" id="caches"></div>
+  </div>
+  <div class="panel"><h2>Timeline</h2><ol id="log" aria-live="polite"></ol></div>
+ </div>
+ <section>
+  <h2>Every attack against every defence</h2>
+  <p class="status">Each cell runs the full simulation with only that one defence switched on.</p>
+  <button class="btn" id="mxbtn">Run the matrix</button>
+  <div class="scroll" id="matrix"></div>
+ </section>
+</main>
+<footer class="wrap">shadowlan <span id="ver"></span> · a teaching simulation: no real packets, sockets or interfaces are used · MIT licence</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
+<script>
+const PKG=['__init__.py','packets.py','net.py','services.py','attacks.py','defenses.py','lab.py'];
+const PY=[...PKG.map(p=>['../src/shadowlan/'+p,'shadowlan/'+p]),['webapp.py','webapp.py']];
+const NAMES={none:'None',dai:'DAI',source_guard:'Source guard',static_arp:'Static ARP',hsts:'HSTS',port_randomisation:'Port randomisation'};
+const SC={'arp-mitm':'ARP spoofing','ssl-strip':'SSL stripping','dns-poison':'DNS poisoning'};
+const MACS={'02:00:00:00:00:01':'gateway','02:00:00:00:00:0a':'victim','02:00:00:00:00:35':'resolver','02:00:00:00:00:66':'ATTACKER'};
+let W=null,scenario='ssl-strip';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function defences(){const o={};document.querySelectorAll('[data-d]').forEach(c=>o[c.dataset.d]=c.checked);return o}
+function arpTable(title,cache,expect){
+  const rows=Object.entries(cache).map(([ip,mac])=>{const bad=mac==='02:00:00:00:00:66'&&ip!=='10.0.0.66';return `<tr><td><code>${ip}</code></td><td class="${bad?'bad':''}"><code>${mac}</code> ${MACS[mac]?'('+MACS[mac]+')':''}</td></tr>`}).join('');
+  return `<div><h3 style="font-size:15px;margin-bottom:6px">${title}</h3><table><thead><tr><th>IP</th><th>MAC</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function render(r){
+  $('ver').textContent='v'+r.version;
+  const lv=r.level, label={stolen:'Password stolen',exposed:'Attacker got in, no password',safe:'Attack stopped'}[lv];
+  const v=$('verdict');v.hidden=false;v.className='verdict '+lv;
+  v.innerHTML=`<span class="lvl">${label}</span><span>${esc(r.outcome)}</span><span class="status">Alerts raised: ${r.alerts}</span>`;
+  const log=$('log');log.innerHTML='';
+  for(const e of r.events){const li=document.createElement('li');li.className=e.kind;
+    li.innerHTML=`<span class="t">t=${e.t}</span><span class="w">${esc(e.who)}</span><span class="x">${esc(e.text)}</span>`;log.appendChild(li)}
+  const vPoisoned=r.victim_arp['10.0.0.1']==='02:00:00:00:00:66', gPoisoned=r.gateway_arp['10.0.0.10']==='02:00:00:00:00:66';
+  $('l-a').classList.toggle('hot',vPoisoned||gPoisoned||r.resolver_says==='10.0.0.66');
+  $('caches').innerHTML=arpTable("Victim's ARP cache",r.victim_arp)+arpTable("Gateway's ARP cache",r.gateway_arp)+
+   `<div><h3 style="font-size:15px;margin-bottom:6px">Resolver's answer</h3><table><tbody><tr><td><code>bank.example</code></td><td class="${r.resolver_says==='10.0.0.66'?'bad':''}"><code>${esc(r.resolver_says||'not cached')}</code></td></tr>${r.stats.attempts?`<tr><td>races run</td><td>${r.stats.attempts}</td></tr><tr><td>forged answers</td><td>${r.stats.forged.toLocaleString()}</td></tr><tr><td>odds per race</td><td>${r.stats.odds_per_race>1e-4?(r.stats.odds_per_race*100).toFixed(1)+'%':'1 in '+Math.round(1/r.stats.odds_per_race).toLocaleString()}</td></tr>`:''}</tbody></table></div>`;
+}
+function go(){
+  if(!W)return;$('status').textContent='Running '+SC[scenario]+'…';
+  setTimeout(()=>{try{const t=performance.now();render(JSON.parse(W.run(scenario,JSON.stringify(defences()),7)));
+    const on=Object.entries(defences()).filter(([,v])=>v).map(([k])=>NAMES[k]);
+    $('status').textContent=`${SC[scenario]} with ${on.length?on.join(', '):'no defences'}. Simulated in ${Math.round(performance.now()-t)} ms.`}
+    catch(err){$('status').textContent='Error: '+err.message}},20);
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));scenario=b.dataset.s;go()}));
+document.querySelectorAll('[data-d]').forEach(c=>c.addEventListener('change',go));
+$('mxbtn').addEventListener('click',()=>{if(!W)return;$('matrix').innerHTML='<p class="status">Running 18 simulations…</p>';
+  setTimeout(()=>{const m=JSON.parse(W.matrix());
+   $('matrix').innerHTML=`<table class="mx"><thead><tr><th>Attack</th>${m.cols.map(c=>`<th>${NAMES[c]}</th>`).join('')}</tr></thead><tbody>${Object.entries(m.rows).map(([s,row])=>`<tr><th>${SC[s]}</th>${m.cols.map(c=>`<td class="${row[c]}">${row[c]}</td>`).join('')}</tr>`).join('')}</tbody></table>`},20)});
+(async()=>{
+  try{const py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/'});
+    py.FS.mkdirTree('/app/shadowlan');
+    const texts=await Promise.all(PY.map(([u])=>fetch(u).then(r=>{if(!r.ok)throw new Error('missing '+u);return r.text()})));
+    PY.forEach(([,p],i)=>py.FS.writeFile('/app/'+p,texts[i]));
+    py.runPython("import sys; sys.path.insert(0,'/app'); import webapp");
+    W={run:py.globals.get('webapp').run,matrix:py.globals.get('webapp').matrix};go();
+  }catch(err){$('status').textContent='Could not start Python: '+err.message}
+})();
+</script>
+</body>
+</html>
