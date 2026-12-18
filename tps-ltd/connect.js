@@ -138,7 +138,7 @@ function draw() {
     const msg = compose();
     body = `<div class="done">
       <svg viewBox="0 0 48 48" class="seal"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15 24l6 6 12-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <h2 class="cx-h">${C.saved === true ? "Thank you for connecting with MR. MC." : esc(t("done.title"))}</h2>
+      <h2 class="cx-h">${C.saved === true ? "Thank you for contacting us." : esc(t("done.title"))}</h2>
       <p class="refl">${esc(t("done.ref"))}</p><p class="ref">${esc(C.ref)}</p>
       <p class="hint" style="max-width:46ch;margin-inline:auto">${C.saved === true ? "Your enquiry has been received. Our team will review it and connect with you through your preferred channel. You can also follow up on WhatsApp." : C.saved === false ? "We could not save your enquiry online just now. Please send it on WhatsApp so it reaches the team." : esc(t("done.note"))}</p>
       <pre class="msgp" id="cxMsg">${esc(msg)}</pre>
@@ -149,7 +149,7 @@ function draw() {
   const nav = C.step === 3 ? `<button type="button" class="lnk" id="cxNew">Start a new enquiry</button>` :
     `${C.step > 0 ? `<button type="button" class="btn line" id="cxBack">${esc(t("b.back"))}</button>` : "<span></span>"}
      ${C.step > 0 ? `<button type="button" class="btn dark arrow" id="cxNext">${esc(t(C.step === 2 ? "s.review" : "b.next"))}</button>` : ""}`;
-  $("#cxIn").innerHTML = `<div class="cx-top"><span class="cx-brand"><b>${CONFIG.brand}</b> Smart Connect</span><button type="button" class="cx-close" aria-label="Close">×</button></div>
+  $("#cxIn").innerHTML = `<div class="cx-top"><span class="cx-brand"><b>${esc(t("cta.connect"))}</b> · Takoyama</span><button type="button" class="cx-close" aria-label="Close">×</button></div>
     ${bar()}<div class="cx-body" dir="${langName(lang).rtl ? "rtl" : "ltr"}">${body}</div><div class="cx-nav">${nav}</div>`;
 }
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>MR. MC Business Dashboard</title>
+<title>Takoyama Business Dashboard</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +67,7 @@ code{background:var(--tint);padding:1px 6px;border-radius:6px;font-size:13px}
 </style>
 </head>
 <body>
-<div id="root"><p style="padding:40px">Loading the MR. MC dashboard…</p></div>
+<div id="root"><p style="padding:40px">Loading the Takoyama dashboard…</p></div>
 <script src="../config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -113,7 +113,7 @@ async function load() {
 
 function login(msg) {
   if (!sbOK) return setup();
-  $("#root").innerHTML = `<form class="login" id="lf"><h1>MR. MC</h1><p style="color:var(--mute);margin:0">Business dashboard. Staff sign-in only.</p>
+  $("#root").innerHTML = `<form class="login" id="lf"><h1>Takoyama</h1><p style="color:var(--mute);margin:0">Business dashboard. Staff sign-in only.</p>
     <label>Email<input id="le" type="email" autocomplete="username" required></label>
     <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
     <button class="btn dark" type="submit">Sign in</button><p class="err">${esc(msg || "")}</p></form>`;
@@ -164,7 +164,7 @@ function draw() {
     <div class="card"><h3>Routing</h3><p>Enquiries route to a regional office when its states or PIN prefixes match, otherwise to the central team at the Delhi head office.</p><p>Regional offices listed: <b>${CONFIG.offices.length}</b>. Add verified offices in <code>config.js</code>.</p>
     <h3 style="margin-top:16px">Who sees what</h3><p style="font-size:14px">Owner and CEO see every enquiry. Sales sees dealer, distributor, institution, business and management leads. Customer relations sees farmer, product and other enquiries. Regional managers see their state. Everyone sees leads assigned to them.</p></div></div>`;
   }
-  $("#root").innerHTML = `<div class="app"><aside><span class="b">MR. MC</span><small>Business dashboard</small>
+  $("#root").innerHTML = `<div class="app"><aside><span class="b">Takoyama</span><small>Business dashboard</small>
     ${nav.map(([k, v, n]) => `<button data-v="${k}" aria-pressed="${S.view === k}">${v}${n ? `<i>${n}</i>` : ""}</button>`).join("")}
     <div class="who">${esc(S.me.name)}<br>${esc(ROLE[S.me.role] || S.me.role)}${S.demo ? "" : `<br><button class="btn" id="out" style="margin-top:8px">Sign out</button>`}</div></aside>
     <main>${S.demo ? `<div class="banner"><b>Sample data.</b> These are not real enquiries. Connect Supabase in config.js to see live leads.</div>` : ""}
@@ -186,7 +186,7 @@ function drawer() {
   return `<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill ${l.status}">${esc(STATUS[l.status])}</span><button class="btn" data-x>Close</button></div>
   <h2 style="font-size:30px;margin-top:12px">${esc(l.name)}</h2><p style="color:var(--mute);margin:4px 0 0">${esc(l.ref)} · ${esc(CAT[l.category])} · ${fmtD(l.created_at)}</p>
   <dl>${rows.filter(r => r[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${wa ? `<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Namaste ${l.name}, this is the MR. MC team regarding your enquiry ${l.ref}.`)}">WhatsApp visitor</a>` : ""}${l.mobile ? `<a class="btn" href="tel:${esc(l.mobile)}">Call</a>` : ""}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${wa ? `<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Namaste ${l.name}, this is the Takoyama team regarding your enquiry ${l.ref}.`)}">WhatsApp visitor</a>` : ""}${l.mobile ? `<a class="btn" href="tel:${esc(l.mobile)}">Call</a>` : ""}</div>
   <div class="g2"><label>Status<select id="ds">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${l.status === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
   <label>Priority<select id="dpri">${["normal", "high", "urgent"].map(k => `<option ${l.priority === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
   <label>Assigned to<select id="da"><option value="">Unassigned</option>${S.staff.map(s => `<option value="${s.id}" ${l.assigned_to === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>

@@ -3,7 +3,7 @@
    details belong in this file: entries with name or link set to null show as
    "to be announced" and are never invented. */
 const CONFIG = {
-  brand: "MR. MC",
+  brand: "Takoyama Plant Science",
   /* Central WhatsApp Business channel for all enquiries (country code, no +). */
   whatsapp: "919910388375",
   email: "takoyamaplantsciencejapan@gmail.com",
