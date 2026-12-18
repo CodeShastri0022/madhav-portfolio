@@ -68,3 +68,9 @@ git add v4
 git commit -m "v4: <what changed>"
 git push origin main
 ```
+
+## Study log
+
+The Study section is built from the `study` branch: every commit there adds one note in `study/`. After adding a note on that branch, run `node tools/build-study.mjs` on `main` to regenerate `v4/study-data.js`, then commit and push. See `study/README.md` on the `study` branch.
+
+Stack logos come from Simple Icons (CC0) and live in `v4/logos.js`.

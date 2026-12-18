@@ -22,7 +22,7 @@
 <header class="top" id="top">
   <a class="logo" href="#home">MADHAV<sup>©</sup></a>
   <nav class="nav" aria-label="Sections">
-    <a href="#skills"><i>01</i><b data-t="Skills"><span>Skills</span></b></a><a href="#experience"><i>02</i><b data-t="Experience"><span>Experience</span></b></a><a href="#work"><i>03</i><b data-t="Projects"><span>Projects</span></b></a><a href="#connects"><i>04</i><b data-t="Connects"><span>Connects</span></b></a><a href="#codex"><i>05</i><b data-t="Codex"><span>Codex</span></b></a><a href="#about"><i>06</i><b data-t="About"><span>About</span></b></a><a href="#contact"><i>07</i><b data-t="Contact"><span>Contact</span></b></a>
+    <a href="#skills"><i>01</i><b data-t="Skills"><span>Skills</span></b></a><a href="#experience"><i>02</i><b data-t="Experience"><span>Experience</span></b></a><a href="#work"><i>03</i><b data-t="Projects"><span>Projects</span></b></a><a href="#connects"><i>04</i><b data-t="Connects"><span>Connects</span></b></a><a href="#codex"><i>05</i><b data-t="Codex"><span>Codex</span></b></a><a href="#study"><i>06</i><b data-t="Study"><span>Study</span></b></a><a href="#about"><i>07</i><b data-t="About"><span>About</span></b></a><a href="#contact"><i>08</i><b data-t="Contact"><span>Contact</span></b></a>
   </nav>
   <div class="tops">
     <a class="tb osb" href="os.html" title="Open MadhavOS, the desktop version"><span class="osd" aria-hidden="true"></span>OS</a>
@@ -35,7 +35,7 @@
 
 <div class="menu" id="menu" hidden>
   <nav aria-label="Menu">
-    <a href="#skills"><i>01</i>Skills</a><a href="#experience"><i>02</i>Experience</a><a href="#work"><i>03</i>Projects</a><a href="#connects"><i>04</i>Connects</a><a href="#codex"><i>05</i>Codex</a><a href="#about"><i>06</i>About</a><a href="#contact"><i>07</i>Contact</a><a href="projects.html"><i>08</i>All projects</a><a href="os.html"><i>09</i>MadhavOS</a>
+    <a href="#skills"><i>01</i>Skills</a><a href="#experience"><i>02</i>Experience</a><a href="#work"><i>03</i>Projects</a><a href="#connects"><i>04</i>Connects</a><a href="#codex"><i>05</i>Codex</a><a href="#study"><i>06</i>Study</a><a href="#about"><i>07</i>About</a><a href="#contact"><i>08</i>Contact</a><a href="projects.html"><i>09</i>All projects</a><a href="os.html"><i>10</i>MadhavOS</a>
   </nav>
   <p class="menu-foot"><a id="ghMenu" target="_blank" rel="noopener">GitHub ↗</a><a href="../apps/">All apps ↗</a><button type="button" class="linkish" data-pal>Search ⌕</button></p>
 </div>
@@ -133,9 +133,24 @@
     <p class="empty" id="codexEmpty" hidden>No term matches. <button type="button" class="linkish" id="codexReset">Show all</button></p>
   </section>
 
+  <section class="sec" id="study" aria-labelledby="h-study">
+    <div class="sec-head">
+      <h2 class="split" id="h-study">Study /</h2>
+      <div class="sec-side"><p class="lbl">( git log study )</p><p>The reading behind each project. Every topic is a real commit on the <code>study</code> branch of this site's repository, so the log below is the branch itself.</p></div>
+    </div>
+    <div class="gitbar">
+      <code class="gitcmd"><span class="pr">$</span> git log --graph <b>study</b></code>
+      <a class="pill-btn ghost" id="studyBranch" target="_blank" rel="noopener"><span>Open the branch on GitHub ↗</span></a>
+    </div>
+    <ol class="glog" id="studyLog"></ol>
+    <p class="empty" id="studyEmpty" hidden>The study log could not be loaded.</p>
+  </section>
+
   <section class="sec" id="stack" aria-labelledby="h-stack">
     <div class="sec-head"><h2 class="split" id="h-stack">Stack /</h2></div>
+    <div class="marquee" aria-hidden="true"><div class="mq-track" id="logoTrack"></div></div>
     <div class="stack" id="stackList"></div>
+    <p class="note small">Brand marks from Simple Icons (CC0). Each is a trademark of its owner and only names the tool.</p>
   </section>
 
   <section class="sec about" id="about" aria-labelledby="h-about">

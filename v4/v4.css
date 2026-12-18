@@ -204,7 +204,44 @@ h2.split { margin: 0; font: 800 clamp(40px, 11vw, 104px)/.95 var(--font); letter
 .stack { display: grid; gap: 18px; }
 .stack h3 { margin: 0 0 8px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
 .stack ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.stack li { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); font-weight: 600; font-size: 14.5px; }
+.stack li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 999px; border: 1px solid var(--line); font-weight: 600; font-size: 14.5px; transition: border-color .3s var(--ease, ease), transform .3s var(--ease, ease); }
+.stack li svg, .mq-item svg { width: 18px; height: 18px; flex: none; fill: var(--ink); transition: fill .3s; }
+.stack li:hover { border-color: var(--acc); transform: translateY(-2px); }
+.stack li:hover svg, .mq-item:hover svg { fill: var(--b); }
+.stack .mono { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 5px; background: var(--line); font: 700 9px var(--mono); color: var(--ink); }
+.marquee { overflow: hidden; margin: 0 0 26px; padding: 14px 0; border-block: 1px solid var(--line); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.mq-track { display: flex; gap: 34px; width: max-content; animation: mq 38s linear infinite; }
+.marquee:hover .mq-track { animation-play-state: paused; }
+.mq-item { display: inline-flex; align-items: center; gap: 10px; font: 700 clamp(16px, 2.4vw, 22px) var(--font); color: var(--mute); white-space: nowrap; }
+.mq-item svg { width: 26px; height: 26px; fill: var(--mute); }
+@keyframes mq { to { transform: translateX(-50%); } }
+body.still .mq-track { animation: none; }
+.note.small { font-size: 12px; color: var(--mute); margin-top: 14px; }
+
+/* study log */
+.gitbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.gitcmd { font: 14px var(--mono); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); max-width: 100%; overflow-x: auto; white-space: nowrap; }
+.gitcmd .pr { color: var(--acc); margin-right: 6px; }
+.gitcmd b { color: var(--gold, #fcd34d); }
+.glog { list-style: none; margin: 0; padding: 0 0 0 4px; position: relative; }
+.glog::before { content: ""; position: absolute; left: 13px; top: 18px; bottom: 18px; width: 2px; background: linear-gradient(var(--acc), var(--acc2), transparent); }
+.gc { position: relative; }
+.gc-hd { width: 100%; display: grid; grid-template-columns: 22px auto minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; background: none; border: 0; color: var(--ink); padding: 12px 0; min-height: 52px; cursor: pointer; font: inherit; }
+.gc-hd .dot { width: 14px; height: 14px; margin-left: 3px; border-radius: 50%; border: 2px solid var(--acc); background: var(--bg); z-index: 1; transition: background .3s; }
+.gc-hd[aria-expanded="true"] .dot, .gc-hd:hover .dot { background: var(--acc); }
+.gc .sha { font: 600 13px var(--mono); color: var(--gold, #fcd34d); }
+.gc-t { font: 700 clamp(16px, 2.2vw, 19px) var(--font); }
+.gc-m { grid-column: 3; font: 12px var(--mono); color: var(--mute); }
+.gc-body { margin: 0 0 14px 34px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); animation: gcin .45s var(--ease, ease); }
+@keyframes gcin { from { opacity: 0; transform: translateY(-6px); } }
+.gc-q { margin: 0 0 8px; font-weight: 700; }
+.gc-body ul { margin: 0 0 10px; padding-left: 18px; color: var(--mute); }
+.gc-body li { margin: 4px 0; }
+.gc-r { margin: 0 0 10px; font-size: 13.5px; color: var(--mute); }
+.gc-r b { color: var(--acc); font: 600 12px var(--mono); text-transform: uppercase; margin-right: 6px; }
+.gc-l { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.gc-l a { color: var(--acc); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 700px) { .gc-hd { grid-template-columns: 22px auto minmax(0, 1fr) auto; } .gc-m { grid-column: auto; } }
 
 /* about */
 .about h2 { margin-bottom: 26px; }

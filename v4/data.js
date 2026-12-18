@@ -229,6 +229,7 @@ export const STACK = [
   { group: "Networking", items: ["TCP/IP", "OSI model", "DNS", "HTTP"] },
   { group: "Foundations", items: ["Data structures and algorithms", "Operating systems", "DBMS", "Computer networks"] },
   { group: "Tools", items: ["Git", "Linux", "Figma"] },
+  { group: "Used in these projects", items: ["Node.js", "WebAssembly", "GitHub Actions"] },
 ];
 
 /** Apps shown large under Featured projects, in order. The rest appear under Apps. */
