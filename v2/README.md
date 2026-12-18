@@ -48,5 +48,3 @@ git add v2
 git commit -m "v2: <what changed>"
 git push origin main
 ```
-
-This project was built with AI assistance.

@@ -68,5 +68,3 @@ git add v4
 git commit -m "v4: <what changed>"
 git push origin main
 ```
-
-This project was built with AI assistance.

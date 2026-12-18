@@ -55,5 +55,3 @@ git add v3
 git commit -m "v3: <what changed>"
 git push origin main
 ```
-
-This project was built with AI assistance.
