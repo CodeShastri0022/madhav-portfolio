@@ -1,4 +1,4 @@
-/* MR. MC Smart Connect — business settings.
+/* Takoyama Contact Owner — business settings.
    Everything the company may change lives here. Only verified, approved
    details belong in this file: entries with name or link set to null show as
    "to be announced" and are never invented. */

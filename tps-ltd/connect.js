@@ -1,4 +1,4 @@
-/* MR. MC Smart Connect: language system, floating connect menu, smart enquiry,
+/* Takoyama Contact Owner: language system, floating connect menu, smart enquiry,
    leadership and regional connect. Depends on config.js, i18n.js and data.js. */
 {
 const $ = s => document.querySelector(s);
@@ -166,7 +166,7 @@ function validate() {
   if (C.step === 2 && !C.d.consent) C.err.consent = 1;
   return !Object.keys(C.err).length;
 }
-const mkRef = () => "MC-" + (Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 4)).toUpperCase();
+const mkRef = () => "TPS-" + (Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 4)).toUpperCase();
 function route() {
   const pin = C.d.pin, st = C.d.state;
   const off = CONFIG.offices.find(o => (pin && (o.pins || []).some(p => pin.startsWith(p))) || (st && (o.states || []).includes(st)));
