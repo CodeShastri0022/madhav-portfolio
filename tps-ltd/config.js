@@ -35,6 +35,31 @@ const CONFIG = {
 
   /* Opt-in WhatsApp communities. Set link to the real invite link once created;
      until then visitors can ask to join and the team adds them with consent. */
+  /* Takoyama Select offers. Only "live" offers are real offers; a live offer must be
+     approved by the owner first (and, when connected, recorded in the offers table).
+     "preview" shows a proposal clearly labelled "awaiting company approval".
+     "draft" is never shown. who: limit to farmer / dealer / dist / inst.
+     Benefits below are advisory or digital, with low marginal cost. Never add a
+     discount or cashback here without the owner's approval and a cost estimate. */
+  offers: [
+    { id: "knowledge", status: "preview", name: "Product knowledge privilege", line: "Specification sheets and crop-planning information for the varieties in your list.", terms: "Digital material approved by the company.", who: null },
+    { id: "review", status: "preview", name: "Curated order review", line: "The product team reviews your list and suggests suitable alternatives from the range.", terms: "Advisory only. No agronomic guarantee.", who: null },
+    { id: "priority", status: "preview", name: "Priority enquiry handling", line: "Your list is routed to a designated team member for follow-up.", terms: "Subject to the team's actual capacity.", who: ["dealer", "dist", "inst"] },
+    { id: "dealer-pack", status: "preview", name: "Dealer assortment support", line: "Help planning a balanced assortment across crop families for your shop.", terms: "For registered dealers and retailers.", who: ["dealer"] },
+    { id: "consolidated", status: "preview", name: "Consolidated bulk quotation", line: "One structured quotation for all varieties in your list.", terms: "Quotation after availability is verified.", who: ["dist", "inst"] },
+  ],
+
+  /* Shown only when enabled by the owner. Items must be benefits the company can honour. */
+  advancePrivileges: {
+    enabled: false,
+    items: ["Digital order documentation and tracking", "Priority coordination, subject to team capacity", "Approved seasonal product information"],
+    terms: "For eligible orders where an advance payment has been approved by the company.",
+  },
+
+  /* Team picks shown in the cart: { id: "<variety id from data.js>", reason: "Why the team recommends it" }.
+     Leave empty until the product team chooses them. */
+  panelPicks: [],
+
   communities: [
     { id: "farmers", name: "Farmer information community", line: "Seasonal sowing advice and variety news", link: null },
     { id: "products", name: "Product updates", line: "New varieties and availability", link: null },

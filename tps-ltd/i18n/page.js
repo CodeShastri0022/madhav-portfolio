@@ -34,6 +34,15 @@
     if ((m = s.match(/^(\d+) of (\d+)$/)) && p.nof) return fmt(p.nof, { a: m[1], b: m[2] });
     if ((m = s.match(/^by yield in (.+)$/)) && p.byyield) return fmt(p.byyield, { f: tr(m[1].replace(/^./, c => c.toUpperCase()), L) });
     if ((m = s.match(/^(.+) does not have a listed regional office yet, so the central team answers directly\.$/)) && p.nooffice) return fmt(p.nooffice, { s: m[1] });
+    // requirement list (cart)
+    const cropCI = c => { const k = PG.crops.find(x => x.toLowerCase() === c.toLowerCase()); return k ? crop(k, d) : c; };
+    if ((m = s.match(/^Your steps: (\d+) of (\d+) done\.$/)) && p.cstep) return fmt(p.cstep, { a: m[1], n: m[2] });
+    if ((m = s.match(/^(.+) added to your requirement list$/)) && p.cadd) return fmt(p.cadd, { v: m[1] });
+    if ((m = s.match(/^Why: Another (.+) variety, to compare with (.+)$/)) && p.calt) return fmt(p.calt, { c: cropCI(m[1]), n: m[2] });
+    if ((m = s.match(/^Why: Also in (.+), the same crop family as (.+)$/)) && p.cfam) return fmt(p.cfam, { f: tr(m[1].replace(/^./, c => c.toUpperCase()), L), c: cropCI(m[2]) });
+    if ((m = s.match(/^Requirement list · (.+)$/)) && p.clist) return fmt(p.clist, { r: m[1] });
+    if ((m = s.match(/^Sent as (.+)\. You can track it in “Track your enquiry”\.$/)) && p.csent) return fmt(p.csent, { r: m[1] });
+    if ((m = s.match(/^Remove (.+)$/)) && p.crm) return fmt(p.crm, { v: m[1] });
     if ((m = s.match(/^(.+), (F1|F1 Hybrid|Variety|Imported)$/)) && CROPS.has(m[1])) return `${crop(m[1], d)}, ${d[TYPES[m[2]]] || m[2]}`;
     if ((m = s.match(/^(.+) · (.+)$/)) && (BY.has(m[1]) || CROPS.has(m[1])) && (BY.has(m[2]) || CROPS.has(m[2]))) return `${tr(m[1], L)} · ${tr(m[2], L)}`;
     if ((m = s.match(/^Compare (.+)$/)) && p.cmp) return fmt(p.cmp, { v: m[1] });

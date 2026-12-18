@@ -41,7 +41,7 @@ if (!store.get("mc-lang") && !sess.get("mc-onb")) {
     <p class="onb-q" data-i18n="ob.q">${esc(t("ob.q"))}</p>${langGrid("small")}
     <label class="chk"><input type="checkbox" id="onbRem"> <span data-i18n="ob.remember">${esc(t("ob.remember"))}</span></label>
     <button type="button" class="lnk" id="onbSkip" data-i18n="ob.skip">${esc(t("ob.skip"))}</button>`;
-  setTimeout(() => $("#onb").classList.add("on"), 2600);
+  setTimeout(() => $("#onb")?.classList.add("on"), 2600);
   $("#onb").addEventListener("click", e => { if (e.target.id === "onbX" || e.target.id === "onbSkip") closeOnb(); });
 }
 
@@ -80,6 +80,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ step: C.step, role: C.role, pref: C.pref, time: C.time, d: C.d, open: C.open }));
 
 function openConnect(o = {}) {
+  if (!o.cart) window.TK_CART = null;
   if (!C.open || o.reset) { C.step = 0; C.err = {}; C.ref = ""; C.saved = null; }
   if (o.role) { C.role = o.role; C.step = 1; }
   if (o.pref) C.pref = o.pref;
@@ -192,6 +193,7 @@ function compose() {
   add("Contact by", { wa: "WhatsApp", call: "Phone call", email: "Email", meet: "Scheduled appointment" }[C.pref]);
   add("Best time", { morning: "Morning 9–12", after: "Afternoon 12–4", eve: "Evening 4–7" }[C.time]);
   add("Meeting", [d.meetCat, d.fmt, d.date].filter(Boolean).join(" · "));
+  const K = window.TK_CART; if (K) { L.push("", `Requirement list ${K.ref}:`, ...K.lines); if (K.offer) L.push(`Preferred Takoyama Select benefit: ${K.offer.name}${K.offer.status === "preview" ? " (proposal)" : ""} — eligibility to be confirmed by the team`); }
   add("Message", d.msg);
   add("Route to", route());
   return L.join("\n");
@@ -208,13 +210,14 @@ async function submit() {
         method: "POST",
         headers: { apikey: sb.anonKey, Authorization: `Bearer ${sb.anonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ ref: C.ref, category: C.role, name: d.name, mobile: d.mobile, whatsapp: d.wa || null, language: d.lang, state: d.state, district: d.district || null, pin: d.pin || null, email: d.email || null,
-          details: { qty: d.qty, unit: d.unit, pack: d.pack, timeframe: d.timeframe, use: d.use, firm: d.firm, btype: d.btype, network: d.network, org: d.org, desig: d.desig, purpose: d.purpose, crop: d.crop, variety: d.variety, area: d.area, ctx: d.ctx, msg: d.msg, meetCat: d.meetCat, fmt: d.fmt, date: d.date },
+          details: { cart: window.TK_CART ? { ref: window.TK_CART.ref, items: window.TK_CART.items, who: window.TK_CART.who } : undefined, offer_requested: window.TK_CART?.offer?.id || undefined, qty: d.qty, unit: d.unit, pack: d.pack, timeframe: d.timeframe, use: d.use, firm: d.firm, btype: d.btype, network: d.network, org: d.org, desig: d.desig, purpose: d.purpose, crop: d.crop, variety: d.variety, area: d.area, ctx: d.ctx, msg: d.msg, meetCat: d.meetCat, fmt: d.fmt, date: d.date },
           contact_pref: C.pref, time_window: C.time || null, route: route(), consent: true, priority: ["mgmt", "dist", "bulk"].includes(C.role) ? "high" : "normal" }),
       });
       C.saved = res.ok;
     } catch (e) { C.saved = false; }
   }
   C.step = 3; draw();
+  document.dispatchEvent(new CustomEvent("tk:sent", { detail: { ref: C.ref, saved: C.saved } }));
 }
 
 document.addEventListener("click", e => {

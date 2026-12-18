@@ -545,6 +545,60 @@ header .btn,.langb{white-space:nowrap}
 .trk-o{grid-column:1/-1;font-size:0.9375rem}
 .trk-o .st{display:inline-block;margin:4px 6px 0 0;padding:4px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font-weight:600}
 @media(max-width:860px){.trk-in,.trk-f{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- requirement list (smart cart) */
+.cmp.lst[aria-pressed="true"]{background:var(--forest);color:#fff;border-color:var(--forest)}
+.cartfab{position:fixed;right:24px;bottom:96px;z-index:60;width:56px;height:56px;border-radius:50%;border:1px solid rgba(196,165,106,.6);background:#fff;color:var(--forest);display:none;place-items:center;cursor:pointer;box-shadow:0 14px 30px -12px rgba(10,30,20,.5)}
+.cartfab.has{display:grid}.cartfab svg{width:24px;height:24px}
+.cartfab b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--gold,#c4a56a);color:#132a1d;font-size:.75rem;display:grid;place-items:center;padding:0 5px}
+@media(max-width:600px){.cartfab{right:16px;bottom:84px;width:52px;height:52px}}
+.cartdlg{position:fixed;inset:0;z-index:80;background:rgba(10,24,16,.55);display:none;justify-content:flex-end}
+.cartdlg.on{display:flex}
+.cart-p{width:min(560px,100%);height:100%;background:var(--bg);display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.4)}
+.cart-p .ct-top{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 12px;border-bottom:1px solid var(--line)}
+.cart-p .ct-top small{color:var(--mute);font-size:.8125rem}.cart-p h2{margin:2px 0 0;font-size:1.75rem}
+.cart-p .ct-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:1.25rem;cursor:pointer}
+.cart-body{flex:1;overflow:auto;padding:16px 24px 24px}
+.cart-body h3{font-size:1.125rem;margin:22px 0 10px}
+.rd{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rd li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;font-size:.875rem;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.rd li i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.75rem;color:#fff}
+.rd li.ok i{background:var(--forest);border-color:var(--forest)}
+.rd li em{font-style:normal;font-size:.75rem;color:var(--mute)}.rd li.team{opacity:.8}.rd li.team em{color:var(--accent)}
+.rd-note{font-size:.8125rem;color:var(--mute);margin:10px 0 0}
+.cl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.ci{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.ci-h{display:grid;grid-template-columns:52px 1fr 32px;gap:12px;align-items:center}
+.ci-h img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--paper)}
+.ci-h small{display:block;color:var(--mute);font-size:.75rem}.ci-h b{font-size:1rem}
+.ci-x{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.ci-f{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.ci-f label{font-size:.75rem;color:var(--mute);display:grid;gap:4px}
+.ci-f input,.ci-f select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:.875rem;background:#fff;color:var(--ink);width:100%}
+@media(max-width:480px){.ci-f{grid-template-columns:1fr 1fr}.ci-f label:first-child{grid-column:1/-1}}
+.cart-body .who{display:flex;flex-wrap:wrap;gap:8px}
+.cart-body .who button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:.875rem}
+.cart-body .who button[aria-pressed="true"]{background:var(--forest);color:#fff;border-color:var(--forest)}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.rc{grid-template-columns:1fr}}
+.rcc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}
+.rcc .rtag{justify-self:start;font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.rcc small{color:var(--mute);font-size:.75rem;line-height:1.4}
+.btn.sm{min-height:34px;padding:0 14px;font-size:.8125rem}
+.sel-sub{display:block;font:500 .75rem var(--sans);color:var(--mute);margin-top:2px}
+.of{display:grid;gap:8px}
+.ofc{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.ofc:has(input:checked){border-color:var(--forest);box-shadow:0 0 0 2px rgba(31,61,43,.15)}
+.ofc input{margin-top:3px;accent-color:var(--forest)}.ofc small{display:block;color:var(--mute);font-size:.8125rem;margin-top:2px}.ofc small.t{font-size:.75rem;font-style:italic}
+.ofc em.pv{font-style:normal;font-size:.6875rem;font-weight:700;color:#8a6414;background:#fbf1dc;border-radius:999px;padding:2px 8px;margin-left:4px;white-space:nowrap}
+.adv{margin-top:16px;border:1px dashed var(--gold,#c4a56a);border-radius:12px;padding:12px 14px;background:#fffdf7}
+.adv ul{margin:6px 0;padding-left:18px;font-size:.875rem}.adv small{display:block;color:var(--mute);font-size:.8125rem;margin-top:4px}
+.fine{font-size:.75rem;color:var(--mute);margin:10px 0 0;line-height:1.5}
+.cart-body .empty{color:var(--mute);margin-top:16px}
+.cart-foot{border-top:1px solid var(--line);padding:14px 24px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;background:var(--bg)}
+.cart-foot .hint{flex-basis:100%;text-align:right;color:var(--mute);font-size:.75rem}
+.cart-foot .btn[disabled]{opacity:.5;cursor:not-allowed}
+#cartToast{position:fixed;left:50%;top:88px;transform:translate(-50%,20px);opacity:0;z-index:90;background:var(--forest);color:#fff;padding:12px 18px;border-radius:999px;font-size:.875rem;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+#cartToast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -926,7 +980,7 @@ const card = v => `<article class="card">
     <span class="crop">${esc(v.c)}</span>
     <h3>${esc(v.n)}</h3>
     <dl>${v.d ? `<div><dt>First harvest</dt><dd>${esc(v.d)} days</dd></div>` : ""}${v.y ? `<div><dt>Yield</dt><dd>${yTxt(v)} q/ha</dd></div>` : ""}${!v.d && !v.y ? `<div><dt>Family</dt><dd>${esc(famName(v.f))}</dd></div>` : ""}</dl>
-    <div class="row"><button class="open" data-open="${v.id}">View details</button><button class="cmp" data-cmp="${v.id}" aria-pressed="${st.cmp.includes(v.id)}" aria-label="Compare ${esc(title(v))}" title="Add to comparison"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v12M12 3v12M3 6h6M9 12h6"/></svg></button></div>
+    <div class="row"><button class="open" data-open="${v.id}">View details</button><button class="cmp lst" data-cart="${v.id}" aria-pressed="false" aria-label="Add ${esc(title(v))} to requirement list" title="Add to requirement list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h14l-1.4 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></button><button class="cmp" data-cmp="${v.id}" aria-pressed="${st.cmp.includes(v.id)}" aria-label="Compare ${esc(title(v))}" title="Add to comparison"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v12M12 3v12M3 6h6M9 12h6"/></svg></button></div>
   </div></article>`;
 function render() {
   chips();
@@ -1043,7 +1097,7 @@ function detailView(v) {
       </div>` : ""}
       ${highlights(v)}
       <div class="comm-box"><p>Commercial quantities and pack configurations available on request.</p>
-        <div class="acts" style="margin-top:10px"><button class="btn gold" type="button" data-connect='${esc(JSON.stringify({ role: "bulk", crop: v.c, variety: title(v), ctx: "Pack sizes and quantity for " + title(v) }))}'>Request quantity &amp; pack details</button>
+        <div class="acts" style="margin-top:10px"><button class="btn gold" type="button" data-cart="${v.id}" data-lbl="1" aria-pressed="false">Add to requirement list</button><button class="btn line" type="button" data-connect='${esc(JSON.stringify({ role: "bulk", crop: v.c, variety: title(v), ctx: "Pack sizes and quantity for " + title(v) }))}'>Request quantity &amp; pack details</button>
         <button class="btn line" type="button" data-connect='${esc(JSON.stringify({ role: "bulk", crop: v.c, variety: title(v), ctx: "On-demand supply of " + title(v), od: 1 }))}'>On-demand supply enquiry</button></div>
         <small>On-demand requests are subject to product availability, commercial feasibility and confirmation by the authorised Takoyama team.</small></div>
       ${v.s ? `<h3 style="font-size:1.375rem;margin:8px 0 6px">Plant and produce characters</h3><table class="sp"><tbody>${v.s.map(([k, x]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(x)}</td></tr>`).join("")}${v.y ? `<tr><th scope="row">Yield</th><td>${yTxt(v)} quintal per hectare</td></tr>` : ""}</tbody></table><p class="spnote">Specifications are shown as published by the company, in English.</p>`
@@ -1167,5 +1221,6 @@ render(); bars(); route();
 <script src="i18n/en.js"></script>
 <script src="i18n/page.js"></script>
 <script src="connect.js"></script>
+<script src="cart.js"></script>
 </body>
 </html>

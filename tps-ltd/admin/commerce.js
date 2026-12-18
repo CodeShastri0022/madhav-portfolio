@@ -6,8 +6,8 @@
   const A = window.ADM, { esc, fmtD } = A;
   const $ = s => document.querySelector(s);
   const inr = n => n == null ? "" : "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
-  const C = { quotes: [], approvals: [], orders: [], prs: [], txs: [], refunds: [], gateways: [], matrix: [], audit: [], aal: "aal1", factors: [], modal: null, msg: "", txf: { q: "", gw: "", st: "" } };
-  const KIND = { quotation: "Quotation", advance: "Advance payment", refund: "Refund", order_confirm: "Order confirmation", gateway_change: "Gateway change", product_publish: "Catalogue update" };
+  const C = { quotes: [], approvals: [], orders: [], prs: [], txs: [], refunds: [], gateways: [], matrix: [], audit: [], aal: "aal1", factors: [], modal: null, msg: "", txf: { q: "", gw: "", st: "" }, offers: [], reds: [], funnel: null, cap: 0, offersOn: false };
+  const KIND = { quotation: "Quotation", advance: "Advance payment", refund: "Refund", order_confirm: "Order confirmation", gateway_change: "Gateway change", product_publish: "Catalogue update", offer_publish: "Offer publication" };
   const ORD = { under_review: "Under commercial review", awaiting_team: "Awaiting team confirmation", awaiting_management: "Awaiting management approval", quotation_issued: "Quotation issued", advance_requested: "Advance payment requested", payment_pending_verification: "Payment verification pending", payment_verified: "Payment verified", confirmed: "Order confirmed", processing: "Processing", dispatched: "Dispatched", completed: "Completed", on_hold: "On hold", cancelled: "Cancelled" };
   const NEXT = { confirmed: "processing", processing: "dispatched", dispatched: "completed" };
   const role = () => A.S.me?.role;
@@ -51,6 +51,15 @@
       { at: d(5), actor_role: "sales", entity: "quotation", entity_id: "2", action: "submitted" },
       { at: d(20), actor_role: "sales", entity: "order", entity_id: "31", action: "created" },
     ];
+    const CF = (() => { try { return Function("return typeof CONFIG !== \"undefined\" ? CONFIG : {}")(); } catch (_) { return {}; } })();
+    C.offers = (CF.offers || []).map((o, i) => ({ id: 100 + i, code: o.id, name: o.name, line: o.line, terms: o.terms, who: o.who || ["farmer", "dealer", "dist", "inst"],
+      benefit_type: { knowledge: "digital", review: "advisory", priority: "operational", "dealer-pack": "advisory", consolidated: "operational" }[o.id] || "digital",
+      financial: false, est_unit_cost: 0, budget: 0, max_redemptions: null, status: "draft", created_by: me, starts_on: null, ends_on: null }));
+    C.reds = []; C.cap = 0; C.offersOn = false;
+    C.approvals.push({ id: 13, kind: "offer_publish", subject_id: "100", amount: 0, reason: 'Publish offer "Product knowledge privilege" (digital)', requested_by: me, status: "pending", created_at: d(1), payload: { code: "knowledge", liability: 0 } });
+    C.matrix.push({ kind: "offer_publish", min_amount: 0, max_amount: 0, approver_roles: ["owner", "ceo"], approvers_required: 1, needs_mfa: false },
+      { kind: "offer_publish", min_amount: 0.01, max_amount: null, approver_roles: ["owner"], approvers_required: 1, needs_mfa: true });
+    C.funnel = null;
     C.me = own;
   }
 
@@ -63,6 +72,10 @@
     Object.assign(C, { quotes: qs.data || [], approvals: ap.data || [], orders: od.data || [], prs: pr.data || [], txs: tx.data || [], refunds: rf.data || [], gateways: gw.data || [], matrix: mx.data || [], audit: au.data || [] });
     C.aal = aal.data?.currentLevel || "aal1"; C.factors = fac.data?.totp || [];
     const { data: { user } } = await sb.auth.getUser(); C.me = user?.id;
+    const [of, rd, st, fn] = await Promise.all([q("offers"), q("offer_redemptions"), sb.from("settings").select("key,value").in("key", ["offers_max_liability", "offers_enabled"]),
+      ["owner", "ceo", "sales", "auditor"].includes(role()) ? sb.rpc("conversion_funnel", { p_days: 90 }) : Promise.resolve({ data: null })]);
+    C.offers = of.data || []; C.reds = rd.data || []; C.funnel = fn.data || null;
+    const sv = Object.fromEntries((st.data || []).map(r => [r.key, r.value])); C.cap = Number(sv.offers_max_liability || 0); C.offersOn = sv.offers_enabled === true;
   }
 
   /* ------------------------------------------------ helpers */
@@ -199,10 +212,105 @@
   }
 
   /* ------------------------------------------------ actions */
+
+  /* ------------------------------------------------ Takoyama Select offers */
+  const BT = { digital: "Digital resource", advisory: "Advisory", operational: "Operational", loyalty: "Loyalty recognition", discount: "Discount", cashback: "Cashback", credit: "Credit" };
+  const WHO = { farmer: "Farmers", dealer: "Dealers", dist: "Distributors", inst: "Institutions" };
+  const liab = o => Number(o.est_unit_cost || 0) * Number(o.max_redemptions || 0);
+  function offers() {
+    const live = C.offers.filter(o => o.status === "live"), used = id => C.reds.filter(r => r.offer_id === id && r.status !== "withdrawn");
+    const committed = C.offers.filter(o => ["live", "pending_approval"].includes(o.status)).reduce((s, o) => s + liab(o), 0);
+    const k = (n, l, hl) => `<div class="kpi ${hl ? "hl" : ""}"><b>${n}</b><span>${l}</span></div>`;
+    const fin = ["discount", "cashback", "credit"];
+    const row = o => `<tr><td><b>${esc(o.name)}</b><br><small style="color:var(--mute)">${esc(o.line || "")}</small></td><td>${esc(BT[o.benefit_type] || o.benefit_type)}${fin.includes(o.benefit_type) ? " " + pill("money", "high") : ""}</td>
+      <td>${(o.who || []).map(w => esc(WHO[w] || w)).join(", ")}</td><td>${inr(o.est_unit_cost || 0)}${o.max_redemptions ? " × " + o.max_redemptions : ""}<br><small>liability ${inr(liab(o))} / budget ${inr(o.budget || 0)}</small></td>
+      <td>${used(o.id).length}${o.max_redemptions ? " / " + o.max_redemptions : ""}</td><td>${o.starts_on || o.ends_on ? esc((o.starts_on || "…") + " → " + (o.ends_on || "…")) : "No end date"}</td>
+      <td>${pill(o.status.replace("_", " "), o.status === "live" ? "converted" : o.status === "rejected" ? "high" : "")}</td>
+      <td style="white-space:nowrap">${["draft", "rejected", "paused"].includes(o.status) && can("owner", "ceo", "sales", "catalogue") ? `<button class="btn" data-c="ofedit" data-id="${o.id}">Edit</button> <button class="btn dark" data-c="ofsub" data-id="${o.id}">Send for approval</button>` : ""}
+        ${o.status === "live" && can("owner", "ceo", "sales") ? `<button class="btn" data-c="ofpause" data-id="${o.id}">Pause</button> <button class="btn" data-c="ofend" data-id="${o.id}">End</button>` : ""}</td></tr>`;
+    return `${notice()}<div class="kpis">${k(live.length, "live offers", 1)}${k(C.offers.filter(o => o.status === "pending_approval").length, "awaiting approval")}${k(C.offers.filter(o => o.status === "draft").length, "drafts")}${k(C.reds.filter(r => r.status !== "withdrawn").length, "given to customers")}${k(inr(committed) + " / " + inr(C.cap), "committed liability / company cap")}</div>
+    <div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><p style="margin:0;max-width:72ch">Takoyama Select is <b>${C.offersOn ? "on" : "off"}</b> on the website. Customers only ever see offers that are <b>live</b>, and an offer goes live only after approval: no-cost offers by the owner or a director, offers with any cost by the owner with two-step verification. Liability (unit cost × maximum uses) must fit the offer budget and the company cap. Nobody approves their own offer.</p>
+      ${can("owner", "ceo", "sales", "catalogue") ? `<button class="btn dark" data-c="ofnew">New offer</button>` : ""}</div></div>
+    <div class="card"><h3>Offers</h3>${C.offers.length ? `<div class="scroll"><table><tr><th>Offer</th><th>Benefit</th><th>For</th><th>Cost</th><th>Used</th><th>Dates</th><th>Status</th><th></th></tr>${C.offers.map(row).join("")}</table></div>` : empty("No offers yet.")}
+    <p style="font-size:0.8125rem;color:var(--mute);margin-top:10px">Prefer low-cost benefits (digital guides, order reviews, priority follow-up). Even these cost staff time, so enter a realistic unit cost. Never promise better yield, guaranteed supply or delivery dates.</p></div>`;
+  }
+  function offerForm(o = {}) {
+    const fin = o.benefit_type && ["discount", "cashback", "credit"].includes(o.benefit_type);
+    return `<label>Code<input id="of_code" value="${esc(o.code || "")}" ${o.id ? "disabled" : ""} placeholder="e.g. crop-guide" pattern="[a-z0-9-]{3,40}"></label>
+      <label>Name (customers see this)<input id="of_name" value="${esc(o.name || "")}"></label>
+      <label>One-line description<textarea id="of_line" rows="2">${esc(o.line || "")}</textarea></label>
+      <label>Terms and eligibility<textarea id="of_terms" rows="3">${esc(o.terms || "")}</textarea></label>
+      <label>Benefit type<select id="of_bt">${Object.entries(BT).map(([k, l]) => `<option value="${k}" ${o.benefit_type === k ? "selected" : ""}>${l}${["discount", "cashback", "credit"].includes(k) ? " (money: owner + MFA)" : ""}</option>`).join("")}</select></label>
+      <fieldset style="border:0;padding:0;margin:6px 0"><legend style="font-size:0.875rem">For</legend>${Object.entries(WHO).map(([k, l]) => `<label style="display:inline-flex;gap:6px;margin-right:12px"><input type="checkbox" class="of_who" value="${k}" ${(o.who || Object.keys(WHO)).includes(k) ? "checked" : ""}>${l}</label>`).join("")}</fieldset>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="of_adv" ${o.advance_only ? "checked" : ""}> Only for orders with an approved advance payment</label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+        <label>Est. cost per use (₹)<input id="of_cost" type="number" min="0" step="1" value="${o.est_unit_cost ?? 0}"></label>
+        <label>Max uses<input id="of_max" type="number" min="1" step="1" value="${o.max_redemptions ?? ""}"></label>
+        <label>Budget (₹)<input id="of_budget" type="number" min="0" step="1" value="${o.budget ?? 0}"></label>
+        <label>Starts<input id="of_s" type="date" value="${o.starts_on || ""}"></label><label>Ends<input id="of_e" type="date" value="${o.ends_on || ""}"></label></div>
+      <label>Internal note (never shown to customers)<textarea id="of_note" rows="2">${esc(o.internal_note || "")}</textarea></label>
+      <p id="of_err" style="color:#9b2c2c;font-size:0.875rem"></p>
+      <button class="btn dark" data-c="ofsave" data-id="${o.id || ""}">Save draft</button>`;
+  }
+  function readOffer(id) {
+    const g = x => $(x)?.value.trim();
+    return { id: id || "", code: g("#of_code"), name: g("#of_name"), line: g("#of_line"), terms: g("#of_terms"), benefit_type: g("#of_bt"),
+      who: [...document.querySelectorAll(".of_who:checked")].map(i => i.value), advance_only: $("#of_adv").checked,
+      est_unit_cost: g("#of_cost"), max_redemptions: g("#of_max"), budget: g("#of_budget"), starts_on: g("#of_s"), ends_on: g("#of_e"), internal_note: g("#of_note") };
+  }
+  function checkOffer(p) {
+    if (!/^[a-z0-9-]{3,40}$/.test(p.code || "")) return "Code: 3–40 lowercase letters, digits or dashes.";
+    if (!p.name || p.name.length < 3) return "Add a name.";
+    if (!p.terms || p.terms.length < 10) return "Write the terms (at least 10 characters).";
+    if (!p.who.length) return "Choose at least one customer group.";
+    const cost = Number(p.est_unit_cost || 0), max = Number(p.max_redemptions || 0), bud = Number(p.budget || 0);
+    if (["discount", "cashback", "credit"].includes(p.benefit_type) && !(cost > 0 && max > 0)) return "A money benefit needs a cost per use and a maximum number of uses.";
+    if (cost > 0 && !max) return "Set a maximum number of uses for an offer that has a cost.";
+    if (cost * max > bud) return `Liability ₹${cost * max} is above the budget ₹${bud}.`;
+    if (p.starts_on && p.ends_on && p.ends_on < p.starts_on) return "End date is before the start date.";
+    return "";
+  }
+
+  /* ------------------------------------------------ conversion funnel */
+  function funnel() {
+    const F = C.funnel || (demo() ? { activity: { carts_started: 0, carts_ready: 0, offer_views: 0 }, outcomes: { enquiries: 0, from_cart: 0, offer_requested: 0, quotations_issued: 0, orders_confirmed: 0, payments_verified: 0, offers_redeemed: C.reds.length, reward_cost: 0 } } : null);
+    if (!F) return `${notice()}<div class="card">${empty("Your role cannot see conversion figures, or the server is not connected yet.")}</div>`;
+    const a = F.activity, o = F.outcomes;
+    const steps = [["Enquiries received", o.enquiries], ["…sent from a requirement list", o.from_cart], ["Quotations issued", o.quotations_issued], ["Orders confirmed", o.orders_confirmed], ["Payments verified", o.payments_verified]];
+    const max = Math.max(1, ...steps.map(s => s[1] || 0));
+    const bar = ([l, n]) => `<div style="display:grid;grid-template-columns:minmax(150px,240px) 1fr 56px;gap:10px;align-items:center;margin:8px 0"><span>${esc(l)}</span><span style="background:#eef2ea;border-radius:6px;height:14px;overflow:hidden"><span style="display:block;height:100%;width:${(100 * (n || 0) / max).toFixed(1)}%;background:#2f5d3a"></span></span><b style="text-align:right">${n || 0}</b></div>`;
+    const k = (n, l, hl) => `<div class="kpi ${hl ? "hl" : ""}"><b>${n}</b><span>${l}</span></div>`;
+    return `${notice()}<div class="card" style="margin-bottom:14px"><h3>Real outcomes · last 90 days</h3><p style="font-size:0.875rem;color:var(--mute);margin-top:0">Counted from enquiries, quotations, orders and verified payments in the database. A click is never counted as a sale.</p>${steps.map(bar).join("")}</div>
+    <div class="card" style="margin-bottom:14px"><h3>Website activity (not sales)</h3><div class="kpis">${k(a.carts_started, "requirement lists started", 1)}${k(a.carts_ready, "lists completed")}${k(a.offer_views, "offer views")}${k(o.offer_requested, "enquiries asking for a benefit")}</div>
+      <p style="font-size:0.8125rem;color:var(--mute)">Anonymous first-party counts only: no names, phone numbers or third-party trackers.</p></div>
+    <div class="card"><h3>Takoyama Select</h3><div class="kpis">${k(o.offers_redeemed, "benefits given", 1)}${k(inr(o.reward_cost || 0), "estimated reward cost")}</div></div>
+    ${demo() ? `<p style="color:var(--mute);font-size:0.875rem">Preview mode: figures appear once Supabase is connected.</p>` : ""}`;
+  }
+
   async function click(e) {
     const b = e.target.closest("[data-c]"); if (!b) return false;
     const c = b.dataset.c, id = b.dataset.id;
     if (c === "close") { C.modal = null; A.draw(); return true; }
+    if (c === "ofnew") { open("New offer (draft)", offerForm()); return true; }
+    if (c === "ofedit") { open("Edit offer", offerForm(C.offers.find(o => String(o.id) === id))); return true; }
+    if (c === "ofsave") {
+      const p = readOffer(id); if (id) p.code = C.offers.find(o => String(o.id) === id)?.code; const err = checkOffer(p);
+      if (err) { $("#of_err").textContent = err; return true; }
+      C.modal = null;
+      if (demo()) { const o = id ? C.offers.find(x => String(x.id) === id) : null; const rec = { ...p, id: o?.id || Date.now(), status: "draft", est_unit_cost: Number(p.est_unit_cost || 0), budget: Number(p.budget || 0), max_redemptions: p.max_redemptions ? Number(p.max_redemptions) : null };
+        if (o) Object.assign(o, rec); else C.offers.push(rec); C.msg = "Draft saved (preview only; nothing goes live without approval)."; A.draw(); return true; }
+      await rpc("save_offer", { p }); return true;
+    }
+    if (c === "ofsub") {
+      const o = C.offers.find(x => String(x.id) === id), L = liab(o), committed = C.offers.filter(x => ["live", "pending_approval"].includes(x.status) && x !== o).reduce((s, x) => s + liab(x), 0);
+      if (committed + L > C.cap && L > 0) { C.msg = `Blocked: total liability would be ₹${committed + L}, above the company cap of ₹${C.cap}. The owner can raise the cap in Business settings.`; A.draw(); return true; }
+      if (demo()) { o.status = "pending_approval"; C.msg = "Sent for approval (preview). It appears in the Approval centre for the owner or a director."; A.draw(); return true; }
+      await rpc("submit_offer", { p_id: Number(id) }); return true;
+    }
+    if (c === "ofpause" || c === "ofend") {
+      if (demo()) { C.offers.find(x => String(x.id) === id).status = c === "ofpause" ? "paused" : "ended"; C.msg = "Updated (preview)."; A.draw(); return true; }
+      await rpc("set_offer_status", { p_id: Number(id), p_status: c === "ofpause" ? "paused" : "ended" }); return true;
+    }
     if (c === "dec") {
       const note = b.dataset.d === "approved" ? "" : prompt("Add a short note for the team") || "";
       await rpc("decide_approval", { p_id: +id, p_decision: b.dataset.d, p_note: note }); return true;
@@ -278,9 +386,9 @@
   document.addEventListener("input", e => { if (e.target.id === "txq") { C.txf.q = e.target.value; const p = e.target.selectionStart; A.draw(); $("#txq").focus(); $("#txq").setSelectionRange(p, p); } });
   document.addEventListener("change", e => { const m = { txg: "gw", txs: "st" }[e.target.id]; if (m) { C.txf[m] = e.target.value; A.draw(); } });
 
-  const VIEWS = { approvals: ["Approval centre", approvals], commercial: ["Quotations & orders", commercial], payments: ["Payment control centre", payments], quality: ["Catalogue quality", quality], security: ["Security & access", security] };
+  const VIEWS = { approvals: ["Approval centre", approvals], commercial: ["Quotations & orders", commercial], payments: ["Payment control centre", payments], quality: ["Catalogue quality", quality], offers: ["Takoyama Select offers", offers], funnel: ["Conversion funnel", funnel], security: ["Security & access", security] };
   window.COM = {
     has: v => v in VIEWS, title: v => VIEWS[v]?.[0], view: v => { const html = VIEWS[v][1](); C.msg = ""; return html; }, modal, click, load,
-    nav: () => [["approvals", "Approvals", C.approvals.filter(a => a.status === "pending").length], ["commercial", "Quotations & orders"], ["payments", "Payments"], ["quality", "Catalogue quality"], ["security", "Security & access"]],
+    nav: () => [["approvals", "Approvals", C.approvals.filter(a => a.status === "pending").length], ["commercial", "Quotations & orders"], ["payments", "Payments"], ["quality", "Catalogue quality"], ["offers", "Select offers", C.offers.filter(o => o.status === "pending_approval").length], ["funnel", "Conversion funnel"], ["security", "Security & access"]],
   };
 })();
