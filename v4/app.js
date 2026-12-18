@@ -1,8 +1,6 @@
 // Portfolio 4.0: renders every section from data.js. No libraries, no network calls.
 import { PROFILE, FLOATS, PROOF, PILLARS, WORK, CODEX, EXPERIENCE, STACK, FEATURED, SOURCES } from "./data.js";
 import { connections, journey, palette, cursor, rail, clock, caseHref } from "./more.js";
-import { LOGOS } from "./logos.js";
-import { STUDY, STUDY_BRANCH } from "./study-data.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -152,52 +150,11 @@ function codex() {
 
 /* ---------- stack and about ---------- */
 function stackAbout() {
-  const mark = (x) => {
-    const l = LOGOS[x];
-    if (!l) return `<span class="mono" aria-hidden="true">${esc(x.replace(/[^A-Za-z0-9+]/g, "").slice(0, 2))}</span>`;
-    const lum = parseInt(l.hex.slice(0, 2), 16) * .3 + parseInt(l.hex.slice(2, 4), 16) * .59 + parseInt(l.hex.slice(4, 6), 16) * .11;
-    return l ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="--b:${lum < 60 ? "var(--ink)" : "#" + l.hex}"><path d="${l.path}"/></svg>` : `<span class="mono" aria-hidden="true">${esc(x.replace(/[^A-Za-z0-9+]/g, "").slice(0, 2))}</span>`;
-  };
-  $("#stackList").innerHTML = STACK.map((g) => `<div><h3>${esc(g.group)}</h3><ul>${g.items.map((x) => `<li>${mark(x)}<span>${esc(x)}</span></li>`).join("")}</ul></div>`).join("");
-  const withLogo = STACK.flatMap((g) => g.items).filter((x) => LOGOS[x]);
-  const row = withLogo.map((x) => `<span class="mq-item">${mark(x)}${esc(x)}</span>`).join("");
-  $("#logoTrack").innerHTML = row + row; // drawn twice so the loop is seamless
+  $("#stackList").innerHTML = STACK.map((g) => `<div><h3>${esc(g.group)}</h3><ul>${g.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
   $("#aboutText").innerHTML = rich(PROFILE.summary);
   const lead = pillar.lead, cre = pillar.creative;
   $("#facts").innerHTML = [...lead.points, ...cre.points].map((x) => `<li>${rich(x)}</li>`).join("") + `<li>${esc(PROFILE.degree)}. CGPA 7.81. ${tag("resume")}</li>`;
   ["#gh", "#ghMenu", "#ghFoot"].forEach((s) => ($(s).href = PROFILE.github));
-}
-
-/* ---------- study log: the study branch, drawn like git log --graph ---------- */
-const APP_NAMES = Object.fromEntries(WORK.filter((w) => w.src === "site").map((w) => [w.id, w]));
-function study() {
-  const repo = PROFILE.github.replace(/\/$/, "") + "/madhav-portfolio";
-  $("#studyBranch").href = `${repo}/commits/${STUDY_BRANCH}`;
-  if (!STUDY.length) { $("#studyEmpty").hidden = false; return; }
-  const d = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  $("#studyLog").innerHTML = [...STUDY].reverse().map((s, i) => {
-    const app = APP_NAMES[s.app];
-    return `<li class="gc">
-      <button class="gc-hd" type="button" aria-expanded="${i === 0}" aria-controls="gc-${s.hash.slice(0, 7)}">
-        <span class="dot" aria-hidden="true"></span>
-        <code class="sha">${s.hash.slice(0, 7)}</code>
-        <span class="gc-t">${esc(s.title)}</span>
-        <span class="gc-m">${esc(s.app || "")} · ${d(s.date)}</span>
-      </button>
-      <div class="gc-body" id="gc-${s.hash.slice(0, 7)}" ${i === 0 ? "" : "hidden"}>
-        <p class="gc-q">${esc(s.question)}</p>
-        <ul>${s.ideas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-        <p class="gc-r"><b>Read</b> ${s.reads.map(esc).join(" · ")}</p>
-        <p class="gc-l">${app ? `<a href="${esc(caseHref(app.id))}">Applied in ${esc(app.name)} →</a>` : ""}<a href="${repo}/commit/${s.hash}" target="_blank" rel="noopener">Commit ${s.hash.slice(0, 7)} ↗</a></p>
-      </div>
-    </li>`;
-  }).join("");
-  $("#studyLog").addEventListener("click", (e) => {
-    const b = e.target.closest(".gc-hd"); if (!b) return;
-    const open = b.getAttribute("aria-expanded") !== "true";
-    b.setAttribute("aria-expanded", String(open));
-    document.getElementById(b.getAttribute("aria-controls")).hidden = !open;
-  });
 }
 
 /* ---------- term sheet ---------- */
@@ -244,7 +201,7 @@ function header() {
 /* ---------- boot ---------- */
 try {
   applyTheme(); applyMotion();
-  headings(); loader(); hero(); skills(); experience(); journey(rich); projects(); codex(); study(); stackAbout(); header();
+  headings(); loader(); hero(); skills(); experience(); journey(rich); projects(); codex(); stackAbout(); header();
   connections(openTerm); palette(openTerm); cursor(); rail(); clock();
   $("#motion").addEventListener("click", () => { motion = !motion; store.set("v4-motion", motion ? "on" : "off"); applyMotion(); if (!motion) $$(".split.pending").forEach((h) => h.classList.remove("pending")); });
   $("#theme").addEventListener("click", () => { theme = theme === "light" ? "dark" : "light"; store.set("v4-theme", theme); applyTheme(); });

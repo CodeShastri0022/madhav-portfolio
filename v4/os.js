@@ -2,7 +2,6 @@
 // Desktop: draggable windows, a dock and widgets. Phone: a home screen where apps open full screen.
 // Everything comes from data.js, the same file the scroll version uses.
 import { PROFILE, FLOATS, PILLARS, WORK, CODEX, EXPERIENCE, TIMELINE, STACK, APP_TERMS, PILLAR_SHORT, SOURCES } from "./data.js";
-import { STUDY, STUDY_BRANCH } from "./study-data.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -264,7 +263,6 @@ RENDER.terminal = (() => {
     help: "List commands", whoami: "Who is this?", about: "About me (-f for more)", exp: "Where I have worked", skills: "What I do",
     projects: "My projects (-f for details)", open: "open <project> launches an app", codex: "codex <term> explains a term", journey: "My timeline",
     stack: "Tools and languages", contact: "How to reach me", resume: "How to get my resume", ls: "List files", cat: "cat <file>",
-    git: "git log study: what I read for each project",
     firewall: "Play the firewall game", nmap: "Scan this portfolio (simulated)", theme: "Switch light or dark", zen: "Hide the desktop clutter",
     date: "Current time in Delhi", history: "Commands you ran", clear: "Clear the screen (Ctrl+L)", exit: "Close the terminal",
   };
@@ -310,20 +308,6 @@ RENDER.terminal = (() => {
         else if (f === "resume.pdf") line("cat: resume.pdf: available on request", "err");
         else line(`cat: ${esc(f || "")}: no such file`, "err");
         break;
-      }
-      case "git": {
-        const repo = `${PROFILE.github.replace(/\/$/, "")}/madhav-portfolio`;
-        if (rest[0] === "branch") { line(`  main`); line(`* <span class="ok">${esc(STUDY_BRANCH)}</span>`); break; }
-        if (rest[0] === "show" && rest[1]) {
-          const s = STUDY.find((x) => x.hash.startsWith(rest[1]));
-          if (!s) { line(`fatal: bad revision '${esc(rest[1])}'`, "err"); break; }
-          line(`<span class="warn">commit ${s.hash}</span>`); line(`<b>${esc(s.title)}</b>`); line(`<span class="dim">${esc(s.question)}</span>`);
-          s.ideas.forEach((x) => line(`  • ${esc(x)}`)); line(`<span class="dim">Read: ${s.reads.map(esc).join(" · ")}</span>`);
-          line(`<a href="${repo}/commit/${s.hash}" target="_blank" rel="noopener">View on GitHub ↗</a>`); break;
-        }
-        if (rest[0] !== "log") { line("usage: git log | git show &lt;sha&gt; | git branch", "err"); break; }
-        [...STUDY].reverse().forEach((s) => line(`<span class="ok">*</span> <button class="lnk" type="button" data-run="git show ${s.hash.slice(0, 7)}"><span class="warn">${s.hash.slice(0, 7)}</span></button> ${esc(s.subject)}`));
-        line(`<span class="dim">${STUDY.length} commits on ${esc(STUDY_BRANCH)}. git show &lt;sha&gt; to read one.</span>`); break;
       }
       case "firewall": case "play": line("Starting the firewall game…", "ok"); openApp("firewall"); break;
       case "nmap": {
@@ -485,37 +469,8 @@ RENDER.firewall = (() => {
   };
 })();
 
-/* ---------- power-on self test: once per visit, any key or tap skips it ---------- */
-function post() {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let seen = false; try { seen = sessionStorage.getItem("v4-post") === "1"; sessionStorage.setItem("v4-post", "1"); } catch { /* blocked */ }
-  if (seen || reduce || new URLSearchParams(location.search).has("app")) return;
-  const live = WORK.filter((w) => w.src === "site").length;
-  const rows = [
-    `MadhavOS BIOS v4.0  ·  ${esc(PROFILE.place)}`,
-    "CPU: curiosity, single core, overclocked ......... OK",
-    `Memory test: ${STACK.reduce((n, g) => n + g.items.length, 0)} tools and languages .............. OK`,
-    ...PILLARS.filter((p) => /^\d/.test(p.n)).slice(0, 4).map((p) => `Detecting ${esc(p.name).padEnd(24, ".")} OK`),
-    `Mounting /apps ........ ${live} live apps`,
-    `Fetching branch '${esc(STUDY_BRANCH)}' ... ${STUDY.length} commits`,
-    `Loading codex ......... ${KEYS.length} terms`,
-    "Starting desktop ...",
-  ];
-  const el = document.createElement("div");
-  el.className = "post"; el.setAttribute("role", "status"); el.setAttribute("aria-label", "MadhavOS is starting. Press any key to skip.");
-  el.innerHTML = `<pre></pre><p class="post-skip">Press any key or tap to skip</p><div class="post-bar"><i></i></div>`;
-  document.body.append(el);
-  const pre = el.querySelector("pre"), bar = el.querySelector(".post-bar i");
-  let i = 0, t;
-  const done = () => { clearTimeout(t); el.classList.add("off"); setTimeout(() => el.remove(), 450); removeEventListener("keydown", done); el.removeEventListener("click", done); };
-  const step = () => { if (i >= rows.length) { t = setTimeout(done, 380); return; } pre.innerHTML += rows[i] + "\n"; i++; bar.style.transform = `scaleX(${i / rows.length})`; t = setTimeout(step, 150); };
-  addEventListener("keydown", done); el.addEventListener("click", done);
-  step();
-}
-
 /* ---------- boot ---------- */
 try {
-  post();
   applyTheme(); clock(); launchers(); wmEvents();
   $("#theme").addEventListener("click", () => { theme = theme === "light" ? "dark" : "light"; store.set("v4-theme", theme); applyTheme(); });
   document.addEventListener("click", (e) => {

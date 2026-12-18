@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MadhavOS · Madhav Sharma</title>
+<meta name="description" content="Madhav Sharma's portfolio as a small operating system: windows, a dock, a terminal with resume commands, and a firewall mini-game. Works on phones as a home screen.">
+<meta name="theme-color" content="#030706">
+<link rel="icon" href="../favicon.svg">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+<link rel="stylesheet" href="os.css">
+</head>
+<body>
+<a class="skip" href="#dock">Skip to the apps</a>
+
+<header class="bar" id="bar">
+  <span class="bar-l"><b class="mark">M</b><b>MadhavOS</b><span class="sep" aria-hidden="true">•</span><span id="barApp">Desktop</span></span>
+  <span class="bar-r">
+    <a class="bar-link" href="./">Scroll version</a>
+    <button type="button" class="bar-btn" id="theme" aria-label="Switch light or dark">◐</button>
+    <time id="barTime">IST</time>
+  </span>
+</header>
+
+<main class="desk" id="desk" aria-label="Desktop">
+  <section class="wall" aria-hidden="true">
+    <p class="wall-name">MADHAV<span>SHARMA</span></p>
+    <p class="wall-line">Breaking systems in the lab<br><em>so they hold up in the world.</em></p>
+    <picture class="wall-photo">
+      <source type="image/webp" srcset="img/madhav-cut-695.webp">
+      <img src="img/madhav-cut-480.png" alt="" width="695" height="960">
+    </picture>
+  </section>
+
+  <aside class="widget clockw" aria-label="Clock, India Standard Time">
+    <p class="w-lbl"><span class="dot"></span>Delhi · IST</p>
+    <div class="clock-row">
+      <svg viewBox="0 0 100 100" class="analog" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" class="face"/>
+        <g class="ticks"></g>
+        <line id="hH" x1="50" y1="50" x2="50" y2="28" class="hh"/>
+        <line id="hM" x1="50" y1="50" x2="50" y2="16" class="hm"/>
+        <line id="hS" x1="50" y1="56" x2="50" y2="12" class="hs"/>
+        <circle cx="50" cy="50" r="3" class="pin"/>
+      </svg>
+      <div><p class="digital" id="digi">--:--</p><p class="date" id="date"></p></div>
+    </div>
+  </aside>
+
+  <aside class="widget statusw" aria-label="Status">
+    <p class="w-lbl"><span class="dot"></span>Status</p>
+    <p>Open to Graduate Engineer Trainee, Associate Analyst and Security Analyst roles from 2027.</p>
+  </aside>
+
+  <!-- phone home screen: app grid -->
+  <nav class="home" id="home" aria-label="Apps"></nav>
+
+  <div class="wins" id="wins"></div>
+</main>
+
+<nav class="dock" id="dock" aria-label="Dock"></nav>
+
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <p class="w-lbl">Codex</p>
+    <h3 id="sheetT"></h3>
+    <p><b>Simply:</b> <span id="sheetKid"></span></p>
+    <p class="dim"><b>For engineers:</b> <span id="sheetPro"></span></p>
+  </div>
+</div>
+
+<noscript><p class="nojs">MadhavOS needs JavaScript. <a href="./">Open the scroll version</a>.</p></noscript>
+<script type="module" src="os.js"></script>
+</body>
+</html>
