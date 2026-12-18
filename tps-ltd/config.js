@@ -15,8 +15,8 @@ const CONFIG = {
 
   hq: {
     name: "Head office, Delhi",
-    address: "201, Third Floor, Kewal Park, Azadpur, North West Delhi 110033",
-    map: "https://www.google.com/maps/search/?api=1&query=Kewal+Park+Azadpur+Delhi+110033",
+    address: "Village Bhalaswa, Delhi",
+    map: "https://www.google.com/maps/search/?api=1&query=Bhalaswa+Village+Delhi",
   },
 
   /* Regional offices. Add one per verified office:
