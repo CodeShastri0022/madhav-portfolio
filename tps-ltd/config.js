@@ -23,7 +23,10 @@ const CONFIG = {
      { name, states: ["Punjab", ...], pins: ["14", "15"], address, contact, hours, whatsapp, map } */
   offices: [],
 
-  /* Leadership and team directory. Only show names the company has approved. */
+  /* Leadership and team directory. Only show names the company has approved.
+     showTeamDirectory: false hides these cards on the website until the owner decides
+     to show staff names and positions. Mr. Sharma's own profile stays visible. */
+  showTeamDirectory: false,
   leaders: [
     { role: "Director", name: "Shri Mahesh Chandra Sharma", note: "Business proposals, partnerships and strategic enquiries" },
     { role: "CEO / Managing Director", name: null },

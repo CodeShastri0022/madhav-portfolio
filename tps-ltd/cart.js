@@ -158,7 +158,7 @@
 
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-cart]"); if (a) { e.preventDefault(); has(a.dataset.cart) && !isOpen() ? openCart() : add(a.dataset.cart); return; }
-    if (e.target.closest("#cartFab")) return openCart();
+    if (e.target.closest("#cartFab, [data-cart-open]")) return openCart();
     if (e.target.closest("[data-cart-close]") || e.target.id === "cartDlg") return closeCart();
     const rm = e.target.closest("[data-cx-rm]"); if (rm) return remove(rm.dataset.cxRm);
     const w = e.target.closest("[data-who]"); if (w) { S.who = w.dataset.who; if (S.offer && !offers().some(o => o.id === S.offer)) S.offer = ""; save(); return draw(); }

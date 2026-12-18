@@ -268,7 +268,8 @@ document.addEventListener("click", e => { if (!e.target.closest(".fabw")) $("#fa
 $("#fabMenu").addEventListener("click", e => { if (e.target.closest("a")) $("#fabMenu").classList.remove("on"); });
 
 /* ---------------- leadership directory */
-$("#dir").innerHTML = CONFIG.leaders.map(p => `<div class="dcard ${p.name ? "" : "tba"}"><small>${esc(p.role)}</small><b>${p.name ? esc(p.name) : "To be announced"}</b><span>${esc(p.note || (p.name ? "" : "Name and contact will be added once approved"))}</span>
+if (!CONFIG.showTeamDirectory) $("#dir").hidden = true;
+else $("#dir").innerHTML = CONFIG.leaders.map(p => `<div class="dcard ${p.name ? "" : "tba"}"><small>${esc(p.role)}</small><b>${p.name ? esc(p.name) : "To be announced"}</b><span>${esc(p.note || (p.name ? "" : "Name and contact will be added once approved"))}</span>
   ${p.name ? `<button class="lnk" type="button" data-connect='{"role":"mgmt"}'>Request a conversation →</button>` : ""}</div>`).join("");
 
 /* ---------------- communities */
