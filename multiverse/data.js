@@ -11,6 +11,7 @@ export const LIVE_APPS = {
   signalpost: { name: "signalpost", href: APP("signalpost/web/") },
   shadowlan: { name: "shadowlan", href: APP("shadowlan/web/") },
   kv: { name: "kv-engine playground", href: APP("kv-engine/") },
+  llm: { name: "LLM Security Gateway", href: APP("llm-security-gateway/web/") },
   jwt: { name: "JWT Attack Lab", href: APP("jwt-attack-lab/web/") },
   x509: { name: "X.509 Certificate Analyser", href: APP("x509-analyser/web/") },
   iam: { name: "IAM Policy Simulator", href: APP("iam-policy-simulator/web/") },
@@ -24,7 +25,7 @@ export const LIVE_APPS = {
 };
 const L = (k) => ({ label: LIVE_APPS[k].name, href: LIVE_APPS[k].href });
 
-/** The 21 apps queued for the build, each placed in the index section it completes. */
+/** The apps still queued for the build (A18 shipped), each placed in the index section it completes. */
 export const QUEUE = [
   { id: "A01", name: "OSINT Recon Graph", sec: "2.1", desc: "Builds an attack-surface graph of a fictional company from synthetic DNS, certificate and staff data, and ranks what an attacker would try first." },
   { id: "A02", name: "Scan Results Mapper", sec: "2.2", desc: "Reads Nmap XML output, maps hosts and services, and flags risky exposure with the reasoning for each." },
@@ -43,7 +44,6 @@ export const QUEUE = [
   { id: "A15", name: "CloudTrail Auditor", sec: "4.1", desc: "Replays synthetic CloudTrail events to spot console logins without MFA, root use, disabled logging and unusual regions." },
   { id: "A16", name: "IAM Attack-Path Graph", sec: "4.2", desc: "Models AWS privilege escalation (PassRole, policy edits, role chaining) as a graph and finds the path to admin." },
   { id: "A17", name: "Cloud Misconfiguration Scanner", sec: "4.2", desc: "Audits a synthetic AWS account export: public S3 buckets, open security groups, unencrypted volumes and exposed keys." },
-  { id: "A18", name: "LLM Security Gateway", sec: "4.3", desc: "A middleware layer that scores prompt injection, redacts PII and enforces least-privilege tool calls, with an attack corpus to test it." },
   { id: "A19", name: "Secrets Scanner", sec: "3.3", desc: "Finds leaked keys in files and git history with patterns plus entropy, and shows why each match is or is not a real secret." },
   { id: "A20", name: "VAPT Report Generator", sec: "5.1", desc: "Turns structured findings into a pentest report with CVSS, evidence, impact and remediation, exportable as Markdown." },
   { id: "A21", name: "Linux Hardening Auditor", sec: "5.3", desc: "Audits sshd_config, sysctl and file permissions against common hardening benchmarks and writes the fixes." },
@@ -89,7 +89,7 @@ export const SECTIONS = [
     items: [
       { n: "4.1", title: "AWS CloudTrail SecOps & log auditing", status: "planned", queue: Q("A15") },
       { n: "4.2", title: "Cloud IAM misconfiguration & attack-path auditor", status: "partial", text: "IAM Policy Simulator evaluates AWS policies with SCPs, boundaries and conditions. Kubernetes Manifest Auditor checks every Pod Security Standards control and writes hardened manifests.", links: [L("iam"), L("k8s")], queue: Q("A16", "A17") },
-      { n: "4.3", title: "LLM / RAG security gateway", status: "planned", queue: Q("A18") },
+      { n: "4.3", title: "LLM / RAG security gateway", status: "live", text: "LLM Security Gateway checks every request, tool call and reply: injection detection that decodes hidden text, PII tokens, tool permissions with provenance, leak checks and a hash-chained audit log, measured on a held-out set.", links: [L("llm")] },
     ],
   },
   {
@@ -134,6 +134,7 @@ export const MATRIX = [
   ["Offensive", [["Algorithm confusion and weak-secret attacks on JWTs", "jwt"], ["AES-GCM nonce-reuse forgery (Joux's attack)", "crypto"], ["ReDoS from catastrophic backtracking", "regex"], ["TLS chain and host-name failure analysis", "x509"]]],
   ["Defensive", [["PCAP detectors: scans, DNS tunnelling, beaconing", "netflow"], ["Rule-based log detection with evidence", "logsentry"], ["Signed webhooks, replay protection, SSRF guard", "signalpost"]]],
   ["Cloud", [["AWS IAM evaluation: SCPs, boundaries, conditions", "iam"], ["Pod Security Standards, RBAC, automatic hardening", "k8s"]]],
+  ["AI security", [["Prompt-injection defence in layers, measured on a held-out set", "llm"]]],
   ["ML & automation", [["Autodiff engine and neural network from scratch", "nn"], ["Backtesting with overfitting control", "backtest"], ["Monte Carlo and numerical methods", "options"]]],
   ["Systems", [["Redis-protocol server core in C++20", "kv"], ["Raft consensus under failures", "raft"]]],
 ];

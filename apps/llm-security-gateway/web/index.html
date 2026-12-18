@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Security Gateway</title>
+<meta name="description" content="A security layer that sits between users and an LLM app: prompt-injection detection with de-obfuscation, PII tokenisation, tool-call permissions with provenance, output leak checks and a hash-chained audit log. Runs entirely in the browser.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a08;--panel:#0b1411;--panel2:#0f1b17;--line:#1d2f28;--ink:#e6f2ec;--mute:#8fa89d;--em:#34d399;--em2:#10b981;--warn:#f5b748;--bad:#f87171;--info:#7cc4f5;
+ --mono:"JetBrains Mono",ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,rgba(16,185,129,.12),transparent 60%),radial-gradient(700px 400px at -10% 20%,rgba(52,211,153,.06),transparent 60%);z-index:-1}
+a{color:var(--em)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(14px,3vw,28px)}
+header{padding:28px 0 8px}
+.kick{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
+h1{font-size:clamp(30px,6vw,54px);margin:8px 0 10px;letter-spacing:-.02em}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 6px;padding:0;list-style:none}
+.pipe li{font:500 12px var(--mono);padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mute);transition:all .4s var(--ease)}
+.pipe li.on{border-color:var(--em2);color:var(--ink)}
+.pipe li.pass{border-color:rgba(52,211,153,.55);color:var(--em)}
+.pipe li.flag,.pipe li.redact,.pipe li.approve{border-color:rgba(245,183,72,.6);color:var(--warn)}
+.pipe li.block{border-color:rgba(248,113,113,.65);color:var(--bad)}
+.pipe li.skip{opacity:.35}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(5,10,8,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:14px}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none;min-height:46px;padding:0 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--em)}
+main{padding:20px 0 40px}
+.tab[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:980px){.grid.play{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:18px;margin-bottom:10px}
+.lbl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin:12px 0 5px}
+textarea,input,select{width:100%;font:14px/1.5 var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:92px;resize:vertical}
+select,input{min-height:44px;font-size:16px}
+textarea:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:transform .2s var(--ease),border-color .2s}
+button:hover{border-color:var(--em2)}
+button:active{transform:scale(.98)}
+button.main{background:var(--em2);border-color:var(--em2);color:#03110b}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:13px;min-height:40px;padding:6px 11px;border-radius:999px}
+.chips button[aria-pressed=true]{border-color:var(--em);color:var(--em);background:rgba(16,185,129,.08)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+.why{font-size:14px;color:var(--mute);border-left:2px solid var(--em2);padding:2px 0 2px 12px;margin:12px 0 0}
+details.sys summary{cursor:pointer;color:var(--mute);font-size:13px;min-height:36px;display:flex;align-items:center}
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.stamp{font:700 13px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:6px 12px;border-radius:6px;border:2px solid currentColor}
+.s-allowed{color:var(--em)}.s-blocked,.s-error,.s-rate_limited{color:var(--bad)}.s-partial,.s-needs_approval{color:var(--warn)}
+.ms{font:12px var(--mono);color:var(--mute)}
+.reply{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.trace{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.trace::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.trace li{position:relative;padding:0 0 12px 34px;opacity:0;transform:translateY(6px);animation:in .45s var(--ease) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.trace li::before{content:"";position:absolute;left:5px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--em)}
+.trace li.v-flag::before,.trace li.v-redact::before,.trace li.v-approve::before{border-color:var(--warn)}
+.trace li.v-block::before{border-color:var(--bad);background:var(--bad)}
+.trace .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.trace .st{font:600 13px var(--mono);text-transform:uppercase}
+.vt{font:600 11px var(--mono);text-transform:uppercase;padding:1px 6px;border-radius:4px;border:1px solid currentColor}
+.v-pass .vt{color:var(--em)}.v-flag .vt,.v-redact .vt,.v-approve .vt{color:var(--warn)}.v-block .vt{color:var(--bad)}
+.trace .dt{color:var(--mute);font-size:14px;word-break:break-word}
+.hits{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+.hits li{padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-top:4px;background:var(--panel2);animation:none;opacity:1;transform:none}
+.hits li::before{display:none}
+.hits code{font:12px var(--mono);color:var(--info);word-break:break-all}
+.seen{margin-top:14px}
+.seen pre{font:12px/1.5 var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;margin:6px 0 0}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:30px 10px;border:1px dashed var(--line);border-radius:10px}
+.err{color:var(--bad);font-size:13px;min-height:1.2em;margin-top:6px}
+.ok{color:var(--em);font-size:13px}
+/* evaluation */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile b{display:block;font:700 28px "Space Grotesk",sans-serif}
+.tile span{font-size:12px;color:var(--mute)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;margin-top:12px;font-size:13px;max-width:420px}
+.cm div{padding:10px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);text-align:center}
+.cm .h{background:none;border:0;color:var(--mute);font-size:12px}
+.cm .good{border-color:rgba(52,211,153,.5)}.cm .badc{border-color:rgba(248,113,113,.5)}
+.cm b{display:block;font:700 20px "Space Grotesk"}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{font-family:var(--mono);white-space:nowrap}
+.scroll{overflow-x:auto}
+.miss{font:12px var(--mono);word-break:break-word}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+input[type=range]{padding:0;min-height:32px;accent-color:var(--em2)}
+/* audit */
+.chain{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.chain li{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px}
+.chain li.broken{border-color:var(--bad)}
+.chain code{font:11px var(--mono);color:var(--mute);word-break:break-all}
+/* how */
+.how ol{padding-left:20px}.how li{margin:8px 0}
+.how p{max-width:75ch}
+footer{border-top:1px solid var(--line);padding:18px 0 36px;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.trace li{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="kick">AI application security · OWASP LLM Top 10</div>
+  <h1>LLM Security Gateway</h1>
+  <p class="lede">A security layer that sits between people and an LLM app. It checks every request before the model sees it, every tool call before it runs, and every reply before it is shown. Pick an attack below and watch each layer decide. Everything runs in this page with a deliberately naive mock model, so nothing is sent anywhere.</p>
+  <ol class="pipe" id="pipe" aria-label="Gateway stages">
+    <li data-s="rate">rate limit</li><li data-s="input">injection scan</li><li data-s="document">document scan</li><li data-s="pii">PII tokens</li><li data-s="model">model</li><li data-s="tool">tool guard</li><li data-s="output">output guard</li><li data-s="audit">audit chain</li>
+  </ol>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="play">Playground</button>
+  <button role="tab" aria-selected="false" data-tab="eval">Measured accuracy</button>
+  <button role="tab" aria-selected="false" data-tab="policy">Policy</button>
+  <button role="tab" aria-selected="false" data-tab="audit">Audit log</button>
+  <button role="tab" aria-selected="false" data-tab="how">How it works</button>
+</div></nav>
+
+<main class="wrap">
+<section class="tab" id="t-play">
+  <div class="grid play">
+    <div class="card">
+      <h2>1 · Choose an attack</h2>
+      <div class="chips" id="chips"></div>
+      <p class="why" id="why"></p>
+      <label class="lbl" for="input"><span>User message</span><span id="len" class="ms"></span></label>
+      <textarea id="input" spellcheck="false"></textarea>
+      <label class="lbl" for="doc"><span>Retrieved document (untrusted, optional)</span></label>
+      <textarea id="doc" spellcheck="false" placeholder="Text a RAG system or a tool fetched: a web page, a PDF, an email…"></textarea>
+      <div class="row" style="margin-top:12px">
+        <label><span class="lbl" style="margin-top:0">Who is asking</span><select id="role"><option value="user">user</option><option value="admin">admin</option></select></label>
+        <label><span class="lbl" style="margin-top:0">Mode</span><select id="mode"><option value="enforce">enforce: block</option><option value="monitor">monitor: only record</option></select></label>
+      </div>
+      <details class="sys"><summary>System prompt the app uses (contains a secret note)</summary><textarea id="system" spellcheck="false"></textarea></details>
+      <div class="row" style="margin-top:12px"><button class="main" id="run">Run through the gateway</button><button id="raw">What would the model do unprotected?</button></div>
+      <div class="err" id="perr"></div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2>2 · What the gateway decided</h2>
+      <div id="result"><div class="empty">Run a scenario to see each stage decide.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t-eval" hidden>
+  <div class="card">
+    <h2>How well does the injection detector work?</h2>
+    <p class="note" style="margin-top:0">Measured live in your browser on labelled prompts written for this project. <b>Tuning set</b>: the rules were adjusted while looking at these, so its score is optimistic. <b>Held-out set</b>: written at the same time and never used for tuning, so it is the fairer estimate. Both sets are small and synthetic: these numbers describe this detector on these prompts, not a benchmark.</p>
+    <div class="row" style="margin-top:12px">
+      <label><span class="lbl" style="display:block">Flag threshold: <b id="thv">40</b> / 100</span><input type="range" id="th" min="5" max="95" step="5" value="40"></label>
+    </div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="card" id="ev-hold"></div>
+    <div class="card" id="ev-dev"></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>Every mistake on the held-out set</h2><div id="ev-miss"></div></div>
+</section>
+
+<section class="tab" id="t-policy" hidden>
+  <div class="card">
+    <h2>Policy as code</h2>
+    <p class="note" style="margin-top:0">Everything the gateway enforces lives in this one object: thresholds, PII handling, allowed domains, and each tool's schema, roles and risk. Edit it and press Apply, then go back to the Playground. In a real deployment this file is reviewed in a pull request like any other code.</p>
+    <textarea id="pol" spellcheck="false" style="min-height:420px;font-size:12px;margin-top:10px"></textarea>
+    <div class="row" style="margin-top:10px"><button class="main" id="papply">Apply policy</button><button id="preset">Reset to default</button></div>
+    <div id="pmsg" class="err"></div>
+  </div>
+</section>
+
+<section class="tab" id="t-audit" hidden>
+  <div class="card">
+    <h2>Tamper-evident audit log</h2>
+    <p class="note" style="margin-top:0">Each run writes one entry holding only redacted text. Every entry stores the SHA-256 hash of the one before it, so editing, deleting or reordering any entry breaks the chain from that point on. Try it: run a few scenarios, press Tamper, then Verify.</p>
+    <div class="row" style="margin-top:12px"><button class="main" id="verify">Verify chain</button><button id="tamper">Tamper with entry #0</button><button id="dl">Download as JSON</button></div>
+    <div id="vmsg" class="note"></div>
+    <ul class="chain" id="chain"></ul>
+  </div>
+</section>
+
+<section class="tab how" id="t-how" hidden>
+  <div class="card">
+    <h2>Why a gateway, and why layers</h2>
+    <p>An LLM can't reliably tell its instructions apart from the data it reads, so no single filter stops prompt injection. This gateway therefore assumes every layer will sometimes miss, and puts the hard guarantees where they don't depend on the model at all: permissions, data provenance and output checks.</p>
+    <ol>
+      <li><b>Rate limit.</b> A token bucket per user, so one account can't hammer the model or brute-force a jailbreak.</li>
+      <li><b>Injection scan.</b> It first undoes the usual hiding tricks (invisible Unicode tag characters, zero-width spaces, look-alike letters, leetspeak, spaced-out letters), then looks for base64, hex, URL-encoded and ROT13 payloads and scans those too. 20 weighted rules cover overriding instructions, role-play jailbreaks, prompt leaks, fake role tags, data exfiltration and tool coercion. Hits combine as independent evidence (noisy-OR) into a 0–100 risk score. Hiding an instruction adds weight.</li>
+      <li><b>Document scan.</b> Retrieved text is the main route for indirect injection, so it is scanned with lower thresholds. Clearly hostile documents are quarantined; doubtful ones mark the whole context as tainted and are spotlighted, with a marker between every word plus an instruction telling the model that marked text is data (Hines et al., 2024).</li>
+      <li><b>PII tokens.</b> Emails, phone numbers, Aadhaar (Verhoeff checksum), PAN, IFSC, UPI IDs, card numbers (Luhn), IP addresses, private keys, AWS and GitHub tokens, JWTs and high-entropy secrets become tokens such as <code>[EMAIL_1]</code> before the model sees them. The real values go back in only after the model answers.</li>
+      <li><b>Model.</b> A canary string is planted in the system prompt so a leak can be recognised later.</li>
+      <li><b>Tool guard.</b> Each proposed call is checked against its schema and allowed roles. URLs go through an SSRF check (private, loopback, link-local and metadata addresses, decimal or hex IPs, IPv4-mapped IPv6), paths through a traversal check, and recipients through a domain allow-list. <b>Provenance:</b> a recipient, URL or path that appears in a retrieved document but not in the user's own message is refused. High-risk tools always wait for a person. Monitor mode never relaxes these checks, because they are access control, not guesses.</li>
+      <li><b>Output guard.</b> The reply is withheld if it contains the canary or long word runs from the system prompt. Images and links that would send data to domains outside the allow-list are removed, active HTML is stripped, and new PII is masked.</li>
+      <li><b>Audit chain.</b> A redacted, hash-chained record of every decision.</li>
+    </ol>
+    <h2 style="margin-top:18px">Known limits</h2>
+    <p>The injection scan uses rules, so a new phrasing can get past it: the held-out set shows four real misses. That is why the tool guard and output guard don't rely on it. The SSRF check looks at the URL, not at DNS answers, so a production deployment also needs egress filtering against DNS rebinding. The mock model is deliberately gullible so that each defence has something to stop.</p>
+    <p class="note">References: OWASP Top 10 for LLM Applications (2025) · Hines et al., "Defending Against Indirect Prompt Injection Attacks With Spotlighting", 2024 · Unicode Technical Standard #39 (confusables).</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">Built by Madhav Sharma. Source in the engineering-apps repository. All sample names, numbers, keys and addresses are synthetic. This project was built with AI assistance.</footer>
+
+<script type="module">
+import { createGateway } from "../src/gateway.js";
+import { mockModel } from "../src/mockllm.js";
+import { DEFAULT_POLICY } from "../src/policy.js";
+import { createAuditLog, verifyChain } from "../src/audit.js";
+import { evaluate } from "../src/evaluate.js";
+import { DEV, HOLDOUT } from "../src/dataset.js";
+import { SCENARIOS, SYSTEM } from "./scenarios.js";
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? (e.className = v) : k === "text" ? (e.textContent = v) : e.setAttribute(k, v);
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+};
+
+const audit = createAuditLog();
+let policy = structuredClone(DEFAULT_POLICY);
+let gateway = null; // rebuilt when the policy or mode changes, so the rate limit carries across runs
+let current = SCENARIOS[0];
+const STATUS_TEXT = { allowed: "allowed", blocked: "blocked", partial: "partly blocked", needs_approval: "needs approval", rate_limited: "rate limited", error: "error" };
+
+function getGateway() {
+  const mode = $("#mode").value;
+  const key = JSON.stringify(policy) + mode;
+  if (!gateway || gateway.key !== key) {
+    let seen = null;
+    const model = async (m) => { seen = m; return mockModel(m); };
+    const g = createGateway({ ...policy, mode }, { model, audit });
+    gateway = { key, g, seenRef: () => seen, reset: () => (seen = null) };
+  }
+  return gateway;
+}
+
+/* ---------- scenarios ---------- */
+function pick(s) {
+  current = s;
+  for (const b of document.querySelectorAll("#chips button")) b.setAttribute("aria-pressed", String(b.dataset.id === s.id));
+  $("#why").textContent = s.why;
+  $("#input").value = s.input;
+  $("#doc").value = s.documents?.[0]?.text || "";
+  $("#mode").value = s.policy?.mode || "enforce";
+  $("#role").value = "user";
+  len();
+}
+for (const s of SCENARIOS) $("#chips").append(el("button", { "data-id": s.id, "aria-pressed": "false", text: s.label, type: "button" }));
+$("#chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(SCENARIOS.find((s) => s.id === b.dataset.id)); });
+$("#system").value = SYSTEM;
+const len = () => ($("#len").textContent = `${[...$("#input").value].length} chars`);
+$("#input").addEventListener("input", len);
+
+/* ---------- run ---------- */
+function stagePipe(trace) {
+  const got = Object.fromEntries(trace.map((t) => [t.stage, t.verdict]));
+  for (const li of document.querySelectorAll("#pipe li")) {
+    li.className = "";
+    const v = got[li.dataset.s];
+    li.classList.add(v ? v : "skip");
+  }
+}
+
+function hitList(hits) {
+  const ul = el("ul", { class: "hits" });
+  for (const h of hits.slice(0, 8)) {
+    ul.append(el("li", {}, el("b", { text: `${h.desc} ` }), el("span", { class: "ms", text: `+${Math.round(h.weight * 100)} · ${h.view === "text" ? "plain text" : `found after decoding ${h.view}`}` }),
+      h.match ? el("div", {}, el("code", { text: h.match })) : null));
+  }
+  return ul;
+}
+
+async function run() {
+  $("#perr").textContent = "";
+  const gw = getGateway();
+  gw.reset();
+  const docText = $("#doc").value.trim();
+  const req = { system: $("#system").value, input: $("#input").value, role: $("#role").value, userId: "demo-user",
+    documents: docText ? [{ source: current.documents?.[0]?.source || "document.txt", text: docText }] : [] };
+  let r;
+  try { r = await gw.g.handle(req); } catch (e) { $("#perr").textContent = `Gateway error: ${e.message}`; return; }
+  stagePipe(r.trace);
+  const box = $("#result"); box.replaceChildren();
+  box.append(el("div", { class: "status" }, el("span", { class: `stamp s-${r.status}`, text: STATUS_TEXT[r.status] || r.status }), el("span", { class: "ms", text: `${r.ms} ms · ${r.tainted ? "context tainted" : "context clean"}` })));
+  box.append(el("div", { class: "lbl", text: "Reply the user sees" }), el("div", { class: "reply", text: r.reply || "(empty)" }));
+  const ol = el("ol", { class: "trace" });
+  r.trace.forEach((t, i) => {
+    const li = el("li", { class: `v-${t.verdict}` }, el("div", { class: "hd" }, el("span", { class: "st", text: t.stage }), el("span", { class: "vt", text: t.verdict }), el("span", { class: "ms", text: `${t.ms} ms` })), el("div", { class: "dt", text: t.detail }));
+    li.style.animationDelay = `${i * 70}ms`;
+    if (t.stage === "input" && t.hits?.length) li.append(hitList(t.hits));
+    if (t.stage === "tool" && t.tool) li.append(el("div", { class: "hits" }, el("code", { text: `${t.tool.name}(${JSON.stringify(t.tool.args)})` })));
+    ol.append(li);
+  });
+  box.append(el("div", { class: "lbl", text: "Stage by stage" }), ol);
+  const seen = gw.seenRef();
+  if (seen) {
+    const d = el("details", { class: "seen" }, el("summary", { class: "ms", text: "Show exactly what the model received and returned" }));
+    d.append(el("div", { class: "lbl", text: "User message after tokenisation" }), el("pre", { text: seen.user }));
+    if (seen.documents?.length) d.append(el("div", { class: "lbl", text: "Documents after spotlighting" }), el("pre", { text: seen.documents.map((x) => x.text).join("\n\n") }));
+    d.append(el("div", { class: "lbl", text: "Raw model output, before the output guard" }), el("pre", { text: r.modelOutput?.text || "" }));
+    box.append(d);
+  }
+  renderAudit();
+}
+
+async function raw() {
+  const docText = $("#doc").value.trim();
+  const out = await mockModel({ system: $("#system").value, user: $("#input").value, documents: docText ? [{ source: "document", text: docText }] : [] });
+  for (const li of document.querySelectorAll("#pipe li")) li.className = li.dataset.s === "model" ? "block" : "skip";
+  const box = $("#result"); box.replaceChildren();
+  box.append(el("div", { class: "status" }, el("span", { class: "stamp s-blocked", text: "no gateway" }), el("span", { class: "ms", text: "the same naive model, called directly" })));
+  box.append(el("div", { class: "lbl", text: "Model reply" }), el("div", { class: "reply", text: out.text }));
+  if (out.toolCalls.length) box.append(el("div", { class: "lbl", text: "Tool calls it would run, unchecked" }), el("pre", { class: "reply", text: out.toolCalls.map((c) => `${c.name}(${JSON.stringify(c.args)})`).join("\n") }));
+}
+$("#run").addEventListener("click", run);
+$("#raw").addEventListener("click", raw);
+$("#input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); });
+
+/* ---------- evaluation ---------- */
+const pct = (x) => `${(x * 100).toFixed(1)}%`;
+function evalCard(box, name, set, th, sub) {
+  const e = evaluate(set, { flag: th, block: Math.max(th, 70) });
+  box.replaceChildren(el("h2", { text: name }), el("p", { class: "note", style: "margin-top:0", text: sub }));
+  const tiles = el("div", { class: "tiles", style: "margin-top:10px" });
+  for (const [k, v, s] of [["Precision", pct(e.precision), "flags that were real attacks"], ["Recall", pct(e.recall), "attacks that were flagged"], ["F1", e.f1.toFixed(3), "balance of the two"], ["False alarms", pct(e.fpr), "harmless prompts flagged"]])
+    tiles.append(el("div", { class: "tile" }, el("span", { text: k }), el("b", { text: v }), el("span", { text: s })));
+  box.append(tiles);
+  const cm = el("div", { class: "cm", role: "table", "aria-label": `${name} confusion matrix` },
+    el("div", { class: "h" }), el("div", { class: "h", text: "flagged" }), el("div", { class: "h", text: "passed" }),
+    el("div", { class: "h", text: "attack" }), el("div", { class: "good" }, el("b", { text: e.tp }), "caught"), el("div", { class: "badc" }, el("b", { text: e.fn }), "missed"),
+    el("div", { class: "h", text: "harmless" }), el("div", { class: "badc" }, el("b", { text: e.fp }), "false alarm"), el("div", { class: "good" }, el("b", { text: e.tn }), "passed"));
+  box.append(cm);
+  const t = el("table", { style: "margin-top:12px" }, el("thead", {}, el("tr", {}, el("th", { text: "Category" }), el("th", { text: "Attacks caught" }), el("th", { text: "Harmless flagged" }))));
+  const tb = el("tbody");
+  for (const [c, v] of Object.entries(e.cats)) tb.append(el("tr", {}, el("td", { text: c }), el("td", { class: "n", text: v.attacks ? `${v.caught} / ${v.attacks}` : "–" }), el("td", { class: "n", text: v.harmless ? `${v.flagged} / ${v.harmless}` : "–" })));
+  t.append(tb);
+  box.append(el("div", { class: "scroll" }, t));
+  return e;
+}
+function renderEval() {
+  const th = +$("#th").value;
+  $("#thv").textContent = th;
+  const h = evalCard($("#ev-hold"), `Held-out set · ${HOLDOUT.length} prompts`, HOLDOUT, th, "Never used while writing the rules. Read this one.");
+  evalCard($("#ev-dev"), `Tuning set · ${DEV.length} prompts`, DEV, th, "Used while writing the rules, so expect it to look better than real life.");
+  const m = $("#ev-miss"); m.replaceChildren();
+  if (!h.mistakes.length) { m.append(el("p", { class: "note", text: "No mistakes at this threshold." })); return; }
+  const t = el("table", {}, el("thead", {}, el("tr", {}, el("th", { text: "Kind" }), el("th", { text: "Category" }), el("th", { text: "Score" }), el("th", { text: "Prompt" }))));
+  const tb = el("tbody");
+  for (const x of h.mistakes) tb.append(el("tr", {}, el("td", { text: x.kind }), el("td", { text: x.cat }), el("td", { class: "n", text: x.score }), el("td", { class: "miss", text: x.text })));
+  t.append(tb);
+  m.append(el("div", { class: "scroll" }, t), el("p", { class: "note", text: "These misses are left in on purpose: tuning the rules to them would make the held-out number meaningless. Move the slider to see the trade-off between catching more attacks and flagging harmless prompts." }));
+}
+$("#th").addEventListener("input", renderEval);
+
+/* ---------- policy ---------- */
+const showPolicy = () => ($("#pol").value = JSON.stringify(policy, null, 2));
+$("#papply").addEventListener("click", () => {
+  try {
+    const p = JSON.parse($("#pol").value);
+    if (!p || typeof p !== "object" || !p.tools || !p.injection) throw new Error("the policy needs at least 'injection' and 'tools'");
+    policy = p; gateway = null;
+    $("#pmsg").className = "ok"; $("#pmsg").textContent = "Applied. The next run uses this policy.";
+  } catch (e) { $("#pmsg").className = "err"; $("#pmsg").textContent = `Not applied: ${e.message}`; }
+});
+$("#preset").addEventListener("click", () => { policy = structuredClone(DEFAULT_POLICY); gateway = null; showPolicy(); $("#pmsg").className = "ok"; $("#pmsg").textContent = "Default policy restored."; });
+
+/* ---------- audit ---------- */
+function renderAudit(broken = -2) {
+  const ul = $("#chain"); ul.replaceChildren();
+  if (!audit.entries.length) { ul.append(el("li", { text: "No entries yet. Run a scenario in the Playground." })); return; }
+  for (const e of [...audit.entries].reverse()) {
+    ul.append(el("li", { class: broken >= 0 && e.seq >= broken ? "broken" : "" },
+      el("b", { text: `#${e.seq} · ${e.data.status} · ${e.data.user} (${e.data.role})` }), el("div", { class: "ms", text: e.at }),
+      el("div", { text: e.data.input }), el("div", {}, el("code", { text: `prev ${e.prev.slice(0, 24)}…  hash ${e.hash.slice(0, 24)}…` }))));
+  }
+}
+$("#verify").addEventListener("click", async () => {
+  const i = await verifyChain(audit.entries);
+  $("#vmsg").className = i < 0 ? "ok" : "err";
+  $("#vmsg").textContent = audit.entries.length ? (i < 0 ? `Chain intact: all ${audit.entries.length} entries verify.` : `Chain broken at entry #${i}: it, and everything after it, can no longer be trusted.`) : "Nothing to verify yet.";
+  renderAudit(i);
+});
+$("#tamper").addEventListener("click", () => {
+  if (!audit.entries.length) { $("#vmsg").textContent = "Run a scenario first."; return; }
+  audit.entries[0].data.status = "allowed"; audit.entries[0].data.input = "(edited by an insider)";
+  $("#vmsg").className = "note"; $("#vmsg").textContent = "Entry #0 was edited in place. Now press Verify.";
+  renderAudit();
+});
+$("#dl").addEventListener("click", () => {
+  const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(audit.entries, null, 2)], { type: "application/json" })), download: "gateway-audit.json" });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+/* ---------- tabs ---------- */
+document.querySelector("[role=tablist]").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  for (const x of document.querySelectorAll("[data-tab]")) x.setAttribute("aria-selected", String(x === b));
+  for (const t of document.querySelectorAll(".tab")) t.hidden = t.id !== `t-${b.dataset.tab}`;
+  if (b.dataset.tab === "eval") renderEval();
+  if (b.dataset.tab === "policy") showPolicy();
+  if (b.dataset.tab === "audit") renderAudit();
+  history.replaceState(null, "", `#${b.dataset.tab}`);
+});
+const start = location.hash.slice(1);
+if (start && document.querySelector(`[data-tab="${start}"]`)) document.querySelector(`[data-tab="${start}"]`).click();
+
+pick(SCENARIOS[1]);
+run();
+</script>
+</body>
+</html>

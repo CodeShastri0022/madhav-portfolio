@@ -73,7 +73,7 @@ export const PILLARS = [
     points: [
       "Software and Network Analyst Intern at Takoyama Plant Science Japan: development, testing, maintenance and front-end work.",
       "Built a basic vulnerability scanner that detects [[XSS]] and [[SQL injection]] weaknesses.",
-      "Fifteen browser apps on this site, from a storage engine to a [[Raft]] consensus visualiser.",
+      "Sixteen browser apps on this site, from a storage engine to a [[Raft]] consensus visualiser.",
     ],
     apps: ["kv", "raft", "regex", "signalpost"], src: "resume",
   },
@@ -137,6 +137,7 @@ const APP_DESC = {
   "signalpost": "A webhook relay that defends itself: signed messages, replay protection, an SSRF guard, jittered retries and a hash-chained audit log, with six attack and failure scenarios to run live.",
   "shadowlan": "ARP spoofing, SSL stripping and Kaminsky DNS poisoning against a simulated LAN. Toggle DAI, HSTS or port randomisation and see which defence stops which attack.",
   "kv": "A redis-cli style prompt for a Redis-protocol key-value server, showing the raw RESP bytes, pipelining and commands split across reads.",
+  "llm": "A security layer between people and an LLM app: prompt-injection detection that sees through hidden text, PII tokens, tool permissions with provenance, leak checks and a hash-chained audit log. Run 12 attacks live.",
   "jwt": "Decode and verify JSON Web Tokens, test for weak HMAC secrets and algorithm confusion, and audit headers and claims against RFC 8725.",
   "x509": "A hand-written DER parser that reads certificate chains, checks every signature up the chain, matches host names and flags what breaks TLS.",
   "iam": "Evaluate AWS IAM policies the documented way: explicit deny, SCPs, resource policies, boundaries and every condition operator, with a statement trace and a linter.",
@@ -151,7 +152,7 @@ const APP_DESC = {
 
 const PILLAR_OF_APP = {
   netflow: "defense", logsentry: "defense", x509: "defense", signalpost: "software", shadowlan: "defense", kv: "software",
-  jwt: "offense", crypto: "offense", raft: "software", regex: "software",
+  llm: "defense", jwt: "offense", crypto: "offense", raft: "software", regex: "software",
   iam: "cloud-data", k8s: "cloud-data", nn: "cloud-data", options: "cloud-data", backtest: "cloud-data",
 };
 const PILLAR_OF_SECTION = (sec) =>
@@ -231,7 +232,7 @@ export const STACK = [
 ];
 
 /** Apps shown large under Featured projects, in order. The rest appear under Apps. */
-export const FEATURED = ["netflow", "jwt", "iam", "crypto"];
+export const FEATURED = ["llm", "netflow", "jwt", "iam"];
 
 /* ---------- Portfolio 3.0 additions: how things connect ---------- */
 
@@ -250,6 +251,9 @@ Object.assign(CODEX, {
   "finite automaton": { kid: "A board game where each letter moves you to the next square.", pro: "A state machine that reads input symbol by symbol; Thompson's construction turns a regex into an NFA that runs in linear time." },
   "backpropagation": { kid: "After a wrong guess, sending blame backwards so each part learns how much to change.", pro: "Reverse-mode automatic differentiation over the network graph to get every weight's gradient in one pass." },
   "Black-Scholes": { kid: "A formula that prices the right to buy something later at a fixed price.", pro: "Closed-form European option pricing under lognormal prices and constant volatility; the basis for implied volatility." },
+  "prompt injection": { kid: "Hiding a sneaky order inside a message so a chatbot obeys it instead of its owner.", pro: "Text that an LLM treats as instructions instead of data, typed directly or planted in content it reads (indirect injection); OWASP LLM01. No filter stops it fully, so tools and outputs need their own guards." },
+  "spotlighting": { kid: "Highlighting the parts a chatbot should only read, never obey.", pro: "Marking untrusted text (delimiters, a datamark between words, or encoding) and telling the model that marked text is data (Hines et al., 2024)." },
+  "PII": { kid: "Facts that point to one real person, like a phone number or an ID card number.", pro: "Personally identifiable information; tokenising it before an LLM call keeps raw values away from the model provider." },
   "overfitting": { kid: "Memorising last year's exam answers instead of learning the subject.", pro: "A model or strategy tuned to noise in the sample; caught with out-of-sample tests and multiple-testing corrections." },
 });
 
@@ -260,6 +264,7 @@ export const APP_TERMS = {
   signalpost: ["SSRF", "CIA triad", "TLS"],
   shadowlan: ["TCP/IP", "DNS", "TLS"],
   kv: ["TCP/IP"],
+  llm: ["prompt injection", "spotlighting", "SSRF", "PII"],
   jwt: ["JWT", "OWASP Top 10", "attack surface"],
   x509: ["X.509", "TLS"],
   iam: ["IAM", "attack surface"],
