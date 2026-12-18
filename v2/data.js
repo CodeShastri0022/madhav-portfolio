@@ -73,7 +73,7 @@ export const PILLARS = [
     points: [
       "Software and Network Analyst Intern at Takoyama Plant Science Japan: development, testing, maintenance and front-end work.",
       "Built a basic vulnerability scanner that detects [[XSS]] and [[SQL injection]] weaknesses.",
-      "Fourteen browser apps on this site, from a storage engine to a [[Raft]] consensus visualiser.",
+      "Fifteen browser apps on this site, from a storage engine to a [[Raft]] consensus visualiser.",
     ],
     apps: ["kv", "raft", "regex", "signalpost"], src: "resume",
   },
@@ -135,6 +135,7 @@ const APP_DESC = {
   "netflow": "Open a .pcap or .pcapng capture to see traffic over time, top talkers and flows, plus alerts for port scans, DNS tunnelling and C2 beaconing.",
   "logsentry": "Scan Linux auth logs and web access logs with YAML rules for brute force, password spraying, root shells, path traversal and injection, with evidence for every alert.",
   "signalpost": "A webhook relay that defends itself: signed messages, replay protection, an SSRF guard, jittered retries and a hash-chained audit log, with six attack and failure scenarios to run live.",
+  "shadowlan": "ARP spoofing, SSL stripping and Kaminsky DNS poisoning against a simulated LAN. Toggle DAI, HSTS or port randomisation and see which defence stops which attack.",
   "kv": "A redis-cli style prompt for a Redis-protocol key-value server, showing the raw RESP bytes, pipelining and commands split across reads.",
   "jwt": "Decode and verify JSON Web Tokens, test for weak HMAC secrets and algorithm confusion, and audit headers and claims against RFC 8725.",
   "x509": "A hand-written DER parser that reads certificate chains, checks every signature up the chain, matches host names and flags what breaks TLS.",
@@ -149,7 +150,7 @@ const APP_DESC = {
 };
 
 const PILLAR_OF_APP = {
-  netflow: "defense", logsentry: "defense", x509: "defense", signalpost: "software", kv: "software",
+  netflow: "defense", logsentry: "defense", x509: "defense", signalpost: "software", shadowlan: "defense", kv: "software",
   jwt: "offense", crypto: "offense", raft: "software", regex: "software",
   iam: "cloud-data", k8s: "cloud-data", nn: "cloud-data", options: "cloud-data", backtest: "cloud-data",
 };

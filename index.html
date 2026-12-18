@@ -373,14 +373,14 @@ footer{padding:26px max(5vw,16px);border-top:1px solid var(--line);display:flex;
   <div class="mwhead">
     <div>
       <h2>Beyond the edit</h2>
-      <p class="lede">I also build engineering tools. Fourteen of my projects run live in your browser, each on the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, the rest as JavaScript modules with their own test suites. Files and text you open stay on your device.</p>
+      <p class="lede">I also build engineering tools. Fifteen of my projects run live in your browser, each on the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, the rest as JavaScript modules with their own test suites. Files and text you open stay on your device.</p>
     </div>
-    <div class="mwstats"><div><b>14</b>working apps</div><div><b>3</b>languages</div><div><b>0</b>files uploaded</div></div>
+    <div class="mwstats"><div><b>15</b>working apps</div><div><b>3</b>languages</div><div><b>0</b>files uploaded</div></div>
   </div>
   <div class="tomes" id="tomes"></div>
   <a class="sec" href="security/"><span><b>Network security and systems showcase</b>netflow-inspector, logsentry, kv-engine and orderbook: 134 automated tests, 14 detections mapped to MITRE ATT&amp;CK, and the design behind each one.</span><i>Read the case studies →</i></a>
   <a class="sec" href="v4/"><span><b>Portfolio 4.0</b>My engineering portfolio with a desktop mode: MadhavOS has windows, a dock, a terminal that answers resume questions and a firewall game, and turns into a phone home screen on mobile. Plus case studies, a project index and a skills map.</span><i>Open Portfolio 4.0 →</i></a>
-  <div class="mwfoot"><a class="btn" href="apps/">Open all fourteen apps</a><span class="note">Sample data in every app is synthetic.</span></div>
+  <div class="mwfoot"><a class="btn" href="apps/">Open all fifteen apps</a><span class="note">Sample data in every app is synthetic.</span></div>
 </div></section>
 
 <section class="band series" id="series"><div class="wrap">
@@ -520,6 +520,7 @@ x509:'<path d="M6 8h28v18H6z" fill="none" stroke="#ffb020" stroke-width="1.6"/><
 iam:'<path d="M20 4 L34 10 V20 C34 29 27 34 20 37 C13 34 6 29 6 20 V10Z" fill="none" stroke="#ffb020" stroke-width="1.6"/><path d="M14 20l4 4 8-9" fill="none" stroke="#ffb020" stroke-width="2"/>',
 opt:'<path d="M5 32 Q14 30 20 18 T35 6" fill="none" stroke="#ffb020" stroke-width="1.8"/><path d="M5 35h30M5 5v30" stroke="#ffb020" stroke-width="1.2"/><circle cx="20" cy="18" r="2.5" fill="#ffb020"/>',
 hook:'<path d="M8 30 a8 8 0 1 1 8 -8 h10" fill="none" stroke="#ffb020" stroke-width="1.8"/><circle cx="30" cy="22" r="5" fill="none" stroke="#ffb020" stroke-width="1.8"/><path d="M24 8 l3 3 6 -6" fill="none" stroke="#ffb020" stroke-width="1.8"/>',
+lan:'<rect x="15" y="4" width="10" height="8" rx="1.5" fill="none" stroke="#ffb020" stroke-width="1.6"/><rect x="3" y="28" width="10" height="8" rx="1.5" fill="none" stroke="#ffb020" stroke-width="1.6"/><rect x="27" y="28" width="10" height="8" rx="1.5" fill="none" stroke="#ffb020" stroke-width="1.6"/><path d="M20 12v8M8 28v-8h24v8" fill="none" stroke="#ffb020" stroke-width="1.6"/><circle cx="20" cy="20" r="3" fill="#ffb020"/>',
 raft:'<circle cx="20" cy="20" r="15" fill="none" stroke="#ffb020" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="20" cy="5" r="4" fill="#ffb020"/><circle cx="34" cy="25" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/><circle cx="6" cy="25" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/><circle cx="12" cy="34" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/><circle cx="28" cy="34" r="3" fill="none" stroke="#ffb020" stroke-width="1.5"/>',
 crypto:'<rect x="9" y="17" width="22" height="17" rx="2" fill="none" stroke="#ffb020" stroke-width="1.7"/><path d="M14 17v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#ffb020" stroke-width="1.7"/><circle cx="20" cy="25" r="2.5" fill="#ffb020"/>',
 regex:'<circle cx="7" cy="20" r="4" fill="none" stroke="#ffb020" stroke-width="1.6"/><circle cx="20" cy="20" r="4" fill="none" stroke="#ffb020" stroke-width="1.6"/><circle cx="33" cy="20" r="4" fill="none" stroke="#ffb020" stroke-width="1.6"/><circle cx="33" cy="20" r="2" fill="#ffb020"/><path d="M11 20h5M24 20h5M17 16 Q20 8 23 16" fill="none" stroke="#ffb020" stroke-width="1.4"/>',
@@ -531,6 +532,7 @@ const tomes=[
  ['net','#0a7a66','Network security · Python','NetFlow Inspector','Open a .pcap or .pcapng capture to see traffic over time, top talkers and flows, plus alerts for port scans, DNS tunnelling and C2 beaconing.','netflow-inspector/'],
  ['log','#c8371e','Detection engineering · Python','LogSentry','Scan Linux auth logs and web access logs with YAML rules for brute force, password spraying, root shells, path traversal and injection, with evidence for every alert.','logsentry/'],
  ['hook','#b8326e','Network security · Python','signalpost','A webhook relay that defends itself: signed messages, replay protection, an SSRF guard, jittered retries and a hash-chained audit log, with six attack and failure scenarios to run live.','signalpost/web/'],
+ ['lan','#3d7a2a','Network attack and defence · Python','shadowlan','ARP spoofing, SSL stripping and Kaminsky DNS poisoning against a simulated LAN. Toggle DAI, HSTS or port randomisation and see which defence stops which attack.','shadowlan/web/'],
  ['kv','#2b8fd6','Systems · C++20','kv-engine playground','A redis-cli style prompt for a Redis-protocol key-value server, showing the raw RESP bytes, pipelining and commands split across reads.','kv-engine/'],
  ['jwt','#8a5a12','Application security · JavaScript','JWT Attack Lab','Decode and verify JSON Web Tokens, test for weak HMAC secrets and algorithm confusion, and audit headers and claims against RFC 8725.','jwt-attack-lab/web/'],
  ['x509','#1f5fa8','PKI and TLS · JavaScript','X.509 Certificate Analyser','A hand-written DER parser that reads certificate chains, checks every signature up the chain, matches host names and flags what breaks TLS.','x509-analyser/web/'],

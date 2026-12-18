@@ -9,6 +9,7 @@ export const LIVE_APPS = {
   netflow: { name: "NetFlow Inspector", href: APP("netflow-inspector/") },
   logsentry: { name: "LogSentry", href: APP("logsentry/") },
   signalpost: { name: "signalpost", href: APP("signalpost/web/") },
+  shadowlan: { name: "shadowlan", href: APP("shadowlan/web/") },
   kv: { name: "kv-engine playground", href: APP("kv-engine/") },
   jwt: { name: "JWT Attack Lab", href: APP("jwt-attack-lab/web/") },
   x509: { name: "X.509 Certificate Analyser", href: APP("x509-analyser/web/") },
