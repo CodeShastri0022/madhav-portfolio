@@ -31,7 +31,7 @@ en: {
   "hero.explore": "Explore the catalogue", "hero.become": "Become a dealer",
   "m.enquire": "Enquire now", "m.wa": "WhatsApp our team", "m.meet": "Schedule a meeting", "m.region": "Find regional contact", "m.mgmt": "Connect with management",
   "q.help": "How can we assist you today?",
-  "r.farmer": "Farmer / Grower", "r.dealer": "Dealer / Retailer", "r.dist": "Distributor", "r.inst": "Institution", "r.biz": "Business collaboration", "r.product": "Product enquiry", "r.mgmt": "Connect with management", "r.other": "Other enquiry",
+  "r.farmer": "Farmer / Grower", "r.dealer": "Dealer / Retailer", "r.dist": "Distributor", "r.inst": "Institution", "r.biz": "Business collaboration", "r.product": "Product enquiry", "r.mgmt": "Connect with management", "r.other": "Other enquiry", "r.bulk": "Bulk / on-demand supply", "f.qty": "Required quantity", "f.unit": "Unit", "f.pack": "Preferred pack", "f.timeframe": "Needed by", "f.use": "Intended use",
   "f.name": "Full name", "f.mobile": "Mobile number", "f.wa": "WhatsApp number (if different)", "f.lang": "Preferred language", "f.state": "State", "f.district": "District", "f.pin": "PIN code", "f.email": "Email (optional)",
   "f.crop": "Crop of interest", "f.variety": "Variety of interest", "f.area": "Approximate area or requirement", "f.msg": "Your query or message",
   "f.firm": "Business / firm name", "f.btype": "Business type", "f.network": "Existing network", "f.org": "Organisation", "f.desig": "Designation", "f.purpose": "Purpose", "f.date": "Preferred date", "f.time": "Preferred time", "f.format": "Meeting format",

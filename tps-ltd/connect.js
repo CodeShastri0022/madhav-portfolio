@@ -18,6 +18,7 @@ function applyLang() {
   $("#langBtn b").textContent = langName(lang).name;
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   if (C.open) draw();
+  window.pageLang?.(lang);
 }
 function setLang(id, remember) {
   lang = id;
@@ -57,6 +58,7 @@ const ROLES = [
   { id: "biz", k: "r.biz", ic: '<path d="M8 12l3 3 5-6"/><circle cx="12" cy="12" r="9"/>', f: ["org", "desig", "purpose", "msg"], req: ["org"] },
   { id: "product", k: "r.product", ic: '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>', f: ["crop", "variety", "msg"], req: ["msg"] },
   { id: "mgmt", k: "r.mgmt", ic: '<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>', f: ["org", "desig", "purpose", "msg"], req: ["purpose"], meet: true },
+  { id: "bulk", k: "r.bulk", ic: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>', f: ["crop", "variety", "qty", "unit", "pack", "timeframe", "use", "msg"], req: ["qty", "unit"] },
   { id: "other", k: "r.other", ic: '<path d="M4 5h16v11H8l-4 4z"/>', f: ["msg"], req: ["msg"] },
 ];
 const SEL = {
@@ -64,6 +66,10 @@ const SEL = {
   purpose: ["Business proposal", "Dealership opportunity", "Distributor partnership", "Institutional purchase", "Private label", "Product consultation", "Other"],
   meetCat: ["Meet management", "Discuss dealership opportunities", "Distributor partnership discussion", "Product consultation", "Regional business meeting", "General corporate enquiry"],
   fmt: ["Phone call", "WhatsApp call", "Video meeting", "In-person meeting"],
+  unit: ["kg", "g", "Packets", "Boxes", "Cartons", "Bulk lot", "Number of seeds", "Other"],
+  pack: ["Trial / sample", "Small pack", "Standard pack", "Bulk pack", "Custom / not sure"],
+  timeframe: ["Within 2 weeks", "Within a month", "Next sowing season", "Flexible"],
+  use: ["Own cultivation", "Resale (dealer / retailer)", "Distribution", "Institutional / FPO", "Trial plot", "Other"],
 };
 
 /* ---------------- connect state */
@@ -93,10 +99,10 @@ const fld = (k, type = "text", extra = "") => {
   const req = (C.role && (ROLES.find(r => r.id === C.role).req || []).includes(k)) || ["name", "mobile", "state"].includes(k);
   const v = esc(C.d[k] || ""), lab = `${esc(t("f." + k))}${req ? " *" : ""}`;
   let input;
-  if (k === "state") input = `<select id="c-${k}" data-k="${k}"><option value="">—</option>${STATES.map(s => `<option ${C.d.state === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>`;
+  if (k === "state") input = `<select id="c-${k}" data-k="${k}"><option value="">—</option>${STATES.map(s => `<option value="${esc(s)}" ${C.d.state === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>`;
   else if (k === "lang") input = `<select id="c-${k}" data-k="${k}">${LANGS.map(l => `<option value="${l.id}" ${C.d.lang === l.id ? "selected" : ""}>${esc(l.name)} · ${esc(l.en)}</option>`).join("")}</select>`;
-  else if (k === "crop") input = `<select id="c-${k}" data-k="${k}"><option value="">—</option>${crops.map(c => `<option ${C.d.crop === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`;
-  else if (SEL[k]) input = `<select id="c-${k}" data-k="${k}"><option value="">—</option>${SEL[k].map(c => `<option ${C.d[k] === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`;
+  else if (k === "crop") input = `<select id="c-${k}" data-k="${k}"><option value="">—</option>${crops.map(c => `<option value="${esc(c)}" ${C.d.crop === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`;
+  else if (SEL[k]) input = `<select id="c-${k}" data-k="${k}"><option value="">—</option>${SEL[k].map(c => `<option value="${esc(c)}" ${C.d[k] === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`;
   else if (k === "msg") input = `<textarea id="c-${k}" data-k="${k}" rows="3">${v}</textarea>`;
   else input = `<input id="c-${k}" data-k="${k}" type="${type}" value="${v}" ${extra}>`;
   return `<label class="cf ${k === "msg" ? "full" : ""} ${C.err[k] ? "bad" : ""}"><span>${lab}</span>${input}${C.err[k] ? `<em>${esc(t("req"))}</em>` : ""}</label>`;
@@ -117,7 +123,7 @@ function draw() {
         ${fld("wa", "tel", 'inputmode="numeric" maxlength="14"')}${fld("lang")}
         ${fld("state")}${fld("district")}
         ${fld("pin", "text", 'inputmode="numeric" maxlength="6"')}${fld("email", "email", 'autocomplete="email"')}
-        ${r.f.map(k => fld(k)).join("")}
+        ${r.f.map(k => k === "qty" ? fld(k, "number", `min="0" step="any" inputmode="decimal"`) : fld(k)).join("")}
       </div>
       <p class="hint">${esc(t("specs"))}</p>`;
   } else if (C.step === 2) {
@@ -181,6 +187,8 @@ function compose() {
   add("Email", d.email); add("Firm", d.firm); add("Business type", d.btype); add("Existing network", d.network);
   add("Organisation", d.org); add("Designation", d.desig); add("Purpose", d.purpose);
   add("Crop", d.crop); add("Variety", d.variety); add("Requirement", d.area); add("Context", d.ctx);
+  add("Quantity", [d.qty, d.unit].filter(Boolean).join(" ")); add("Pack", d.pack); add("Needed by", d.timeframe); add("Intended use", d.use);
+  if (C.role === "bulk") L.push("", "On-demand and bulk requests are subject to availability, commercial feasibility and confirmation by the authorised Takoyama team.");
   add("Contact by", { wa: "WhatsApp", call: "Phone call", email: "Email", meet: "Scheduled appointment" }[C.pref]);
   add("Best time", { morning: "Morning 9–12", after: "Afternoon 12–4", eve: "Evening 4–7" }[C.time]);
   add("Meeting", [d.meetCat, d.fmt, d.date].filter(Boolean).join(" · "));
@@ -200,8 +208,8 @@ async function submit() {
         method: "POST",
         headers: { apikey: sb.anonKey, Authorization: `Bearer ${sb.anonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ ref: C.ref, category: C.role, name: d.name, mobile: d.mobile, whatsapp: d.wa || null, language: d.lang, state: d.state, district: d.district || null, pin: d.pin || null, email: d.email || null,
-          details: { firm: d.firm, btype: d.btype, network: d.network, org: d.org, desig: d.desig, purpose: d.purpose, crop: d.crop, variety: d.variety, area: d.area, ctx: d.ctx, msg: d.msg, meetCat: d.meetCat, fmt: d.fmt, date: d.date },
-          contact_pref: C.pref, time_window: C.time || null, route: route(), consent: true, priority: C.role === "mgmt" || C.role === "dist" ? "high" : "normal" }),
+          details: { qty: d.qty, unit: d.unit, pack: d.pack, timeframe: d.timeframe, use: d.use, firm: d.firm, btype: d.btype, network: d.network, org: d.org, desig: d.desig, purpose: d.purpose, crop: d.crop, variety: d.variety, area: d.area, ctx: d.ctx, msg: d.msg, meetCat: d.meetCat, fmt: d.fmt, date: d.date },
+          contact_pref: C.pref, time_window: C.time || null, route: route(), consent: true, priority: ["mgmt", "dist", "bulk"].includes(C.role) ? "high" : "normal" }),
       });
       C.saved = res.ok;
     } catch (e) { C.saved = false; }
@@ -266,7 +274,7 @@ $("#comm").innerHTML = CONFIG.communities.map(c => `<div class="comm"><b>${esc(c
            : `<a class="btn line" target="_blank" rel="noopener" href="${waURL(`${T.en.greet}\n\nI would like to join the "${c.name}" WhatsApp community. I agree to be added and understand other members may see my number.`)}">Ask to join</a>`}</div>`).join("");
 
 /* ---------------- regional finder */
-$("#rState").innerHTML = `<option value="">Select your state</option>` + STATES.map(s => `<option>${esc(s)}</option>`).join("");
+$("#rState").innerHTML = `<option value="">Select your state</option>` + STATES.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
 function findRegion() {
   const st = $("#rState").value, pin = $("#rPin").value.trim();
   if (!st && !pin) { $("#rOut").innerHTML = ""; return; }
