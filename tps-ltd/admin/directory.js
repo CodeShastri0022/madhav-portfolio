@@ -208,7 +208,7 @@
       <ul style="margin:0;padding-left:18px;font-size:0.875rem">${(s.steps || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${s.gate ? `<p style="margin:8px 0 0;font-size:0.8125rem"><b>Move on when:</b> ${esc(s.gate)}</p>` : ""}</div>`).join("");
     const costs = (G.costs || []).map(c => `<tr><td>${esc(c.item)}</td><td>${esc(c.rate)}</td><td><small>${esc(c.source || "")}</small></td></tr>`).join("");
     const T = G.templates || [], t = T[D.tpl] || null;
-    return `${notice()}<div class="banner"><b>Planning estimates, not quotes.</b> Every amount here is a range to plan with. Check the provider's own price page on the day you spend, and start each stage small. Edit stages and amounts in <code>config.js</code> under <code>growth</code>.</div>
+    return `${notice()}<div class="banner"><b>Planning estimates, not quotes.</b> Every amount here is a range to plan with. Check the provider's own price page on the day you spend, and start each stage small. Edit stages and amounts in <code>config.js</code> under <code>growth</code>. Overall status: <a href="../progress/">build progress page</a>.</div>
     <div class="kpis">${k(C.length, "contacts in the directory", 1)}${Object.entries(ZONE).filter(([z]) => z !== "other").map(([z, l]) => k(zoneCount(z), l)).join("")}</div>
     ${stages || empty("No stages set in config.js.")}
     <div class="row2"><div class="card"><h3>Cost references</h3>${costs ? `<div class="scroll"><table><tr><th>Item</th><th>Rate</th><th>Checked</th></tr>${costs}</table></div>` : empty("None set.")}</div>
