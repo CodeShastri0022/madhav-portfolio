@@ -19,6 +19,8 @@ const CONFIG = {
   /* Company Instagram handle without @ (for example "takoyamaplantscience"). null hides it.
      Link the bio to the site with ?src=instagram so enquiries show where they came from. */
   instagram: null,
+  /* Company Facebook page name (the part after facebook.com/). null hides the footer link. */
+  facebook: null,
 
   /* Supabase project for secure enquiry storage. Leave empty to run in
      WhatsApp-only mode. The anon key is public by design; table access is
