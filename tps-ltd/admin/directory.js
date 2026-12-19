@@ -8,8 +8,8 @@
   const $ = s => document.querySelector(s);
   const CF = (() => { try { return Function("return typeof CONFIG !== \"undefined\" ? CONFIG : {}")(); } catch (_) { return {}; } })();
   const G = CF.growth || { stages: [], templates: [], costs: [] };
-  const D = { contacts: [], resources: [], f: { q: "", kind: "", zone: "", status: "" }, modal: null, msg: "", tpl: 0, pr: { ch: "whatsapp", lang: "en", i: 0 } };
-  const PR = CF.prMessages || [];
+  const D = { contacts: [], resources: [], f: { q: "", kind: "", zone: "", status: "" }, modal: null, msg: "", tpl: 0, pr: { set: "pr", ch: "whatsapp", lang: "en", i: 0 } };
+  const SETS = { pr: ["PR messages from Mr. Sharma", CF.prMessages || []], client: ["Client messages", CF.clientMessages || []] };
   const CH = { whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram" };
   const role = () => A.S.me?.role;
   const can = (...r) => r.includes(role());
@@ -223,11 +223,13 @@
   }
   /* PR messages in the Director's name, by channel and language (config.js prMessages). */
   function prCard() {
-    if (!PR.length) return "";
+    const PR = SETS[D.pr.set][1];
+    if (!SETS.pr[1].length && !SETS.client[1].length) return "";
     const list = PR.filter(m => m.channel === D.pr.ch), m = list[D.pr.i] || list[0];
     const txt = m ? fill(m[D.pr.lang] || m.en, m.channel) : "";
-    return `<div class="card" style="margin-top:12px"><h3>PR messages from Mr. Sharma</h3>
-      <p style="font-size:0.875rem;margin-top:0">Professional messages in the Director's name for the PR team, in English and Hindi. Fill in or delete anything in [square brackets] before sending. Post or send only from the company's own accounts, to people who agreed to hear from Takoyama; mark paid posts as paid partnerships.</p>
+    return `<div class="card" style="margin-top:12px"><h3>Ready messages for WhatsApp, Facebook and Instagram</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(SETS).map(([k, [l, arr]]) => `<button class="btn ${D.pr.set === k ? "dark" : ""}" data-dc="prset" data-id="${k}">${esc(l)} (${arr.length})</button>`).join("")}</div>
+      <p style="font-size:0.875rem;margin-top:0">${D.pr.set === "pr" ? "Professional messages in the Director's name for the PR team" : "Friendly messages for growers, dealers and distributors"}, in English and Hindi. Fill in or delete anything in [square brackets] before sending. Post or send only from the company's own accounts, to people who agreed to hear from Takoyama; mark paid posts as paid partnerships.</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(CH).map(([k, l]) => `<button class="btn ${D.pr.ch === k ? "dark" : ""}" data-dc="prch" data-id="${k}">${l} (${PR.filter(x => x.channel === k).length})</button>`).join("")}
         <span style="flex:1"></span><button class="btn ${D.pr.lang === "en" ? "gold" : ""}" data-dc="prlang" data-id="en">English</button><button class="btn ${D.pr.lang === "hi" ? "gold" : ""}" data-dc="prlang" data-id="hi" lang="hi">हिन्दी</button></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${list.map((x, i) => `<button class="btn ${x === m ? "dark" : ""}" data-dc="prmsg" data-id="${i}">${esc(x.name)}</button>`).join("")}</div>
@@ -301,6 +303,7 @@
       await rpc("review_resource", { p_id: +id, p_decision: dec, p_note: note }); return true;
     }
     if (c === "tpl") { D.tpl = +id; A.draw(); return true; }
+    if (c === "prset") { D.pr.set = id; D.pr.i = 0; A.draw(); return true; }
     if (c === "prch") { D.pr.ch = id; D.pr.i = 0; A.draw(); return true; }
     if (c === "prlang") { D.pr.lang = id; A.draw(); return true; }
     if (c === "prmsg") { D.pr.i = +id; A.draw(); return true; }

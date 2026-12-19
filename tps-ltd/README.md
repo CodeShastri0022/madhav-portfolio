@@ -13,7 +13,7 @@ Static site, no build step. Open `index.html` through any static server, for exa
 | `progress/` | Build progress: releases with links, owner switch-on steps (some read live from `config.js`), reach-plan stages |
 | `pay/` | Secure payment page (setup pending until a gateway is connected) |
 | `supabase/` | Database rules (`schema.sql` → `commerce.sql` → `select.sql` → `directory.sql`), payment functions, tests |
-| `docs/` | Setup guides: Supabase, payments, custom domain, security, launch checklist, pan-India growth plan, PR messages in English and Hindi |
+| `docs/` | Setup guides: Supabase, payments, custom domain, security, launch checklist, pan-India growth plan, PR and client messages in English and Hindi |
 | `legal/` | Draft terms, privacy, payment and refund policies (need legal review) |
 
 ## Owner decisions still open
