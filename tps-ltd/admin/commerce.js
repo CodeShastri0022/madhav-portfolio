@@ -230,7 +230,7 @@
         ${o.status === "live" && can("owner", "ceo", "sales") ? `<button class="btn" data-c="ofpause" data-id="${o.id}">Pause</button> <button class="btn" data-c="ofend" data-id="${o.id}">End</button>` : ""}</td></tr>`;
     return `${notice()}<div class="kpis">${k(live.length, "live offers", 1)}${k(C.offers.filter(o => o.status === "pending_approval").length, "awaiting approval")}${k(C.offers.filter(o => o.status === "draft").length, "drafts")}${k(C.reds.filter(r => r.status !== "withdrawn").length, "given to customers")}${k(inr(committed) + " / " + inr(C.cap), "committed liability / company cap")}</div>
     <div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><p style="margin:0;max-width:72ch">Takoyama Select is <b>${C.offersOn ? "on" : "off"}</b> on the website. Customers only ever see offers that are <b>live</b>, and an offer goes live only after approval: no-cost offers by the owner or a director, offers with any cost by the owner with two-step verification. Liability (unit cost × maximum uses) must fit the offer budget and the company cap. Nobody approves their own offer.</p>
-      ${can("owner", "ceo", "sales", "catalogue") ? `<button class="btn dark" data-c="ofnew">New offer</button>` : ""}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${can("owner") ? `<button class="btn" data-c="oftoggle">${C.offersOn ? "Switch Select off" : "Switch Select on"}</button><button class="btn" data-c="ofcap">Set company cap</button>` : ""}${can("owner", "ceo", "sales", "catalogue") ? `<button class="btn dark" data-c="ofnew">New offer</button>` : ""}</div></div></div>
     <div class="card"><h3>Offers</h3>${C.offers.length ? `<div class="scroll"><table><tr><th>Offer</th><th>Benefit</th><th>For</th><th>Cost</th><th>Used</th><th>Dates</th><th>Status</th><th></th></tr>${C.offers.map(row).join("")}</table></div>` : empty("No offers yet.")}
     <p style="font-size:0.8125rem;color:var(--mute);margin-top:10px">Prefer low-cost benefits (digital guides, order reviews, priority follow-up). Even these cost staff time, so enter a realistic unit cost. Never promise better yield, guaranteed supply or delivery dates.</p></div>`;
   }
@@ -303,9 +303,17 @@
     }
     if (c === "ofsub") {
       const o = C.offers.find(x => String(x.id) === id), L = liab(o), committed = C.offers.filter(x => ["live", "pending_approval"].includes(x.status) && x !== o).reduce((s, x) => s + liab(x), 0);
-      if (committed + L > C.cap && L > 0) { C.msg = `Blocked: total liability would be ₹${committed + L}, above the company cap of ₹${C.cap}. The owner can raise the cap in Business settings.`; A.draw(); return true; }
+      if (committed + L > C.cap && L > 0) { C.msg = `Blocked: total liability would be ₹${committed + L}, above the company cap of ₹${C.cap}. The owner can raise it with Set company cap.`; A.draw(); return true; }
       if (demo()) { o.status = "pending_approval"; C.msg = "Sent for approval (preview). It appears in the Approval centre for the owner or a director."; A.draw(); return true; }
       await rpc("submit_offer", { p_id: Number(id) }); return true;
+    }
+    if (c === "oftoggle" || c === "ofcap") {
+      /* Business settings: owner only, with two-step verification (enforced by set_setting on the server). */
+      let key = "offers_enabled", value = !C.offersOn;
+      if (c === "ofcap") { const v = prompt("Company cap for total offer liability, in rupees (0 = no offer with a cost can go live)", String(C.cap)); if (v === null) return true;
+        if (!/^\d{1,9}$/.test(v.trim())) { C.msg = "Enter a whole number of rupees."; A.draw(); return true; } key = "offers_max_liability"; value = Number(v.trim()); }
+      if (demo()) { if (key === "offers_enabled") C.offersOn = value; else C.cap = value; C.msg = "Updated (preview only)."; A.draw(); return true; }
+      await rpc("set_setting", { p_key: key, p_value: value }); return true;
     }
     if (c === "ofpause" || c === "ofend") {
       if (demo()) { C.offers.find(x => String(x.id) === id).status = c === "ofpause" ? "paused" : "ended"; C.msg = "Updated (preview)."; A.draw(); return true; }
