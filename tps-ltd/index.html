@@ -808,6 +808,15 @@ header .btn,.langb{white-space:nowrap}
       <a class="post reveal" href="https://techoozesolutions.in/live_dynamic/Takoyama-Plant/blog/how-we-ensure-farm-fresh-quality"><div class="ph"><img src="img/p47.webp" alt="Ice Box Ghabru water melon cut open"></div><small>2 July 2026 · Quality</small><b>How we ensure farm fresh quality</b></a>
       <a class="post reveal" href="https://techoozesolutions.in/live_dynamic/Takoyama-Plant/blog/healthy-farming-tips-for-better-yield"><div class="ph"><img src="img/p8.webp" alt="Bottle gourd Shipra on the vine"></div><small>2 July 2026 · Agronomy</small><b>Healthy farming tips for better yield</b></a>
     </div>
+    <div id="tkGuides" class="reveal" hidden style="margin-top:40px">
+      <h3 style="font-family:var(--serif);font-weight:400;font-size:1.75rem;margin:0 0 6px">Guides and downloads</h3>
+      <p style="color:var(--mute);margin:0 0 14px;max-width:60ch">Specification sheets and guides approved by the company.</p>
+      <ul id="tkGuideList" style="list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))"></ul>
+    </div>
+    <div id="tkInsta" class="reveal" hidden style="margin-top:32px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <p style="margin:0;max-width:52ch">Sowing, harvest and packing, from the fields to your list: short videos on Instagram.</p>
+      <a class="btn line arrow" id="tkInstaLink" target="_blank" rel="noopener">Watch on Instagram</a>
+    </div></div>
   </div>
 </section>
 
@@ -943,6 +952,17 @@ header .btn,.langb{white-space:nowrap}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WA = CONFIG.whatsapp;
+/* Instagram strip in Insights, shown only when the company's handle is set. */
+if (CONFIG.instagram && /^[A-Za-z0-9._-]{1,60}$/.test(CONFIG.instagram)) { const ig = document.getElementById("tkInsta"); document.getElementById("tkInstaLink").href = `https://www.instagram.com/${CONFIG.instagram}/`; ig.hidden = false; }
+/* Guides and downloads: only resources the company approved for the public website (supabase/directory.sql). */
+if (CONFIG.supabase && CONFIG.supabase.url && CONFIG.supabase.anonKey) {
+  fetch(`${CONFIG.supabase.url}/rest/v1/rpc/public_resources`, { method: "POST", headers: { apikey: CONFIG.supabase.anonKey, Authorization: `Bearer ${CONFIG.supabase.anonKey}`, "Content-Type": "application/json" }, body: "{}" })
+    .then(r => r.ok ? r.json() : []).then(list => {
+      list = (Array.isArray(list) ? list : []).filter(x => /^https:\/\//.test(x.url || "")).slice(0, 12); if (!list.length) return;
+      document.getElementById("tkGuideList").innerHTML = list.map(x => `<li style="background:var(--paper,#fff);border:1px solid var(--line,#e2e0d3);border-radius:14px;padding:14px 16px"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="font-weight:700">${esc(x.title)}</a>${x.description ? `<br><small style="color:var(--mute)">${esc(x.description)}</small>` : ""}</li>`).join("");
+      document.getElementById("tkGuides").hidden = false;
+    }).catch(() => {});
+}
 /* Social links appear only once the company's real handles are set in config.js. */
 [["fIg", CONFIG.instagram, h => `https://www.instagram.com/${h}/`], ["fFb", CONFIG.facebook, h => `https://www.facebook.com/${h}`]].forEach(([id, h, url]) => {
   const li = document.getElementById(id); if (li && h && /^[A-Za-z0-9._-]{1,60}$/.test(h)) { li.firstElementChild.href = url(h); li.hidden = false; } });

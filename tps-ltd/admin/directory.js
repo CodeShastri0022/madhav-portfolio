@@ -8,7 +8,9 @@
   const $ = s => document.querySelector(s);
   const CF = (() => { try { return Function("return typeof CONFIG !== \"undefined\" ? CONFIG : {}")(); } catch (_) { return {}; } })();
   const G = CF.growth || { stages: [], templates: [], costs: [] };
-  const D = { contacts: [], resources: [], f: { q: "", kind: "", zone: "", status: "" }, modal: null, msg: "", tpl: 0 };
+  const D = { contacts: [], resources: [], f: { q: "", kind: "", zone: "", status: "" }, modal: null, msg: "", tpl: 0, pr: { ch: "whatsapp", lang: "en", i: 0 } };
+  const PR = CF.prMessages || [];
+  const CH = { whatsapp: "WhatsApp", facebook: "Facebook", instagram: "Instagram" };
   const role = () => A.S.me?.role;
   const can = (...r) => r.includes(role());
   const demo = () => A.S.demo;
@@ -194,8 +196,9 @@
   /* ------------------------------------------------ pan-India reach plan */
   const inr = n => "₹" + Number(n).toLocaleString("en-IN");
   const range = (a, b) => a === b ? inr(a) : `${inr(a)} – ${inr(b)}`;
-  function fill(t) {
-    const site = (CF.site && (CF.site.customDomain ? "https://" + CF.site.customDomain + "/" : CF.site.publicUrl)) || "";
+  function fill(t, src) {
+    let site = (CF.site && (CF.site.customDomain ? "https://" + CF.site.customDomain + "/" : CF.site.publicUrl)) || "";
+    if (src && site) site += "?src=" + src;
     return String(t).replace(/\{brand\}/g, CF.brand || "Takoyama Plant Science").replace(/\{site\}/g, site).replace(/\{whatsapp\}/g, CF.whatsapp ? "+" + CF.whatsapp : "")
       .replace(/\{email\}/g, CF.email || "").replace(/\{instagram\}/g, CF.instagram ? "instagram.com/" + CF.instagram : "our Instagram page");
   }
@@ -208,14 +211,27 @@
       <ul style="margin:0;padding-left:18px;font-size:0.875rem">${(s.steps || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>${s.gate ? `<p style="margin:8px 0 0;font-size:0.8125rem"><b>Move on when:</b> ${esc(s.gate)}</p>` : ""}</div>`).join("");
     const costs = (G.costs || []).map(c => `<tr><td>${esc(c.item)}</td><td>${esc(c.rate)}</td><td><small>${esc(c.source || "")}</small></td></tr>`).join("");
     const T = G.templates || [], t = T[D.tpl] || null;
-    return `${notice()}<div class="banner"><b>Planning estimates, not quotes.</b> Every amount here is a range to plan with. Check the provider's own price page on the day you spend, and start each stage small. Edit stages and amounts in <code>config.js</code> under <code>growth</code>.</div>
+    return `${notice()}<div class="banner"><b>Planning estimates, not quotes.</b> Every amount here is a range to plan with. Check the provider's own price page on the day you spend, and start each stage small. Edit stages and amounts in <code>config.js</code> under <code>growth</code>. Overall status: <a href="../progress/">build progress page</a>.</div>
     <div class="kpis">${k(C.length, "contacts in the directory", 1)}${Object.entries(ZONE).filter(([z]) => z !== "other").map(([z, l]) => k(zoneCount(z), l)).join("")}</div>
     ${stages || empty("No stages set in config.js.")}
     <div class="row2"><div class="card"><h3>Cost references</h3>${costs ? `<div class="scroll"><table><tr><th>Item</th><th>Rate</th><th>Checked</th></tr>${costs}</table></div>` : empty("None set.")}</div>
       <div class="card"><h3>Enquiries by source</h3><p style="font-size:0.8125rem;color:var(--mute);margin-top:0">From links that carry <code>?src=</code>, for example <code>?src=instagram</code> in the Instagram bio.</p>${Object.keys(src).length ? `<div class="bars">${Object.entries(src).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<div class="bar"><span>${esc(s)}</span><span class="t"><i style="width:${n / Math.max(...Object.values(src)) * 100}%"></i></span><b>${n}</b></div>`).join("")}</div>` : empty("No enquiries yet.")}</div></div>
     <div class="card"><h3>Messages for the team</h3><p style="font-size:0.875rem;margin-top:0">Ready-made WhatsApp messages to connect with people across India and to explain payment. Send only to people who agreed to hear from Takoyama. A payment link is sent only after the owner approves it in the Approval centre.</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${T.map((x, i) => `<button class="btn ${i === D.tpl ? "dark" : ""}" data-dc="tpl" data-id="${i}">${esc(x.name)}</button>`).join("")}</div>
-      ${t ? `<textarea id="tpltext" rows="9" readonly>${esc(fill(t.text))}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn gold" data-dc="tplcopy">Copy message</button><small style="color:var(--mute);align-self:center">${esc(t.note || "")}</small></div>` : empty("No templates in config.js.")}</div>`;
+      ${t ? `<textarea id="tpltext" rows="9" readonly>${esc(fill(t.text))}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn gold" data-dc="tplcopy">Copy message</button><small style="color:var(--mute);align-self:center">${esc(t.note || "")}</small></div>` : empty("No templates in config.js.")}</div>
+    ${prCard()}`;
+  }
+  /* PR messages in the Director's name, by channel and language (config.js prMessages). */
+  function prCard() {
+    if (!PR.length) return "";
+    const list = PR.filter(m => m.channel === D.pr.ch), m = list[D.pr.i] || list[0];
+    const txt = m ? fill(m[D.pr.lang] || m.en, m.channel) : "";
+    return `<div class="card" style="margin-top:12px"><h3>PR messages from Mr. Sharma</h3>
+      <p style="font-size:0.875rem;margin-top:0">Professional messages in the Director's name for the PR team, in English and Hindi. Fill in or delete anything in [square brackets] before sending. Post or send only from the company's own accounts, to people who agreed to hear from Takoyama; mark paid posts as paid partnerships.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(CH).map(([k, l]) => `<button class="btn ${D.pr.ch === k ? "dark" : ""}" data-dc="prch" data-id="${k}">${l} (${PR.filter(x => x.channel === k).length})</button>`).join("")}
+        <span style="flex:1"></span><button class="btn ${D.pr.lang === "en" ? "gold" : ""}" data-dc="prlang" data-id="en">English</button><button class="btn ${D.pr.lang === "hi" ? "gold" : ""}" data-dc="prlang" data-id="hi" lang="hi">हिन्दी</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${list.map((x, i) => `<button class="btn ${x === m ? "dark" : ""}" data-dc="prmsg" data-id="${i}">${esc(x.name)}</button>`).join("")}</div>
+      ${m ? `<textarea id="prtext" rows="12" readonly lang="${D.pr.lang}">${esc(txt)}</textarea><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn gold" data-dc="prcopy">Copy message</button><small style="color:var(--mute);align-self:center">${esc(m.note || "")}</small></div>` : empty("No messages for this channel.")}</div>`;
   }
 
   /* ------------------------------------------------ modal and clicks */
@@ -285,6 +301,10 @@
       await rpc("review_resource", { p_id: +id, p_decision: dec, p_note: note }); return true;
     }
     if (c === "tpl") { D.tpl = +id; A.draw(); return true; }
+    if (c === "prch") { D.pr.ch = id; D.pr.i = 0; A.draw(); return true; }
+    if (c === "prlang") { D.pr.lang = id; A.draw(); return true; }
+    if (c === "prmsg") { D.pr.i = +id; A.draw(); return true; }
+    if (c === "prcopy") { const t = $("#prtext"); try { await navigator.clipboard.writeText(t.value); D.msg = "Copied. Check the details and fill any [brackets] before posting or sending."; } catch (_) { t.select(); D.msg = "Select all and copy the message."; } A.draw(); return true; }
     if (c === "tplcopy") { const t = $("#tpltext"); try { await navigator.clipboard.writeText(t.value); D.msg = "Copied. Paste it in WhatsApp and check the details before sending."; } catch (_) { t.select(); D.msg = "Select all and copy the message."; } A.draw(); return true; }
     return false;
   }
