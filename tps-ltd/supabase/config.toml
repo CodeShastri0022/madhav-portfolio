@@ -1,0 +1,7 @@
+# Payment webhooks are called by Razorpay / Cashfree, not by signed-in users.
+# They authenticate with HMAC signatures instead of Supabase JWTs.
+[functions.razorpay-webhook]
+verify_jwt = false
+
+[functions.cashfree-webhook]
+verify_jwt = false
