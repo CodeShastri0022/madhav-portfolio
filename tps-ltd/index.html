@@ -911,7 +911,7 @@ header .btn,.langb{white-space:nowrap}
       </div>
       <div><h4>Seed families</h4><ul id="fFam"></ul></div>
       <div><h4>Company</h4><ul><li><a href="#company">About us</a></li><li><a href="#science">Quality &amp; process</a></li><li><a href="#performance">Field data</a></li><li><a href="#insights">Insights</a></li></ul></div>
-      <div><h4>Contact</h4><ul><li><a href="#" data-connect='{"pref":"wa"}'>WhatsApp Business</a></li><li><a href="#" data-connect='{}'>Send an enquiry</a></li><li><a href="#region">Regional contacts</a></li><li><a href="#leadership">Leadership</a></li><li><a href="https://facebook.com/">Facebook</a></li><li><a href="https://instagram.com/">Instagram</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li><a href="#" data-connect='{"pref":"wa"}'>WhatsApp Business</a></li><li><a href="#" data-connect='{}'>Send an enquiry</a></li><li><a href="#region">Regional contacts</a></li><li><a href="#leadership">Leadership</a></li><li id="fFb" hidden><a rel="noopener" target="_blank">Facebook</a></li><li id="fIg" hidden><a rel="noopener" target="_blank">Instagram</a></li></ul></div>
       <div><h4>Policies</h4><ul><li><a href="legal/privacy.html">Privacy notice</a></li><li><a href="legal/terms.html">Terms of use</a></li><li><a href="legal/refund-policy.html">Refunds &amp; cancellation</a></li><li><a href="legal/payment-terms.html">Payment terms</a></li><li><a href="#track">Track an enquiry</a></li></ul></div>
     </div>
     <div class="legal"><span>© <span id="yr"></span> Takoyama Plant Science Japan Pvt. Ltd. All rights reserved.</span><span>Product photographs © Takoyama Plant Science. Yield figures are indicative.</span></div>
@@ -943,6 +943,9 @@ header .btn,.langb{white-space:nowrap}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WA = CONFIG.whatsapp;
+/* Social links appear only once the company's real handles are set in config.js. */
+[["fIg", CONFIG.instagram, h => `https://www.instagram.com/${h}/`], ["fFb", CONFIG.facebook, h => `https://www.facebook.com/${h}`]].forEach(([id, h, url]) => {
+  const li = document.getElementById(id); if (li && h && /^[A-Za-z0-9._-]{1,60}$/.test(h)) { li.firstElementChild.href = url(h); li.hidden = false; } });
 const famName = id => FAMILIES.find(f => f.id === id).name;
 const days = v => v.d ? parseInt(v.d) : Infinity;
 const ymid = v => v.y ? (v.y[0] + v.y[1]) / 2 : -1;
