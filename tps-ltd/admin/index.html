@@ -103,7 +103,7 @@ function sample() {
 }
 
 async function load() {
-  if (S.demo) { S.leads = sample(); S.staff = []; S.me = { name: "Sample viewer", role: "owner" }; if (window.COM) await COM.load(); if (window.DIR) await DIR.load(); return draw(); }
+  if (S.demo) { S.leads = sample(); S.staff = []; S.me = { name: "Sample viewer", role: "owner" }; if (window.COM) await COM.load(); return draw(); }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return login();
   const { data: me } = await sb.from("staff").select("*").eq("id", session.user.id).maybeSingle();
@@ -112,7 +112,6 @@ async function load() {
   const [l, st] = await Promise.all([sb.from("enquiries").select("*").order("created_at", { ascending: false }).limit(1000), sb.from("staff").select("id,name,role,region,active")]);
   S.leads = l.data || []; S.staff = st.data || [];
   if (window.COM) await COM.load();
-  if (window.DIR) await DIR.load();
   draw();
 }
 
@@ -128,7 +127,7 @@ function login(msg) {
 function setup() {
   $("#root").innerHTML = `<div class="login setup" style="max-width:680px"><h1>Connect the dashboard</h1>
   <p>The dashboard is ready, but no Supabase project is connected yet, so no real enquiries are stored. Until then every enquiry goes to WhatsApp with its reference number.</p>
-  <ol><li>Create a free project at supabase.com.</li><li>Open SQL Editor and run these files from the <code>tps-ltd/supabase</code> folder, in this order: <code>schema.sql</code>, <code>commerce.sql</code>, <code>select.sql</code>, <code>directory.sql</code>.</li>
+  <ol><li>Create a free project at supabase.com.</li><li>Open SQL Editor and run <code>supabase/schema.sql</code>, then <code>supabase/commerce.sql</code>.</li>
   <li>In Authentication, add a user for Mr. Sharma and each staff member, then add each one to the <code>staff</code> table with a role: owner, ceo, finance, accounts, sales, regional, crm, catalogue, tech or auditor.</li><li>Every owner, finance and accounts user turns on two-step verification in Security &amp; access before approving money.</li>
   <li>Copy the Project URL and anon public key into <code>config.js</code> under <code>supabase</code>.</li></ol>
   <button class="btn dark" id="demo">Preview with sample data</button></div>`;
@@ -143,7 +142,7 @@ const staffName = id => S.staff.find(s => s.id === id)?.name || "Unassigned";
 
 function draw() {
   const L = S.leads, nNew = L.filter(l => l.status === "new").length;
-  const nav = [["overview", "Overview"], ["leads", "Enquiries", nNew], ["meetings", "Appointments"], ...(window.COM ? COM.nav() : []), ...(window.DIR ? DIR.nav() : []), ["team", "Team & routing"]];
+  const nav = [["overview", "Overview"], ["leads", "Enquiries", nNew], ["meetings", "Appointments"], ...(window.COM ? COM.nav() : []), ["team", "Team & routing"]];
   let body = "";
   if (S.view === "overview") {
     const wk = L.filter(l => Date.now() - new Date(l.created_at) < 7 * 864e5).length;
@@ -166,8 +165,6 @@ function draw() {
     body = `<div class="card" style="margin-bottom:12px"><p style="margin:0">Meeting requests from the website. Confirm the date with the visitor, then set the status to Meeting scheduled.</p></div>${table(L.filter(l => l.contact_pref === "meet" || l.category === "mgmt"))}`;
   } else if (window.COM && COM.has(S.view)) {
     body = COM.view(S.view);
-  } else if (window.DIR && DIR.has(S.view)) {
-    body = DIR.view(S.view);
   } else {
     body = `<div class="row2"><div class="card"><h3>Team</h3>${S.staff.length ? `<div class="scroll"><table><tr><th>Name</th><th>Role</th><th>Region</th></tr>${S.staff.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(ROLE[s.role])}</td><td>${esc(s.region || "All")}</td></tr>`).join("")}</table></div>` : "<p>No staff added yet. The owner adds staff in Supabase: Authentication for the login, then the staff table for the role.</p>"}</div>
     <div class="card"><h3>Routing</h3><p>Enquiries route to a regional office when its states or PIN prefixes match, otherwise to the central team at the Delhi head office.</p><p>Regional offices listed: <b>${CONFIG.offices.length}</b>. Add verified offices in <code>config.js</code>.</p>
@@ -177,8 +174,8 @@ function draw() {
     ${nav.map(([k, v, n]) => `<button data-v="${k}" aria-pressed="${S.view === k}">${v}${n ? `<i>${n}</i>` : ""}</button>`).join("")}
     <div class="who">${esc(S.me.name)}<br>${esc(ROLE[S.me.role] || S.me.role)}${S.demo ? "" : `<br><button class="btn" id="out" style="margin-top:8px">Sign out</button>`}</div></aside>
     <main>${S.demo ? `<div class="banner"><b>Sample data.</b> These are not real enquiries. Connect Supabase in config.js to see live leads.</div>` : ""}
-    <div class="top"><h1>${{ overview: "Overview", leads: "Enquiries", meetings: "Appointments", team: "Team & routing" }[S.view] || (window.DIR && DIR.has(S.view) ? DIR.title(S.view) : window.COM ? COM.title(S.view) : "")}</h1>${S.demo ? "" : `<button class="btn" id="rl">Refresh</button>`}</div>${body}</main></div>
-    ${window.COM ? COM.modal() : ""}${window.DIR ? DIR.modal() : ""}<div class="drawer ${S.open ? "on" : ""}" id="dw"><div class="s" data-x></div><div class="p" id="dp">${S.open ? drawer() : ""}</div></div>`;
+    <div class="top"><h1>${{ overview: "Overview", leads: "Enquiries", meetings: "Appointments", team: "Team & routing" }[S.view] || (window.COM ? COM.title(S.view) : "")}</h1>${S.demo ? "" : `<button class="btn" id="rl">Refresh</button>`}</div>${body}</main></div>
+    ${window.COM ? COM.modal() : ""}<div class="drawer ${S.open ? "on" : ""}" id="dw"><div class="s" data-x></div><div class="p" id="dp">${S.open ? drawer() : ""}</div></div>`;
 }
 
 function table(rows) {
@@ -218,7 +215,6 @@ async function openLead(id) {
 
 document.addEventListener("click", async e => {
   if (window.COM && await COM.click(e)) return;
-  if (window.DIR && await DIR.click(e)) return;
   const v = e.target.closest("[data-v]"); if (v) { S.view = v.dataset.v; S.open = null; return draw(); }
   const r = e.target.closest("tr.l"); if (r) return openLead(r.dataset.id);
   if (e.target.closest("[data-x]")) { S.open = null; return draw(); }
@@ -249,6 +245,5 @@ addEventListener("DOMContentLoaded", () => (sbOK ? load() : setup()));
 }
 </script>
 <script src="commerce.js"></script>
-<script src="directory.js"></script>
 </body>
 </html>

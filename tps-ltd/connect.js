@@ -46,10 +46,6 @@ if (!store.get("mc-lang") && !sess.get("mc-onb")) {
 }
 
 /* ---------------- data */
-/* Where the visitor came from, e.g. ?src=instagram in the Instagram bio. Only a short
-   lowercase slug is kept, for this browser tab only; no tracker or cookie is used. */
-const TK_SRC = (() => { try { const q = new URLSearchParams(location.search), s = (q.get("src") || q.get("utm_source") || "").toLowerCase();
-  if (/^[a-z0-9-]{2,24}$/.test(s)) sessionStorage.setItem("tk-src", s); return sessionStorage.getItem("tk-src") || undefined; } catch (_) { return undefined; } })();
 const STATES = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
 /* India Post PIN zones, by first digit */
 const ZONES = { 1: "Delhi, Haryana, Punjab, Himachal Pradesh, Jammu & Kashmir, Ladakh, Chandigarh", 2: "Uttar Pradesh, Uttarakhand", 3: "Rajasthan, Gujarat, Daman & Diu, Dadra & Nagar Haveli", 4: "Maharashtra, Madhya Pradesh, Chhattisgarh, Goa", 5: "Andhra Pradesh, Telangana, Karnataka", 6: "Tamil Nadu, Kerala, Puducherry, Lakshadweep", 7: "West Bengal, Odisha, Assam and the North East, Andaman & Nicobar", 8: "Bihar, Jharkhand" };
@@ -214,7 +210,7 @@ async function submit() {
         method: "POST",
         headers: { apikey: sb.anonKey, Authorization: `Bearer ${sb.anonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ ref: C.ref, category: C.role, name: d.name, mobile: d.mobile, whatsapp: d.wa || null, language: d.lang, state: d.state, district: d.district || null, pin: d.pin || null, email: d.email || null,
-          details: { src: TK_SRC, cart: window.TK_CART ? { ref: window.TK_CART.ref, items: window.TK_CART.items, who: window.TK_CART.who } : undefined, offer_requested: window.TK_CART?.offer?.id || undefined, qty: d.qty, unit: d.unit, pack: d.pack, timeframe: d.timeframe, use: d.use, firm: d.firm, btype: d.btype, network: d.network, org: d.org, desig: d.desig, purpose: d.purpose, crop: d.crop, variety: d.variety, area: d.area, ctx: d.ctx, msg: d.msg, meetCat: d.meetCat, fmt: d.fmt, date: d.date },
+          details: { cart: window.TK_CART ? { ref: window.TK_CART.ref, items: window.TK_CART.items, who: window.TK_CART.who } : undefined, offer_requested: window.TK_CART?.offer?.id || undefined, qty: d.qty, unit: d.unit, pack: d.pack, timeframe: d.timeframe, use: d.use, firm: d.firm, btype: d.btype, network: d.network, org: d.org, desig: d.desig, purpose: d.purpose, crop: d.crop, variety: d.variety, area: d.area, ctx: d.ctx, msg: d.msg, meetCat: d.meetCat, fmt: d.fmt, date: d.date },
           contact_pref: C.pref, time_window: C.time || null, route: route(), consent: true, priority: ["mgmt", "dist", "bulk"].includes(C.role) ? "high" : "normal" }),
       });
       C.saved = res.ok;
