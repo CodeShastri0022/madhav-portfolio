@@ -1,12 +1,132 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Takoyama Plant Science has moved</title>
-<meta name="robots" content="noindex">
-<link rel="canonical" href="https://takoyamaplantscience.com/v1.5/pay/">
-<meta http-equiv="refresh" content="0; url=https://takoyamaplantscience.com/v1.5/pay/">
-<script>location.replace("https://takoyamaplantscience.com/v1.5/pay/" + location.search + location.hash);</script>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:15vh auto;padding:0 20px;color:#1d2b22}a{color:#1f5f3a}</style>
-</head><body>
-<h1>Takoyama Plant Science has moved</h1>
-<p>The website is now at <a href="https://takoyamaplantscience.com/v1.5/pay/">https://takoyamaplantscience.com/v1.5/pay/</a>.</p>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Secure payment · Takoyama Plant Science</title>
+<link rel="icon" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#1f3d2b;--forest2:#152b1e;--ivory:#f7f3ea;--ink:#1d2420;--muted:#5d6b61;--gold:#c9a24a;--line:#e3dccb;--ok:#2f7a4a;--warn:#9a6b12;--bad:#a23b2c}
+html{font-size:100%}@media(min-width:1200px){html{font-size:110%}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--ivory);color:var(--ink);font:1rem/1.6 Manrope,system-ui,sans-serif;display:flex;flex-direction:column}
+header{background:var(--forest2);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;background:#fff;border-radius:10px;padding:3px}
+header b{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.25rem}
+header small{display:block;color:#b9c6b2;font-size:.75rem}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:32px 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(31,61,43,.07)}
+h1{font-family:"DM Serif Display",serif;font-weight:400;font-size:1.9rem;margin:0 0 6px;color:var(--forest)}
+.muted{color:var(--muted);font-size:.9rem}
+.amt{font-family:"DM Serif Display",serif;font-size:2.4rem;color:var(--forest);margin:18px 0 4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0;font-size:.92rem}
+dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:999px;border:0;background:var(--forest);color:#fff;font:600 1rem Manrope,sans-serif;cursor:pointer;margin-top:10px}
+.btn.alt{background:#fff;color:var(--forest);border:1px solid var(--forest)}
+.btn:disabled{opacity:.6;cursor:wait}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:700}
+.pill.ok{background:#e3f1e7;color:var(--ok)}.pill.warn{background:#fbf1dc;color:var(--warn)}.pill.bad{background:#f7e3df;color:var(--bad)}
+.bank{background:var(--ivory);border:1px dashed var(--gold);border-radius:12px;padding:16px;margin-top:16px;font-size:.92rem}
+.note{font-size:.82rem;color:var(--muted);margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.err{color:var(--bad);font-weight:600;margin-top:12px}
+footer{text-align:center;font-size:.78rem;color:var(--muted);padding:20px}
+footer a{color:var(--forest)}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<header><img src="../img/logo-emblem.png" alt=""><div><b>Takoyama Plant Science</b><small>Secure payment page · हर दाने पर विश्वास है</small></div></header>
+<main><div class="card" id="box"><p class="muted">Loading your payment request…</p></div></main>
+<footer><a href="../legal/payment-terms.html">Payment terms</a> · <a href="../legal/refund-policy.html">Refund &amp; cancellation</a> · <a href="../legal/privacy.html">Privacy</a> · <a href="../">Back to website</a></footer>
+<script src="../config.js"></script>
+<script>
+(() => {
+  "use strict";
+  const box = document.getElementById("box");
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const inr = (n, c) => new Intl.NumberFormat("en-IN", { style: "currency", currency: c || "INR" }).format(n);
+  const qs = new URLSearchParams(location.search);
+  const token = qs.get("t") || "";
+  const SB = (window.CONFIG && CONFIG.supabase) || {};
+  const ready = SB.url && SB.anonKey;
+  const fn = name => SB.url.replace(/\/$/, "") + "/functions/v1/" + name;
+  const head = { apikey: SB.anonKey, authorization: "Bearer " + SB.anonKey, "content-type": "application/json" };
+  const KIND = { advance: "Advance payment", balance: "Balance payment", full: "Full payment" };
+
+  function msg(title, body, pill) {
+    box.innerHTML = `${pill ? `<span class="pill ${pill[0]}">${esc(pill[1])}</span>` : ""}<h1 style="margin-top:12px">${esc(title)}</h1><p class="muted">${body}</p>`;
+  }
+  async function load() {
+    const r = await fetch(SB.url.replace(/\/$/, "") + "/rest/v1/rpc/get_payment_request", { method: "POST", headers: head, body: JSON.stringify({ p_token: token }) });
+    if (!r.ok) throw new Error("load");
+    return r.json();
+  }
+
+  function render(p, note) {
+    if (!p) return msg("This payment link is not active", "It may have expired, been replaced, or already been closed. Please contact the Takoyama team for a fresh link.", ["bad", "Not active"]);
+    if (p.status === "verified") return msg("Payment verified", `Payment <b>${esc(p.ref)}</b> for order <b>${esc(p.order_ref)}</b> has been verified by the Takoyama accounts team. The team will now confirm your order and share the next steps.`, ["ok", "Verified"]);
+    if (p.status === "paid_pending_verification") return msg("Payment received, verification pending", `We have received a payment notice for <b>${esc(p.ref)}</b>. It is being verified with the payment provider and our accounts team. <b>Your order is not confirmed yet.</b> You will hear from us once verification is complete.`, ["warn", "Verification pending"]);
+    const methods = p.methods || [];
+    box.innerHTML = `
+      <span class="lock">🔒 Approved payment request</span>
+      <h1 style="margin-top:8px">${esc(KIND[p.kind] || "Payment")}</h1>
+      <div class="amt">${inr(p.amount, p.currency)}</div>
+      <dl><dt>Payment ref</dt><dd>${esc(p.ref)}</dd><dt>Order ref</dt><dd>${esc(p.order_ref)}</dd>${p.due_date ? `<dt>Pay by</dt><dd>${esc(new Date(p.due_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</dd>` : ""}</dl>
+      ${methods.map(m => `<button class="btn" data-p="${esc(m.provider)}">Pay with ${esc(m.name)}${m.environment === "sandbox" ? " (test mode)" : ""}</button>`).join("")}
+      ${p.bank_transfer ? `<div class="bank"><b>Bank transfer (NEFT / RTGS / IMPS)</b><br>${Object.entries(p.bank_transfer).map(([k, v]) => `${esc(k.replace(/_/g, " "))}: <b>${esc(v)}</b>`).join("<br>")}<br><br>Use <b>${esc(p.ref)}</b> as the payment remark, then share the UTR number with the team. The accounts team verifies it against the bank statement before anything is confirmed.</div>` : ""}
+      ${!methods.length && !p.bank_transfer ? `<p class="err">No payment method is switched on for this request yet. Please contact the team.</p>` : ""}
+      <div id="err" class="err" role="alert">${note || ""}</div>
+      <p class="note">Card, UPI and bank details are entered only on the payment provider's own secure page. Takoyama never sees or stores them. A payment counts only after it is verified with the provider and by our accounts team.</p>`;
+    box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => pay(b.dataset.p, b, p));
+  }
+
+  function loadScript(src) {
+    return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+
+  async function pay(provider, btn, p) {
+    const err = document.getElementById("err"); err.textContent = ""; btn.disabled = true;
+    try {
+      const r = await fetch(fn("create-checkout"), { method: "POST", headers: head, body: JSON.stringify({ token, provider }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Could not start payment");
+      if (provider === "razorpay") {
+        await loadScript("https://checkout.razorpay.com/v1/checkout.js");
+        const rz = new Razorpay({
+          key: d.key_id, order_id: d.order_id, amount: d.amount, currency: d.currency, name: d.name, description: d.ref,
+          theme: { color: "#1f3d2b" },
+          // The browser's "success" is only a hint. Status comes from the signed webhook.
+          handler: () => poll(),
+          modal: { ondismiss: () => { btn.disabled = false; } },
+        });
+        rz.on("payment.failed", () => { err.textContent = "The payment did not go through. No money has been taken. You can try again."; btn.disabled = false; });
+        rz.open();
+      } else if (provider === "cashfree") {
+        await loadScript("https://sdk.cashfree.com/js/v3/cashfree.js");
+        const cf = Cashfree({ mode: d.mode === "production" ? "production" : "sandbox" });
+        cf.checkout({ paymentSessionId: d.payment_session_id, redirectTarget: "_self" });
+      }
+    } catch (e) { err.textContent = e.message || "Something went wrong. No money has been taken."; btn.disabled = false; }
+  }
+
+  async function poll() {
+    msg("Checking your payment…", "Please keep this page open. We are confirming the payment with the provider. This usually takes a few seconds.", ["warn", "Checking"]);
+    for (let i = 0; i < 24; i++) {
+      await new Promise(r => setTimeout(r, 5000));
+      try { const p = await load(); if (p && p.status !== "link_issued") return render(p); } catch (_) {}
+    }
+    msg("Still waiting for confirmation", "The provider has not confirmed this payment yet. <b>Please do not pay again.</b> If money was taken, the team will verify it and contact you. Keep your payment reference handy.", ["warn", "Pending"]);
+  }
+
+  if (!ready) return msg("Online payments are not switched on yet", "This page will work once the company connects its secure database and payment provider. Please contact the Takoyama team for payment instructions.", ["warn", "Setup pending"]);
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return msg("Invalid payment link", "Please open the exact link shared by the Takoyama team.", ["bad", "Invalid"]);
+  load().then(p => qs.get("from") === "cashfree" && p && p.status === "link_issued" ? poll() : render(p))
+        .catch(() => msg("Could not load this payment", "Please check your connection and refresh. No money has been taken.", ["bad", "Error"]));
+})();
+</script>
+</body>
+</html>
