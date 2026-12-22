@@ -949,13 +949,14 @@ header .btn,.langb{white-space:nowrap}
 
 <script src="data.js"></script>
 <script src="config.js"></script>
+<script src="catalog-live.js"></script>
 <script src="i18n.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const WA = CONFIG.whatsapp;
-const famName = id => FAMILIES.find(f => f.id === id).name;
+const famName = id => (FAMILIES.find(f => f.id === id) || { name: "" }).name;
 const days = v => v.d ? parseInt(v.d) : Infinity;
 const ymid = v => v.y ? (v.y[0] + v.y[1]) / 2 : -1;
 const yTxt = v => v.y ? (v.y[0] === v.y[1] ? `${v.y[0]}` : `${v.y[0]}–${v.y[1]}`) : "";
@@ -971,17 +972,21 @@ const ICON = {
   bulbs: '<path d="M32 12c2 10 18 16 18 30 0 10-8 16-18 16s-18-6-18-16c0-14 16-20 18-30z"/><path d="M32 12V4M28 58l-2 4M32 58v5M36 58l2 4"/>',
   pulses: '<path d="M12 48C18 24 38 12 54 14c-4 20-22 36-42 34z"/><circle cx="26" cy="38" r="4"/><circle cx="34" cy="31" r="4"/><circle cx="42" cy="24" r="4"/>',
 };
+const imgSrc = i => /^https:\/\//.test(String(i)) ? String(i) : `img/p${i}.webp`;
 const pic = (v, big) => v.img
-  ? `<img src="img/p${v.img}.webp" alt="${esc(title(v))}" loading="lazy" decoding="async">`
+  ? `<img src="${esc(imgSrc(v.img))}" alt="${esc(title(v))}" loading="lazy" decoding="async">`
   : `<div class="spec"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="${big ? 1.2 : 1.5}" stroke-linecap="round" stroke-linejoin="round">${ICON[v.f]}</svg><span>Specification sheet available · photograph to follow</span></div>`;
 
 /* ---------- counters & families */
+function counts() {
 const crops = new Set(V.map(v => v.c.split(" (")[0].toLowerCase()));
 $("#nVar").dataset.to = V.length;
 $("#nCrop").dataset.to = crops.size;
 $("#nSheet").dataset.to = V.filter(v => v.s).length;
-$("#fam").innerHTML = FAMILIES.map(f => `<a href="#seeds" data-f="${f.id}"><div class="ph"><img src="img/p${f.img}.webp" alt="" loading="lazy"></div><b>${esc(f.name)}</b><small>${V.filter(v => v.f === f.id).length} varieties</small></a>`).join("");
+$("#fam").innerHTML = FAMILIES.map(f => `<a href="#seeds" data-f="${f.id}"><div class="ph"><img src="${esc(imgSrc(f.img))}" alt="" loading="lazy"></div><b>${esc(f.name)}</b><small>${V.filter(v => v.f === f.id).length} varieties</small></a>`).join("");
 $("#fFam").innerHTML = FAMILIES.map(f => `<li><a href="#seeds" data-f="${f.id}">${esc(f.name)}</a></li>`).join("");
+}
+counts();
 $("#yr").textContent = new Date().getFullYear();
 
 /* ---------- catalogue */
@@ -995,7 +1000,7 @@ function chips() {
   const list = [{ id: "", name: "All seeds" }, ...FAMILIES];
   $("#chips").innerHTML = list.map(f => `<button class="chip" data-f="${f.id}" aria-pressed="${st.f === f.id}">${esc(f.name)} <i>${f.id ? V.filter(v => v.f === f.id).length : V.length}</i></button>`).join("");
 }
-const famOrder = Object.fromEntries(FAMILIES.map((f, i) => [f.id, i]));
+let famOrder = Object.fromEntries(FAMILIES.map((f, i) => [f.id, i]));
 function filtered() {
   const q = st.q.trim().toLowerCase();
   let r = V.filter(v => (!st.f || v.f === st.f) && (!st.t || v.t === st.t) &&
@@ -1004,7 +1009,7 @@ function filtered() {
   return r.sort(by);
 }
 const card = v => `<article class="card">
-  <div class="ph">${pic(v)}<span class="tag${/F1/i.test(v.t)?" f1":""}">${esc(v.t)}</span></div>
+  <div class="ph">${pic(v)}<span class="tag${/F1/i.test(v.t)?" f1":""}">${esc(v.t)}</span>${v.unavailable ? `<span class="tag" style="left:auto;right:12px;background:#7a5410;color:#fff">Currently unavailable</span>` : ""}</div>
   <div class="body">
     <span class="crop">${esc(v.c)}</span>
     <h3>${esc(v.n)}</h3>
@@ -1023,7 +1028,8 @@ function render() {
 $("#more").addEventListener("click", () => { shown = 999; render(); });
 $("#q").addEventListener("input", e => { st.q = e.target.value; shown = 999; render(); });
 /* search suggestions: crops and variety names from the catalogue */
-$("#qsug").innerHTML = [...new Set(V.map(v => v.c))].concat(V.map(v => v.n)).map(x => `<option value="${esc(x)}"></option>`).join("");
+const suggest = () => $("#qsug").innerHTML = [...new Set(V.map(v => v.c))].concat(V.map(v => v.n)).map(x => `<option value="${esc(x)}"></option>`).join("");
+suggest();
 /* grid / list layout */
 document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -1071,7 +1077,7 @@ function tray() {
   st.cmp = st.cmp.filter(id => V.some(v => v.id === id));
   const items = st.cmp.map(id => V.find(v => v.id === id));
   $("#tray").classList.toggle("on", items.length > 0);
-  $("#trayTh").innerHTML = items.map(v => v.img ? `<img src="img/p${v.img}.webp" alt="">` : `<span class="dot"></span>`).join("");
+  $("#trayTh").innerHTML = items.map(v => v.img ? `<img src="${esc(imgSrc(v.img))}" alt="">` : `<span class="dot"></span>`).join("");
   $("#trayN").textContent = items.length < 2 ? `${items.length} selected, add one more` : `${items.length} varieties selected`;
   $("#trayGo").disabled = items.length < 2;
   $("#trayGo").style.opacity = items.length < 2 ? .5 : 1;
@@ -1092,7 +1098,7 @@ function compareView() {
   ];
   return `<div class="x"><b style="font-family:var(--serif);font-weight:400;font-size:1.5rem" id="dlgT">Compare varieties</b><button class="close" data-close aria-label="Close">×</button></div>
   <div class="cmpt"><div class="scroll"><table>
-  <thead><tr><th></th>${items.map(v => `<th>${v.img ? `<img src="img/p${v.img}.webp" alt="">` : pic(v)}<small style="color:var(--mute);font-weight:500">${esc(v.c)}</small><b>${esc(v.n)}</b></th>`).join("")}</tr></thead>
+  <thead><tr><th></th>${items.map(v => `<th>${v.img ? `<img src="${esc(imgSrc(v.img))}" alt="">` : pic(v)}<small style="color:var(--mute);font-weight:500">${esc(v.c)}</small><b>${esc(v.n)}</b></th>`).join("")}</tr></thead>
   <tbody>${rows.map(([l, c]) => `<tr><th scope="row">${l}</th>${c.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   <p style="color:var(--mute);font-size:0.875rem;margin-top:16px">Highlighted values show the higher yield and earliest harvest among the selection.</p>
   <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn dark" href="${waLink(`Hello, I would like to compare and enquire about: ${items.map(title).join(", ")}`)}">Ask about these on WhatsApp</a></div></div>`;
@@ -1245,6 +1251,15 @@ $(".hero").addEventListener("pointermove", e => { const r = cv.getBoundingClient
 $(".hero").addEventListener("pointerleave", () => { mouse.x = -999; mouse.y = -999; });
 
 render(); bars(); route();
+/* Live catalogue: when the company's database is connected, catalog-live.js swaps in the approved
+   varieties (same shape as data.js) and calls this. If it is not connected, data.js stays. */
+window.tkCatalogRefresh = () => {
+  famOrder = Object.fromEntries(FAMILIES.map((f, i) => [f.id, i]));
+  st.cmp = st.cmp.filter(id => V.some(v => v.id === id));
+  counts(); suggest(); render(); bars(); route();
+  document.querySelectorAll("[data-to]").forEach(el => { if (el.textContent !== "0") el.textContent = el.dataset.to; });
+};
+if (window.tkCatalogPending) window.tkCatalogRefresh();
 }
 </script>
 <script src="i18n/en.js"></script>
