@@ -53,6 +53,7 @@ th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font
 th{font-size:0.75rem;color:var(--mute);font-weight:600;background:#faf9f3}
 tr.l{cursor:pointer}tr.l:hover td{background:#f8f8f1}
 .pill{display:inline-block;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;margin:1px 0;background:var(--tint);color:var(--accent)}
+.pill.red{background:#fbe3dd;color:#9a2f1c}.pill.green{background:#e3f1e3;color:#245c2e}
 .pill.new{background:#e8f1e9;color:#1f6b3d}.pill.high,.pill.urgent{background:#fbe7df;color:#9b3a22}.pill.closed{background:#eee;color:#666}.pill.converted{background:var(--forest);color:#fff}
 .scroll{overflow-x:auto}
 .drawer{position:fixed;inset:0;display:none;z-index:20}.drawer.on{display:block}
@@ -72,8 +73,8 @@ code{background:var(--tint);padding:1px 6px;border-radius:6px;font-size:0.8125re
 </head>
 <body>
 <div id="root"><p style="padding:40px">Loading the Takoyama dashboard…</p></div>
-<script src="../config.js?v=5a8b3d8"></script>
-<script src="../data.js?v=5a8b3d8"></script>
+<script src="../config.js?v=b95a9dc"></script>
+<script src="../data.js?v=b95a9dc"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
 {
@@ -246,11 +247,12 @@ window.ADM = { S, sb, esc, fmtD, $, draw: () => draw(), staffName, CAT, ROLE };
 addEventListener("DOMContentLoaded", () => (sbOK ? load() : setup()));
 }
 </script>
-<script src="commerce.js?v=5a8b3d8"></script>
-<script src="directory.js?v=5a8b3d8"></script>
-<script src="catalog.js?v=5a8b3d8"></script>
-<script src="media.js?v=5a8b3d8"></script>
-<script src="marketing.js?v=5a8b3d8"></script>
+<script src="commerce.js?v=b95a9dc"></script>
+<script src="directory.js?v=b95a9dc"></script>
+<script src="catalog.js?v=b95a9dc"></script>
+<script src="media.js?v=b95a9dc"></script>
+<script src="marketing.js?v=b95a9dc"></script>
+<script src="control.js?v=b95a9dc"></script>
 <script>
 /* Install as an app (Android / desktop Chrome and Edge). On iPhone: Share → Add to Home Screen.
    No offline cache on purpose: the dashboard always loads the latest version and live data. */

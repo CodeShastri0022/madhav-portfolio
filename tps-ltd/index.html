@@ -263,7 +263,7 @@ select{height:50px;border-radius:999px;border:1px solid var(--line);background:v
 .dl li{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
 .dl li small{color:var(--mute);display:block}
 section[hidden]{display:none!important}
-.quotes figure[hidden]{display:none}
+.quotes figure[hidden]{display:none}.quotes:not(:has(figure:not([hidden]))){display:none}
 .quotes figure{margin:0;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--bg);display:flex;flex-direction:column;gap:18px}
 .quotes blockquote{margin:0;font-family:var(--serif);font-size:1.375rem;line-height:1.3}
 .quotes figcaption{font-size:0.875rem;color:var(--mute);margin-top:auto}
@@ -816,10 +816,10 @@ header .btn,.langb{white-space:nowrap}
       </div>
     </div>
     <div class="quotes">
-      <figure class="reveal"><blockquote>“Excellent germination and high yield! Takoyama seeds are truly reliable.”</blockquote><figcaption><b>Ramesh Patil</b>Farmer, Maharashtra</figcaption></figure>
+      <figure class="reveal" hidden data-pending="company-confirmation"><blockquote>“Excellent germination and high yield! Takoyama seeds are truly reliable.”</blockquote><figcaption><b>Ramesh Patil</b>Farmer, Maharashtra</figcaption></figure>
       <!-- Hidden until the company confirms this testimonial is real. To show it again, remove the hidden attribute. -->
       <figure class="reveal" hidden data-pending="company-confirmation"><blockquote>“The quality of seeds is outstanding. My crops have never been better.”</blockquote><figcaption><b>Sunita Devi</b>Farmer, Rajasthan</figcaption></figure>
-      <figure class="reveal"><blockquote>“Timely delivery and great customer support. Highly recommended!”</blockquote><figcaption><b>Arvind Kumar</b>Farmer, Punjab</figcaption></figure>
+      <figure class="reveal" hidden data-pending="company-confirmation"><blockquote>“Timely delivery and great customer support. Highly recommended!”</blockquote><figcaption><b>Arvind Kumar</b>Farmer, Punjab</figcaption></figure>
     </div>
   </div>
 </section>
@@ -976,11 +976,11 @@ header .btn,.langb{white-space:nowrap}
 <div class="onb" id="onb" role="dialog" aria-label="Choose your language"></div>
 <div class="cx" id="cx" role="dialog" aria-modal="true" aria-label="Contact Owner"><div class="cx-scrim"></div><div class="cx-in" id="cxIn"></div></div>
 
-<script src="data.js?v=5a8b3d8"></script>
-<script src="config.js?v=5a8b3d8"></script>
-<script src="catalog-live.js?v=5a8b3d8"></script>
-<script src="media-live.js?v=5a8b3d8" defer></script>
-<script src="i18n.js?v=5a8b3d8"></script>
+<script src="data.js?v=b95a9dc"></script>
+<script src="config.js?v=b95a9dc"></script>
+<script src="catalog-live.js?v=b95a9dc"></script>
+<script src="media-live.js?v=b95a9dc" defer></script>
+<script src="i18n.js?v=b95a9dc"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -1292,9 +1292,9 @@ window.tkCatalogRefresh = () => {
 if (window.tkCatalogPending) window.tkCatalogRefresh();
 }
 </script>
-<script src="i18n/en.js?v=5a8b3d8"></script>
-<script src="i18n/page.js?v=5a8b3d8"></script>
-<script src="connect.js?v=5a8b3d8"></script>
-<script src="cart.js?v=5a8b3d8"></script>
+<script src="i18n/en.js?v=b95a9dc"></script>
+<script src="i18n/page.js?v=b95a9dc"></script>
+<script src="connect.js?v=b95a9dc"></script>
+<script src="cart.js?v=b95a9dc"></script>
 </body>
 </html>

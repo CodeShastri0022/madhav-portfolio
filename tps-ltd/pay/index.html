@@ -42,7 +42,7 @@ footer a{color:var(--forest)}
 <header><img src="../img/logo-emblem-176.webp" alt=""><div><b>Takoyama Plant Science</b><small>Secure payment page · हर दाने पर विश्वास है</small></div></header>
 <main><div class="card" id="box"><p class="muted">Loading your payment request…</p></div></main>
 <footer><a href="../legal/payment-terms.html">Payment terms</a> · <a href="../legal/refund-policy.html">Refund &amp; cancellation</a> · <a href="../legal/privacy.html">Privacy</a> · <a href="../">Back to website</a></footer>
-<script src="../config.js?v=5a8b3d8"></script>
+<script src="../config.js?v=b95a9dc"></script>
 <script>
 (() => {
   "use strict";
@@ -63,14 +63,17 @@ footer a{color:var(--forest)}
   async function load() {
     const r = await fetch(SB.url.replace(/\/$/, "") + "/rest/v1/rpc/get_payment_request", { method: "POST", headers: head, body: JSON.stringify({ p_token: token }) });
     if (!r.ok) throw new Error("load");
-    return r.json();
+    const data = await r.json();
+    try { const w = await fetch(SB.url.replace(/\/$/, "") + "/rest/v1/rpc/public_switches", { method: "POST", headers: head, body: "{}" }); if (w.ok) window.TK_SW = await w.json(); } catch (_) {}
+    return data;
   }
 
   function render(p, note) {
     if (!p) return msg("This payment link is not active", "It may have expired, been replaced, or already been closed. Please contact the Takoyama team for a fresh link.", ["bad", "Not active"]);
     if (p.status === "verified") return msg("Payment verified", `Payment <b>${esc(p.ref)}</b> for order <b>${esc(p.order_ref)}</b> has been verified by the Takoyama accounts team. The team will now confirm your order and share the next steps.`, ["ok", "Verified"]);
     if (p.status === "paid_pending_verification") return msg("Payment received, verification pending", `We have received a payment notice for <b>${esc(p.ref)}</b>. It is being verified with the payment provider and our accounts team. <b>Your order is not confirmed yet.</b> You will hear from us once verification is complete.`, ["warn", "Verification pending"]);
-    const methods = p.methods || [];
+    const sw = window.TK_SW || {};
+    const methods = sw.payments_paused ? [] : (p.methods || []);
     box.innerHTML = `
       <span class="lock">🔒 Approved payment request</span>
       <h1 style="margin-top:8px">${esc(KIND[p.kind] || "Payment")}</h1>
@@ -78,7 +81,9 @@ footer a{color:var(--forest)}
       <dl><dt>Payment ref</dt><dd>${esc(p.ref)}</dd><dt>Order ref</dt><dd>${esc(p.order_ref)}</dd>${p.due_date ? `<dt>Pay by</dt><dd>${esc(new Date(p.due_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</dd>` : ""}</dl>
       ${methods.map(m => `<button class="btn" data-p="${esc(m.provider)}">Pay with ${esc(m.name)}${m.environment === "sandbox" ? " (test mode)" : ""}</button>`).join("")}
       ${p.bank_transfer ? `<div class="bank"><b>Bank transfer (NEFT / RTGS / IMPS)</b><br>${Object.entries(p.bank_transfer).map(([k, v]) => `${esc(k.replace(/_/g, " "))}: <b>${esc(v)}</b>`).join("<br>")}<br><br>Use <b>${esc(p.ref)}</b> as the payment remark, then share the UTR number with the team. The accounts team verifies it against the bank statement before anything is confirmed.</div>` : ""}
-      ${!methods.length && !p.bank_transfer ? `<p class="err">No payment method is switched on for this request yet. Please contact the team.</p>` : ""}
+      ${sw.notice ? `<p class="note"><b>${esc(sw.notice)}</b></p>` : ""}
+      ${sw.payments_paused ? `<p class="err">Online payment is paused for a short while. Please do not pay yet. The Takoyama team will contact you, or you can message us on WhatsApp.</p>` : ""}
+      ${!methods.length && !p.bank_transfer && !sw.payments_paused ? `<p class="err">No payment method is switched on for this request yet. Please contact the team.</p>` : ""}
       <div id="err" class="err" role="alert">${note || ""}</div>
       <p class="note">Card, UPI and bank details are entered only on the payment provider's own secure page. Takoyama never sees or stores them. A payment counts only after it is verified with the provider and by our accounts team.</p>`;
     box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => pay(b.dataset.p, b, p));
