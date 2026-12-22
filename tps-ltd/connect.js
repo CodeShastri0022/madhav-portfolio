@@ -8,6 +8,8 @@ const sess = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { re
 
 /* ---------------- language */
 let lang = store.get("mc-lang") || "en";
+/* A link can open the site in a language, e.g. ?lang=hi from a regional page or a QR poster (not remembered). */
+try { const ql = new URLSearchParams(location.search).get("lang"); if (ql && T[ql]) { lang = ql; sess.set("mc-onb", "1"); } } catch (e) {}
 if (!T[lang]) lang = "en";
 const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
 const langName = id => (LANGS.find(l => l.id === id) || LANGS[0]);
