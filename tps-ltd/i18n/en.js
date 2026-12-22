@@ -115,7 +115,7 @@ PG.en = {
   e36: "Required quantity", e37: "Unit", e38: "Preferred pack", e39: "Needed by", e40: "Intended use",
   e41: "Packets", e42: "Boxes", e43: "Cartons", e44: "Bulk lot", e45: "Number of seeds", e46: "Other", e47: "Trial / sample", e48: "Small pack", e49: "Standard pack", e50: "Bulk pack", e51: "Custom / not sure",
   e52: "Within 2 weeks", e53: "Within a month", e54: "Next sowing season", e55: "Flexible", e56: "Own cultivation", e57: "Resale (dealer / retailer)", e58: "Distribution", e59: "Institutional / FPO", e60: "Trial plot",
-  q1: "Policies", q2: "Privacy notice", q3: "Terms of use", q4: "Refunds & cancellation", q5: "Payment terms", q6: "Track an enquiry",
+  q1: "Policies", q2: "Privacy notice", q3: "Terms of use", q4: "Refunds & cancellation", q4s: "Shipping & delivery", q4c: "Contact us", q5: "Payment terms", q6: "Track an enquiry",
   e61: "Layout", n1: "Mr. Mahesh Chandra Sharma", n2: "Shri Mahesh Chandra Sharma", n3: "· Trust in every seed",
   n4: "Available in English, हिन्दी, ਪੰਜਾਬੀ, मराठी, ગુજરાતી, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, ଓଡ଼ିଆ, অসমীয়া and اردو.", n5: "Our team on WhatsApp",
   // requirement list (cart) and Takoyama Select

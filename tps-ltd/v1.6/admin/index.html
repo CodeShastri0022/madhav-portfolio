@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Takoyama Business Dashboard</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html{font-size:100%}@media(min-width:1200px){html{font-size:110%}}
+
+:root{color-scheme:light;--forest:#173d2b;--forest2:#10291d;--sage:#a8b99a;--gold:#c4a56a;--bg:#f4f3ec;--paper:#fffefa;--ink:#242a25;--mute:#5f675c;--line:#e2e0d3;--tint:#ecefe4;--accent:#34734a;--serif:"DM Serif Display",Georgia,serif;--sans:Manrope,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:0.9375rem/1.55 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.1}
+.btn{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:600;font-size:0.875rem;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.dark{background:var(--forest);border-color:var(--forest);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1d2a20}
+input,select,textarea{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 12px;font-size:0.9375rem;width:100%}
+textarea{padding:10px 12px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:var(--forest2);color:#dfe6d9;padding:22px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside .b{font-family:var(--serif);font-size:1.625rem;color:var(--gold);padding:0 10px}
+aside small{display:block;color:var(--sage);padding:0 10px 22px;font-size:0.75rem}
+aside button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:10px;color:#dfe6d9;cursor:pointer;font-weight:600;display:flex;justify-content:space-between}
+aside button[aria-pressed=true]{background:rgba(255,255,255,.08);color:#fff}
+aside button i{font-style:normal;background:var(--gold);color:#1d2a20;border-radius:999px;padding:0 8px;font-size:0.75rem}
+aside .who{margin-top:auto;font-size:0.8125rem;color:#a9b6a3;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
+main{padding:28px clamp(16px,3vw,36px)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:2.25rem}
+.banner{background:#fbf3de;border:1px solid #ecd9a8;color:#5c4a1e;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:0.875rem}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-family:var(--serif);font-size:2.375rem;line-height:1;font-weight:400}
+.kpi span{color:var(--mute);font-size:0.8125rem}
+.kpi.hl{background:var(--forest);color:#fff;border-color:var(--forest)}.kpi.hl span{color:var(--sage)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:1.25rem;margin-bottom:12px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:0.8125rem}
+.bar .t{height:10px;border-radius:5px;background:var(--tint)}.bar .t i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:0.875rem;vertical-align:top}
+th{font-size:0.75rem;color:var(--mute);font-weight:600;background:#faf9f3}
+tr.l{cursor:pointer}tr.l:hover td{background:#f8f8f1}
+.pill{display:inline-block;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;margin:1px 0;background:var(--tint);color:var(--accent)}
+.pill.new{background:#e8f1e9;color:#1f6b3d}.pill.high,.pill.urgent{background:#fbe7df;color:#9b3a22}.pill.closed{background:#eee;color:#666}.pill.converted{background:var(--forest);color:#fff}
+.scroll{overflow-x:auto}
+.drawer{position:fixed;inset:0;display:none;z-index:20}.drawer.on{display:block}
+.drawer .s{position:absolute;inset:0;background:rgba(8,20,14,.45)}
+.drawer .p{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow:auto;padding:22px}
+.drawer dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px 12px;font-size:0.875rem;margin:16px 0}
+.drawer dt{color:var(--mute)}.drawer dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:0.875rem}
+.note small{color:var(--mute);display:block}
+.login{max-width:420px;margin:12vh auto;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:32px;display:grid;gap:14px}
+.login h1{font-size:2.125rem}.err{color:#9b3a22;font-size:0.875rem}
+.setup ol{padding-left:20px}.setup li{margin-bottom:8px}
+code{background:var(--tint);padding:1px 6px;border-radius:6px;font-size:0.8125rem;white-space:nowrap}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}aside small,aside .who{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.row2,.filters{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:40px">Loading the Takoyama dashboard…</p></div>
+<script src="../config.js"></script>
+<script src="../data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CAT = { bulk: "Bulk / on-demand supply", farmer: "Farmer / Grower", dealer: "Dealer / Retailer", dist: "Distributor", inst: "Institution", biz: "Business collaboration", product: "Product enquiry", mgmt: "Management", other: "Other" };
+const STATUS = { new: "New", assigned: "Assigned", contacted: "Contacted", follow_up: "Follow-up required", meeting: "Meeting scheduled", discussion: "In discussion", converted: "Converted", closed: "Closed" };
+const ROLE = { owner: "Owner / Super admin", ceo: "Director / Management", finance: "Finance administrator", accounts: "Accounts verification", sales: "Sales manager", regional: "Regional manager", crm: "Customer relations", catalogue: "Catalogue administrator", tech: "Technical administrator", auditor: "Read-only auditor" };
+const LANG = { en: "English", hi: "Hindi", pa: "Punjabi", mr: "Marathi", gu: "Gujarati", bn: "Bengali", ta: "Tamil", te: "Telugu", kn: "Kannada", ml: "Malayalam", or: "Odia", as: "Assamese", ur: "Urdu" };
+const sbOK = CONFIG.supabase.url && CONFIG.supabase.anonKey && window.supabase;
+const sb = sbOK ? window.supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.anonKey) : null;
+const S = { me: null, leads: [], staff: [], view: "overview", f: { q: "", status: "", cat: "", pri: "" }, open: null, notes: [], audit: [], demo: !sbOK };
+const fmtD = d => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/* sample data, shown only when Supabase is not configured, and labelled as such */
+function sample() {
+  const now = Date.now(), h = 36e5;
+  const rows = [
+    ["farmer", "Gurpreet Singh", "Punjab", "Ludhiana", "pa", "new", "normal", { crop: "Carrot", variety: "Carrot Sweety", area: "4 acres", msg: "Need seed for October sowing" }, 3],
+    ["dealer", "Patel Agro Centre", "Gujarat", "Anand", "gu", "contacted", "high", { firm: "Patel Agro Centre", btype: "Agri input / seed retail shop", variety: "Water melon range" }, 20],
+    ["mgmt", "Anil Verma", "Delhi", "North Delhi", "hi", "meeting", "urgent", { org: "Verma Agritech", desig: "Director", purpose: "Distributor partnership", meetCat: "Meet management", fmt: "In-person meeting" }, 30],
+    ["farmer", "Lakshmi R.", "Tamil Nadu", "Krishnagiri", "ta", "follow_up", "normal", { crop: "Tomato", variety: "Tomato Hilton", msg: "Heat tolerance in April planting?" }, 52],
+    ["dist", "Eastern Seeds Supply", "West Bengal", "Hooghly", "bn", "discussion", "high", { firm: "Eastern Seeds Supply", network: "40 retailers" }, 80],
+    ["product", "Rahul Patil", "Maharashtra", "Nashik", "mr", "converted", "normal", { crop: "Onion", variety: "Onion Atulya", msg: "Storage life confirmation" }, 140],
+    ["inst", "District FPO", "Uttar Pradesh", "Bareilly", "hi", "assigned", "normal", { org: "Farmer producer organisation", purpose: "Institutional purchase", area: "120 farmers" }, 6],
+    ["farmer", "Suresh Gowda", "Karnataka", "Kolar", "kn", "closed", "normal", { crop: "Cabbage", msg: "Wanted price list" }, 200],
+  ];
+  return rows.map((r, i) => ({ id: i + 1, ref: "TPS-DEMO" + (i + 1), created_at: new Date(now - r[8] * h).toISOString(), category: r[0], name: r[1], mobile: "98XXXXXX" + (10 + i), state: r[2], district: r[3], language: r[4], status: r[5], priority: r[6], details: r[7], contact_pref: i % 3 ? "wa" : "meet", route: "Central team, Head office, Delhi", assigned_to: null }));
+}
+
+async function load() {
+  if (S.demo) { S.leads = sample(); S.staff = []; S.me = { name: "Sample viewer", role: "owner" }; if (window.COM) await COM.load(); return draw(); }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return login();
+  const { data: me } = await sb.from("staff").select("*").eq("id", session.user.id).maybeSingle();
+  if (!me || !me.active) { $("#root").innerHTML = `<div class="login"><h1>No dashboard access</h1><p>This login is not on the staff list yet. Ask the owner to add you.</p><button class="btn" id="out">Sign out</button></div>`; $("#out").onclick = () => sb.auth.signOut().then(login); return; }
+  S.me = me;
+  const [l, st] = await Promise.all([sb.from("enquiries").select("*").order("created_at", { ascending: false }).limit(1000), sb.from("staff").select("id,name,role,region,active")]);
+  S.leads = l.data || []; S.staff = st.data || [];
+  if (window.COM) await COM.load();
+  draw();
+}
+
+function login(msg) {
+  if (!sbOK) return setup();
+  $("#root").innerHTML = `<form class="login" id="lf"><h1>Takoyama</h1><p style="color:var(--mute);margin:0">Business dashboard. Staff sign-in only.</p>
+    <label>Email<input id="le" type="email" autocomplete="username" required></label>
+    <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
+    <button class="btn dark" type="submit">Sign in</button><p class="err">${esc(msg || "")}</p></form>`;
+  $("#lf").onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $("#le").value, password: $("#lp").value }); if (error) login("Sign-in failed. Check the email and password."); else load(); };
+}
+
+function setup() {
+  $("#root").innerHTML = `<div class="login setup" style="max-width:680px"><h1>Connect the dashboard</h1>
+  <p>The dashboard is ready, but no Supabase project is connected yet, so no real enquiries are stored. Until then every enquiry goes to WhatsApp with its reference number.</p>
+  <ol><li>Create a free project at supabase.com.</li><li>Open SQL Editor and run <code>supabase/schema.sql</code>, then <code>supabase/commerce.sql</code>.</li>
+  <li>In Authentication, add a user for Mr. Sharma and each staff member, then add each one to the <code>staff</code> table with a role: owner, ceo, finance, accounts, sales, regional, crm, catalogue, tech or auditor.</li><li>Every owner, finance and accounts user turns on two-step verification in Security &amp; access before approving money.</li>
+  <li>Copy the Project URL and anon public key into <code>config.js</code> under <code>supabase</code>.</li></ol>
+  <button class="btn dark" id="demo">Preview with sample data</button></div>`;
+  $("#demo").onclick = () => { S.demo = true; load(); };
+}
+
+const filtered = () => S.leads.filter(l => (!S.f.status || l.status === S.f.status) && (!S.f.cat || l.category === S.f.cat) && (!S.f.pri || l.priority === S.f.pri) &&
+  (!S.f.q || [l.ref, l.name, l.mobile, l.state, l.district, JSON.stringify(l.details)].join(" ").toLowerCase().includes(S.f.q.toLowerCase())));
+const bars = (obj, lab) => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]), m = Math.max(1, ...e.map(x => x[1])); return `<div class="bars">${e.map(([k, v]) => `<div class="bar"><span>${esc(lab ? lab[k] || k : k)}</span><span class="t"><i style="width:${v / m * 100}%"></i></span><b>${v}</b></div>`).join("") || "<p>No data yet.</p>"}</div>`; };
+const count = (arr, f) => arr.reduce((o, x) => { const k = f(x) || "Not given"; o[k] = (o[k] || 0) + 1; return o; }, {});
+const staffName = id => S.staff.find(s => s.id === id)?.name || "Unassigned";
+
+function draw() {
+  const L = S.leads, nNew = L.filter(l => l.status === "new").length;
+  const nav = [["overview", "Overview"], ["leads", "Enquiries", nNew], ["meetings", "Appointments"], ...(window.COM ? COM.nav() : []), ["team", "Team & routing"]];
+  let body = "";
+  if (S.view === "overview") {
+    const wk = L.filter(l => Date.now() - new Date(l.created_at) < 7 * 864e5).length;
+    body = `<div class="kpis">
+      <div class="kpi hl"><b>${L.length}</b><span>total enquiries</span></div>
+      <div class="kpi"><b>${nNew}</b><span>new, not yet handled</span></div>
+      <div class="kpi"><b>${L.filter(l => l.status === "follow_up").length}</b><span>follow-ups pending</span></div>
+      <div class="kpi"><b>${L.filter(l => l.priority !== "normal" && !["closed", "converted"].includes(l.status)).length}</b><span>important open leads</span></div>
+      <div class="kpi"><b>${wk}</b><span>received in the last 7 days</span></div></div>
+    <div class="row2"><div class="card"><h3>By visitor type</h3>${bars(count(L, l => l.category), CAT)}</div><div class="card"><h3>By state</h3>${bars(count(L, l => l.state))}</div></div>
+    <div class="row2"><div class="card"><h3>Pipeline</h3>${bars(count(L, l => l.status), STATUS)}</div><div class="card"><h3>Crops and varieties asked about</h3>${bars(count(L.filter(l => l.details?.crop || l.details?.variety), l => l.details.variety || l.details.crop))}</div></div>
+    <div class="card"><h3>Latest enquiries</h3>${table(L.slice(0, 6))}</div>`;
+  } else if (S.view === "leads") {
+    body = `<div class="filters"><input id="fq" placeholder="Search name, mobile, reference, place" value="${esc(S.f.q)}">
+      <select id="fs"><option value="">All statuses</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${S.f.status === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <select id="fc"><option value="">All visitor types</option>${Object.entries(CAT).map(([k, v]) => `<option value="${k}" ${S.f.cat === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <select id="fp"><option value="">Any priority</option><option value="urgent" ${S.f.pri === "urgent" ? "selected" : ""}>Urgent</option><option value="high" ${S.f.pri === "high" ? "selected" : ""}>High</option><option value="normal" ${S.f.pri === "normal" ? "selected" : ""}>Normal</option></select></div>
+      ${table(filtered())}`;
+  } else if (S.view === "meetings") {
+    body = `<div class="card" style="margin-bottom:12px"><p style="margin:0">Meeting requests from the website. Confirm the date with the visitor, then set the status to Meeting scheduled.</p></div>${table(L.filter(l => l.contact_pref === "meet" || l.category === "mgmt"))}`;
+  } else if (window.COM && COM.has(S.view)) {
+    body = COM.view(S.view);
+  } else {
+    body = `<div class="row2"><div class="card"><h3>Team</h3>${S.staff.length ? `<div class="scroll"><table><tr><th>Name</th><th>Role</th><th>Region</th></tr>${S.staff.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(ROLE[s.role])}</td><td>${esc(s.region || "All")}</td></tr>`).join("")}</table></div>` : "<p>No staff added yet. The owner adds staff in Supabase: Authentication for the login, then the staff table for the role.</p>"}</div>
+    <div class="card"><h3>Routing</h3><p>Enquiries route to a regional office when its states or PIN prefixes match, otherwise to the central team at the Delhi head office.</p><p>Regional offices listed: <b>${CONFIG.offices.length}</b>. Add verified offices in <code>config.js</code>.</p>
+    <h3 style="margin-top:16px">Who sees what</h3><p style="font-size:0.875rem">Owner and CEO see every enquiry. Sales sees dealer, distributor, institution, business and management leads. Customer relations sees farmer, product and other enquiries. Regional managers see their state. Everyone sees leads assigned to them.</p></div></div>`;
+  }
+  $("#root").innerHTML = `<div class="app"><aside><span class="b">Takoyama</span><small>Business dashboard</small>
+    ${nav.map(([k, v, n]) => `<button data-v="${k}" aria-pressed="${S.view === k}">${v}${n ? `<i>${n}</i>` : ""}</button>`).join("")}
+    <div class="who">${esc(S.me.name)}<br>${esc(ROLE[S.me.role] || S.me.role)}${S.demo ? "" : `<br><button class="btn" id="out" style="margin-top:8px">Sign out</button>`}</div></aside>
+    <main>${S.demo ? `<div class="banner"><b>Sample data.</b> These are not real enquiries. Connect Supabase in config.js to see live leads.</div>` : ""}
+    <div class="top"><h1>${{ overview: "Overview", leads: "Enquiries", meetings: "Appointments", team: "Team & routing" }[S.view] || (window.COM ? COM.title(S.view) : "")}</h1>${S.demo ? "" : `<button class="btn" id="rl">Refresh</button>`}</div>${body}</main></div>
+    ${window.COM ? COM.modal() : ""}<div class="drawer ${S.open ? "on" : ""}" id="dw"><div class="s" data-x></div><div class="p" id="dp">${S.open ? drawer() : ""}</div></div>`;
+}
+
+function table(rows) {
+  if (!rows.length) return `<p style="color:var(--mute)">No enquiries match.</p>`;
+  return `<div class="scroll"><table><tr><th>Reference</th><th>Received</th><th>Visitor</th><th>Type</th><th>Region</th><th>Language</th><th>Priority</th><th>Status</th><th>Assigned</th></tr>
+  ${rows.map(l => `<tr class="l" data-id="${l.id}"><td><b>${esc(l.ref)}</b></td><td>${fmtD(l.created_at)}</td><td>${esc(l.name)}<br><small style="color:var(--mute)">${esc(l.mobile)}</small></td><td>${esc(CAT[l.category])}</td><td>${esc([l.district, l.state].filter(Boolean).join(", "))}</td><td>${esc(LANG[l.language] || l.language || "")}</td><td><span class="pill ${l.priority}">${esc(l.priority)}</span></td><td><span class="pill ${l.status}">${esc(STATUS[l.status])}</span></td><td>${esc(staffName(l.assigned_to))}</td></tr>`).join("")}</table></div>`;
+}
+
+function drawer() {
+  const l = S.open, d = l.details || {};
+  const wa = (l.whatsapp || l.mobile || "").replace(/\D/g, "").replace(/^(?!91)(\d{10})$/, "91$1");
+  const rows = [["Mobile", l.mobile], ["WhatsApp", l.whatsapp], ["Email", l.email], ["Language", LANG[l.language] || l.language], ["Location", [l.district, l.state, l.pin].filter(Boolean).join(", ")], ["Contact by", { wa: "WhatsApp", call: "Phone call", email: "Email", meet: "Appointment" }[l.contact_pref]], ["Best time", l.time_window], ["Routed to", l.route],
+    ...Object.entries(d).filter(([, v]) => v).map(([k, v]) => [{ firm: "Firm", btype: "Business type", network: "Network", org: "Organisation", desig: "Designation", purpose: "Purpose", crop: "Crop", variety: "Variety", area: "Requirement", ctx: "Context", msg: "Message", meetCat: "Meeting", fmt: "Format", date: "Preferred date" }[k] || k, v])];
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill ${l.status}">${esc(STATUS[l.status])}</span><button class="btn" data-x>Close</button></div>
+  <h2 style="font-size:1.875rem;margin-top:12px">${esc(l.name)}</h2><p style="color:var(--mute);margin:4px 0 0">${esc(l.ref)} · ${esc(CAT[l.category])} · ${fmtD(l.created_at)}</p>
+  <dl>${rows.filter(r => r[1]).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${wa ? `<a class="btn dark" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Namaste ${l.name}, this is the Takoyama team regarding your enquiry ${l.ref}.`)}">WhatsApp visitor</a>` : ""}${l.mobile ? `<a class="btn" href="tel:${esc(l.mobile)}">Call</a>` : ""}</div>
+  <div class="g2"><label>Status<select id="ds">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${l.status === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+  <label>Priority<select id="dpri">${["normal", "high", "urgent"].map(k => `<option ${l.priority === k ? "selected" : ""}>${k}</option>`).join("")}</select></label>
+  <label>Assigned to<select id="da"><option value="">Unassigned</option>${S.staff.map(s => `<option value="${s.id}" ${l.assigned_to === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
+  <label>Follow up on<input type="date" id="df" value="${esc(l.follow_up_on || "")}"></label></div>
+  <button class="btn gold" id="dsave" style="margin-top:12px">Save changes</button> <span id="dmsg" style="font-size:0.875rem;color:var(--mute)"></span>
+  <h3 style="margin-top:24px;font-size:1.375rem">Notes</h3>
+  <textarea id="dn" rows="3" placeholder="Add an internal note (not shared with the visitor)"></textarea><button class="btn" id="dadd" style="margin-top:8px">Add note</button>
+  ${S.notes.map(n => `<div class="note"><small>${esc(staffName(n.author))} · ${fmtD(n.created_at)}</small>${esc(n.body)}</div>`).join("")}
+  ${S.audit.length ? `<h3 style="margin-top:24px;font-size:1.375rem">History</h3>${S.audit.map(a => `<div class="note"><small>${esc(staffName(a.actor))} · ${fmtD(a.at)}</small>${esc(Object.keys(a.after || {}).filter(k => JSON.stringify(a.after[k]) !== JSON.stringify(a.before?.[k])).map(k => `${k}: ${a.before?.[k] ?? "—"} → ${a.after[k] ?? "—"}`).join(", "))}</div>`).join("")}` : ""}`;
+}
+
+async function openLead(id) {
+  S.open = S.leads.find(l => l.id == id); S.notes = []; S.audit = [];
+  if (!S.demo) {
+    const [n, a] = await Promise.all([sb.from("enquiry_notes").select("*").eq("enquiry_id", id).order("created_at", { ascending: false }), sb.from("audit_log").select("*").eq("enquiry_id", id).order("at", { ascending: false })]);
+    S.notes = n.data || []; S.audit = a.data || [];
+  }
+  draw();
+}
+
+document.addEventListener("click", async e => {
+  if (window.COM && await COM.click(e)) return;
+  const v = e.target.closest("[data-v]"); if (v) { S.view = v.dataset.v; S.open = null; return draw(); }
+  const r = e.target.closest("tr.l"); if (r) return openLead(r.dataset.id);
+  if (e.target.closest("[data-x]")) { S.open = null; return draw(); }
+  if (e.target.id === "out") { await sb.auth.signOut(); return login(); }
+  if (e.target.id === "rl") return load();
+  if (e.target.id === "dsave") {
+    const ch = { status: $("#ds").value, priority: $("#dpri").value, assigned_to: $("#da").value || null, follow_up_on: $("#df").value || null };
+    if (ch.assigned_to && S.open.status === "new" && ch.status === "new") ch.status = "assigned";
+    if (S.demo) { Object.assign(S.open, ch); $("#dmsg").textContent = "Saved in this preview only."; return draw(); }
+    const { error } = await sb.from("enquiries").update(ch).eq("id", S.open.id);
+    if (error) { $("#dmsg").textContent = "Could not save: " + error.message; return; }
+    Object.assign(S.open, ch); return openLead(S.open.id);
+  }
+  if (e.target.id === "dadd") {
+    const body = $("#dn").value.trim(); if (!body) return;
+    if (S.demo) { S.notes.unshift({ author: null, body, created_at: new Date().toISOString() }); return draw(); }
+    const { error } = await sb.from("enquiry_notes").insert({ enquiry_id: S.open.id, body });
+    if (error) { $("#dmsg").textContent = "Could not add note: " + error.message; return; }
+    return openLead(S.open.id);
+  }
+});
+document.addEventListener("input", e => { if (e.target.id === "fq") { S.f.q = e.target.value; const pos = e.target.selectionStart; draw(); $("#fq").focus(); $("#fq").setSelectionRange(pos, pos); } });
+document.addEventListener("change", e => { const m = { fs: "status", fc: "cat", fp: "pri" }[e.target.id]; if (m) { S.f[m] = e.target.value; draw(); } });
+addEventListener("keydown", e => { if (e.key === "Escape" && S.open) { S.open = null; draw(); } });
+if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") login(); });
+window.ADM = { S, sb, esc, fmtD, $, draw: () => draw(), staffName, CAT, ROLE };
+addEventListener("DOMContentLoaded", () => (sbOK ? load() : setup()));
+}
+</script>
+<script src="commerce.js"></script>
+<script src="directory.js"></script>
+</body>
+</html>
