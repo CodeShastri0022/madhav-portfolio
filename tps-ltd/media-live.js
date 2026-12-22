@@ -7,7 +7,7 @@
   const cfg = (() => { try { return Function("return typeof CONFIG !== 'undefined' ? CONFIG : null")(); } catch (_) { return null; } })();
   const sb = cfg && cfg.supabase;
   if (!sb || !sb.url || !sb.anonKey) return;
-  const base = sb.url.replace(/\/$/, ""), H = { apikey: sb.anonKey, authorization: "Bearer " + sb.anonKey, "content-type": "application/json" };
+  const base = sb.url.replace(/\/$/, ""), H = { apikey: sb.anonKey, ...(/^eyJ/.test(sb.anonKey) ? { authorization: "Bearer " + sb.anonKey } : {}), "content-type": "application/json" };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const call = fn => { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
     return fetch(`${base}/rest/v1/rpc/${fn}`, { method: "POST", headers: H, body: "{}", signal: c.signal }).then(r => r.ok ? r.json() : null).catch(() => null).finally(() => clearTimeout(t)); };

@@ -1076,7 +1076,7 @@ $("#trkF").addEventListener("submit", async e => {
   if (!sb.url || !sb.anonKey) { out.textContent = "Online tracking starts once the company's secure database is connected. Until then, please ask on WhatsApp with your reference number."; return; }
   out.textContent = "Checking…";
   try {
-    const r = await fetch(`${sb.url}/rest/v1/rpc/track_status`, { method: "POST", headers: { apikey: sb.anonKey, Authorization: `Bearer ${sb.anonKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_ref: ref, p_mobile_last4: m4 }) });
+    const r = await fetch(`${sb.url}/rest/v1/rpc/track_status`, { method: "POST", headers: { apikey: sb.anonKey, ...(/^eyJ/.test(sb.anonKey) ? { Authorization: `Bearer ${sb.anonKey}` } : {}), "Content-Type": "application/json" }, body: JSON.stringify({ p_ref: ref, p_mobile_last4: m4 }) });
     const d = await r.json();
     if (!r.ok || !d.found) { out.textContent = d.error || "No enquiry found with these details."; return; }
     out.innerHTML = `<b>${esc(d.ref)}</b><br>` + [d.enquiry_status && !d.order_status ? STAT[d.enquiry_status] : "", d.order_status ? STAT[d.order_status] : "", d.payment_status ? STAT[d.payment_status] : ""].filter(Boolean).map(x => `<span class="st">${esc(x)}</span>`).join("")

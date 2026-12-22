@@ -11,7 +11,7 @@ const CONFIG = {
   /* Supabase project for secure enquiry storage. Leave empty to run in
      WhatsApp-only mode. The anon key is public by design; table access is
      locked down by the row-level security rules in supabase/schema.sql. */
-  supabase: { url: "", anonKey: "" },
+  supabase: { url: "https://ilugfybscmaeuuoptsql.supabase.co", anonKey: "sb_publishable_NYcoBTnBR4bwq6MUQaJY9w_vsTL2b_b" },
 
   hq: {
     name: "Head office, Delhi",

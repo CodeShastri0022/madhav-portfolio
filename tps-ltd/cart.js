@@ -24,7 +24,7 @@
   /* With Supabase connected, offers come from the server (owner-approved "live" only) and
      anonymous first-party counts feed the conversion funnel. Without it, nothing is sent. */
   const SB = CFG.supabase && CFG.supabase.url && CFG.supabase.anonKey ? CFG.supabase : null;
-  const rpc = (fn, body) => SB ? fetch(`${SB.url}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB.anonKey, Authorization: `Bearer ${SB.anonKey}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }) : Promise.resolve(null);
+  const rpc = (fn, body) => SB ? fetch(`${SB.url}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SB.anonKey, ...(/^eyJ/.test(SB.anonKey) ? { Authorization: `Bearer ${SB.anonKey}` } : {}), "Content-Type": "application/json" }, body: JSON.stringify(body) }) : Promise.resolve(null);
   const track = (event, variety) => { rpc("log_conversion", { p_event: event, p_cart_ref: S.ref, p_variety: variety || null, p_who: S.who || null }).catch(() => {}); };
   if (SB) rpc("public_offers", {}).then(r => r && r.ok ? r.json() : null).then(list => {
     if (!Array.isArray(list)) return;

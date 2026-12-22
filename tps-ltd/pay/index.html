@@ -54,7 +54,7 @@ footer a{color:var(--forest)}
   const SB = (window.CONFIG && CONFIG.supabase) || {};
   const ready = SB.url && SB.anonKey;
   const fn = name => SB.url.replace(/\/$/, "") + "/functions/v1/" + name;
-  const head = { apikey: SB.anonKey, authorization: "Bearer " + SB.anonKey, "content-type": "application/json" };
+  const head = { apikey: SB.anonKey, ...(/^eyJ/.test(SB.anonKey) ? { authorization: "Bearer " + SB.anonKey } : {}), "content-type": "application/json" };
   const KIND = { advance: "Advance payment", balance: "Balance payment", full: "Full payment" };
 
   function msg(title, body, pill) {

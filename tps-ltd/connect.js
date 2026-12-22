@@ -200,19 +200,35 @@ function compose() {
 }
 const waURL = text => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
 
+/* Campaign tracking: first-touch campaign codes from the link the visitor arrived on (utm_* only).
+   Kept for this browser tab only (sessionStorage), sent with the enquiry, never used for profiling. */
+const tkCampaign = (() => {
+  const clean = (v, n) => { v = String(v || "").toLowerCase().trim().replace(/[^a-z0-9._-]/g, "-").slice(0, n); return v || undefined; };
+  try {
+    const q = new URLSearchParams(location.search), c = { source: clean(q.get("utm_source"), 40), medium: clean(q.get("utm_medium"), 40), campaign: clean(q.get("utm_campaign"), 60), content: clean(q.get("utm_content"), 60) };
+    if (Object.values(c).some(Boolean) && !sessionStorage.getItem("tk-utm")) sessionStorage.setItem("tk-utm", JSON.stringify(c));
+    const s = JSON.parse(sessionStorage.getItem("tk-utm") || "null");
+    return s && Object.values(s).some(Boolean) ? s : null;
+  } catch (_) { return null; }
+})();
+
+let tkCampaignOff = false;
 async function submit() {
   C.ref = mkRef(); C.saved = null;
   const sb = CONFIG.supabase;
   if (sb.url && sb.anonKey) {
     const d = C.d;
     try {
-      const res = await fetch(`${sb.url}/rest/v1/enquiries`, {
+      const send = body => fetch(`${sb.url}/rest/v1/enquiries`, {
         method: "POST",
-        headers: { apikey: sb.anonKey, Authorization: `Bearer ${sb.anonKey}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+        headers: { apikey: sb.anonKey, ...(/^eyJ/.test(sb.anonKey) ? { Authorization: `Bearer ${sb.anonKey}` } : {}), "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ ref: C.ref, category: C.role, name: d.name, mobile: d.mobile, whatsapp: d.wa || null, language: d.lang, state: d.state, district: d.district || null, pin: d.pin || null, email: d.email || null,
           details: { cart: window.TK_CART ? { ref: window.TK_CART.ref, items: window.TK_CART.items, who: window.TK_CART.who } : undefined, offer_requested: window.TK_CART?.offer?.id || undefined, qty: d.qty, unit: d.unit, pack: d.pack, timeframe: d.timeframe, use: d.use, firm: d.firm, btype: d.btype, network: d.network, org: d.org, desig: d.desig, purpose: d.purpose, crop: d.crop, variety: d.variety, area: d.area, ctx: d.ctx, msg: d.msg, meetCat: d.meetCat, fmt: d.fmt, date: d.date },
-          contact_pref: C.pref, time_window: C.time || null, route: route(), consent: true, priority: ["mgmt", "dist", "bulk"].includes(C.role) ? "high" : "normal" }),
+          contact_pref: C.pref, time_window: C.time || null, route: route(), consent: true, ...(tkCampaign && !tkCampaignOff ? { campaign: tkCampaign } : {}), priority: ["mgmt", "dist", "bulk"].includes(C.role) ? "high" : "normal" }),
       });
+      let res = await send();
+      // If the database does not have the campaign field yet, save the enquiry without it rather than lose it.
+      if (!res.ok && tkCampaign) { const keep = tkCampaign; tkCampaignOff = true; res = await send(); tkCampaignOff = false; void keep; }
       C.saved = res.ok;
     } catch (e) { C.saved = false; }
   }

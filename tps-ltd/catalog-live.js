@@ -10,7 +10,7 @@
   const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 4000);
   fetch(sb.url.replace(/\/$/, "") + "/rest/v1/rpc/public_catalogue", {
     method: "POST", signal: ctl.signal,
-    headers: { apikey: sb.anonKey, authorization: "Bearer " + sb.anonKey, "content-type": "application/json" }, body: "{}"
+    headers: { apikey: sb.anonKey, ...(/^eyJ/.test(sb.anonKey) ? { authorization: "Bearer " + sb.anonKey } : {}), "content-type": "application/json" }, body: "{}"
   }).then(r => r.ok ? r.json() : null).then(d => {
     clearTimeout(timer);
     if (!d || !Array.isArray(d.varieties) || !d.varieties.length || !Array.isArray(d.families) || !d.families.length) return;
