@@ -96,7 +96,7 @@
     // supabase-js puts the function's own answer in error.context (a Response); show its real reason.
     if (error && !why) { try { why = (await error.context.clone().json())?.error; } catch (_) {} }
     if (error && /MFA/i.test(why || "")) why = "Press \"Verify with authenticator\" (top of this page) and enter the 6-digit code first. " + why;
-    C.msg = error ? "Not done: " + (why || error.message) : (data?.ok === false ? "Test failed: the Key Id and the secret saved in Supabase do not match, or the key is not active in Razorpay." : data?.ok ? "Done. Connection works." : (why || "Done.")); await load(); A.draw();
+    C.msg = error ? "Not done: " + (why || error.message) : (data?.ok === false ? "Test failed. " + (data.why ? Object.entries(data.why).map(([k, v]) => ({ secret: "", secret_note: "", secret_length: "Secret length is " + v + " characters (Razorpay secrets are 24). Check it was copied fully. ", key_id: "", mode: "", http: "Gateway answered HTTP " + v + ". ", gateway_says: "Gateway says: " + v + ". ", network: "Network problem: " + v + ". " }[k] ?? "") || (typeof v === "string" ? v + ". " : "")).join("") : "The Key Id and the secret saved in Supabase do not match.") : data?.ok ? "Done. Connection works." : (why || "Done.")); await load(); A.draw();
   }
   const csv = rows => {
     const h = ["internal_ref", "gateway", "gateway_payment_id", "amount", "currency", "method", "status", "verified", "verified_via", "settlement_status", "reconciliation_status", "created_at"];
