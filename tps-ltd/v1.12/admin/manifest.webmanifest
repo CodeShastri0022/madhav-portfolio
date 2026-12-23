@@ -1,0 +1,15 @@
+{
+  "name": "Takoyama Business Dashboard",
+  "short_name": "Takoyama Admin",
+  "description": "Staff-only dashboard for Takoyama Plant Science Japan Pvt. Ltd.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10291d",
+  "theme_color": "#173d2b",
+  "icons": [
+    { "src": "../icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -44,6 +44,10 @@ const CONFIG = {
      "draft" is never shown. who: limit to farmer / dealer / dist / inst.
      Benefits below are advisory or digital, with low marginal cost. Never add a
      discount or cashback here without the owner's approval and a cost estimate. */
+  /* Festive season layer: snow (visitors can switch it off) and a next-season booking banner.
+     It shows no price or discount itself; festive offers appear only when approved in the dashboard (Takoyama Select offers). */
+  festive: { enabled: true, from: "2026-12-15", to: "2027-01-10", snow: true },
+
   offers: [
     { id: "knowledge", status: "preview", name: "Product knowledge privilege", line: "Specification sheets and crop-planning information for the varieties in your list.", terms: "Digital material approved by the company.", who: null },
     { id: "review", status: "preview", name: "Curated order review", line: "The product team reviews your list and suggests suitable alternatives from the range.", terms: "Advisory only. No agronomic guarantee.", who: null },
