@@ -15,7 +15,7 @@
 
   const css = document.createElement("style");
   css.textContent = `
-#tksnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#tksnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .snowbtn{position:fixed;left:16px;bottom:16px;z-index:61;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(196,165,106,.6);background:rgba(23,61,43,.9);color:#f7f6ef;font:600 .875rem/1 inherit;cursor:pointer;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
 .snowbtn[aria-pressed="false"]{opacity:.75}
 .fest{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 10% 0%,#24563c 0%,#173d2b 45%,#0f2a1e 100%);color:#f4f1e6;padding:clamp(40px,6vw,72px) 0}
@@ -77,8 +77,10 @@
   const label = () => { btn.setAttribute("aria-pressed", String(on)); btn.innerHTML = `❄ <span>${on ? "Snow on" : "Snow off"}</span>`; };
   label(); document.body.appendChild(btn);
   let cv, ctx, flakes = [], raf = 0, w = 0, h = 0, dpr = 1;
-  function size() { dpr = Math.min(1.5, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(w < 640 ? 36 : 90, w / 14)); while (flakes.length < n) flakes.push(mk(true)); flakes.length = n; }
+  const host = document.querySelector(".hero") || document.body;
+  let visible = true;
+  function size() { dpr = Math.min(1.5, devicePixelRatio || 1); w = host.clientWidth; h = host.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(w < 640 ? 30 : 70, w / 16)); while (flakes.length < n) flakes.push(mk(true)); flakes.length = n; }
   const mk = any => ({ x: Math.random() * w, y: any ? Math.random() * h : -10, r: 1 + Math.random() * 2.6, s: .4 + Math.random() * 1.1, d: Math.random() * 6.28, o: .5 + Math.random() * .5 });
   function frame() {
     ctx.clearRect(0, 0, w, h);
@@ -86,10 +88,12 @@
       ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
     raf = requestAnimationFrame(frame);
   }
-  function start() { if (!cv) { cv = document.createElement("canvas"); cv.id = "tksnow"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv); ctx = cv.getContext("2d"); addEventListener("resize", () => cv && size()); }
+  function start() { if (!cv) { cv = document.createElement("canvas"); cv.id = "tksnow"; cv.setAttribute("aria-hidden", "true"); host.appendChild(cv); ctx = cv.getContext("2d"); addEventListener("resize", () => cv && size());
+      // Snow falls only over the green grass hero; it pauses when that part is scrolled out of view.
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!on) return; cancelAnimationFrame(raf); if (visible && !document.hidden) raf = requestAnimationFrame(frame); }).observe(host); }
     cv.style.display = ""; size(); ctx.fillStyle = "#fff"; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
   function stop() { cancelAnimationFrame(raf); raf = 0; if (cv) cv.style.display = "none"; }
-  document.addEventListener("visibilitychange", () => { if (!on) return; document.hidden ? cancelAnimationFrame(raf) : (raf = requestAnimationFrame(frame)); });
+  document.addEventListener("visibilitychange", () => { if (!on) return; cancelAnimationFrame(raf); if (!document.hidden && visible) raf = requestAnimationFrame(frame); });
   btn.onclick = () => { on = !on; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (_) {} label(); on ? start() : stop(); };
   if (on) start();
 })();
