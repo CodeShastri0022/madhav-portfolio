@@ -15,11 +15,12 @@
 
   const css = document.createElement("style");
   css.textContent = `
-#tksnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.tksnow{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none;z-index:0}
+.hero .wrap,.hero .facts{z-index:2}.hero #grass{z-index:1}.fest .wrap{z-index:2}
 .snowbtn{position:fixed;left:16px;bottom:16px;z-index:61;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(196,165,106,.6);background:rgba(23,61,43,.9);color:#f7f6ef;font:600 .875rem/1 inherit;cursor:pointer;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
 .snowbtn[aria-pressed="false"]{opacity:.75}
-.fest{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 10% 0%,#24563c 0%,#173d2b 45%,#0f2a1e 100%);color:#f4f1e6;padding:clamp(40px,6vw,72px) 0}
-.fest::before{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 12% 30%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 20%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 40% 80%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 65%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 25% 60%,#fffa 50%,transparent 51%);animation:twinkle 4s ease-in-out infinite alternate;pointer-events:none}
+.fest{position:relative;overflow:hidden;background:radial-gradient(70% 60% at 50% 115%,rgba(232,176,92,.28) 0%,rgba(232,176,92,0) 70%),radial-gradient(120% 140% at 0% 0%,#1f4a34 0%,#123323 45%,#0a2017 100%);color:#f4f1e6;padding:clamp(70px,8vw,110px) 0 clamp(48px,6vw,80px);border-top:1px solid rgba(240,217,168,.25);border-bottom:1px solid rgba(240,217,168,.25)}
+
 @keyframes twinkle{from{opacity:.35}to{opacity:1}}
 .fest .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,56px);align-items:center}
 .fest .ftag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#1b2a1f;background:linear-gradient(100deg,#c4a56a 0%,#f3e2b5 45%,#c4a56a 60%,#e9d39c 100%);background-size:220% 100%;animation:shine 3.5s linear infinite}
@@ -44,15 +45,29 @@
 .fest .oend{display:block;margin-top:10px;text-transform:none!important;letter-spacing:0!important}
 .fest .greet{display:block;font-family:var(--serif,Georgia,serif);font-style:italic;color:#f0d9a8;font-size:clamp(1.1rem,2vw,1.4rem);margin-top:16px}
 .fest .fine{font-size:.8rem;color:#b9c8b6;margin-top:14px}
-.fest .gift{position:absolute;right:-30px;top:-30px;width:180px;height:180px;opacity:.12;pointer-events:none}
+.fest .lights{position:absolute;left:0;top:0;width:100%;height:70px;z-index:1;pointer-events:none}
+.fest .bulb{animation:glow 2.6s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45}to{opacity:1}}
+.fest .wreath{position:absolute;right:clamp(-60px,-3vw,-20px);bottom:-70px;width:clamp(220px,26vw,340px);opacity:.22;z-index:1;pointer-events:none}
+.fest h2{font-family:var(--serif,Georgia,serif);font-weight:400;letter-spacing:-.01em}
+.fest .ben li{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(240,217,168,.22);backdrop-filter:blur(2px)}
+.fest .ben svg{flex:0 0 22px;width:22px;height:22px;color:#e6c98a;margin-top:1px}
+.fest .rule{display:flex;align-items:center;gap:12px;color:#e6c98a;font-size:.8rem;letter-spacing:.24em;text-transform:uppercase;margin:0 0 14px}
+.fest .rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(230,201,138,.6),transparent)}
 @media (max-width:820px){.fest .wrap{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.fest::before,.fest .ftag,.fest .ben li{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.fest .bulb,.fest .ftag,.fest .ben li{animation:none}}`;
   document.head.appendChild(css);
 
   /* ---- banner */
   const sec = document.createElement("section");
   sec.className = "fest"; sec.id = "festive"; sec.setAttribute("aria-labelledby", "fest-h");
-  sec.innerHTML = `<svg class="gift" viewBox="0 0 64 64" fill="none" stroke="#f0d9a8" stroke-width="2"><rect x="10" y="26" width="44" height="30" rx="3"/><rect x="6" y="18" width="52" height="10" rx="2"/><path d="M32 18v38M32 18c-6-10-18-8-14 0M32 18c6-10 18-8 14 0"/></svg>
+  const LIGHTS = (() => { const n = innerWidth < 640 ? 11 : 22, cols = ["#ffd98a", "#fff1c9", "#f6b85a"], Y = t => 30 + Math.sin(t * Math.PI * 4) * 12; let b = "", pts = "";
+    for (let k = 0; k <= 100; k++) pts += `${k * 10},${Y(k / 100).toFixed(1)} `;
+    for (let k = 0; k < n; k++) { const t = (k + .5) / n, y = Y(t) + 6;
+      b += `<g class="bulb" style="animation-delay:${(k % 5) * .4}s"><circle cx="${t * 100}%" cy="${y.toFixed(1)}" r="10" fill="${cols[k % 3]}" opacity=".16"/><circle cx="${t * 100}%" cy="${y.toFixed(1)}" r="3.8" fill="${cols[k % 3]}"/></g>`; }
+    return `<svg class="lights" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" stroke="rgba(240,217,168,.4)" stroke-width="1.2" fill="none" vector-effect="non-scaling-stroke"/></svg><svg class="lights" aria-hidden="true">${b}</svg>`; })();
+  const WREATH = `<svg class="wreath" viewBox="0 0 200 200" fill="none" stroke="#f0d9a8" stroke-width="1.6" aria-hidden="true"><circle cx="100" cy="100" r="62"/>${Array.from({ length: 28 }, (_, k) => { const a = k / 28 * 6.283, x = 100 + Math.cos(a) * 62, y = 100 + Math.sin(a) * 62, a2 = a + .5; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q ${(Math.cos(a2) * 14).toFixed(1)} ${(Math.sin(a2) * 14).toFixed(1)} ${(Math.cos(a + 1) * 22).toFixed(1)} ${(Math.sin(a + 1) * 6).toFixed(1)}"/>`; }).join("")}<circle cx="72" cy="150" r="5" fill="#d9534f" stroke="none"/><circle cx="82" cy="156" r="4" fill="#d9534f" stroke="none"/><path d="M92 158c8 10 22 10 30 0M107 158v18"/></svg>`;
+  sec.innerHTML = `${LIGHTS}
   <div class="wrap"><div>
     <span class="ftag">✦ <span>Festive season</span></span>
     <span class="greet">Season's Greetings</span><h2 id="fest-h" style="margin-top:4px">Plan next season early</h2>
@@ -60,12 +75,12 @@
     <div class="ctas" style="margin-top:20px"><button class="btn gold arrow" type="button" data-connect='{"role":"farmer","ctx":"Next-season booking (festive season)"}'>Plan my next-season order</button></div>
     <div id="fest-offers"></div>
   </div><div>
-    <h3 style="color:#fff;margin:0 0 12px;font-size:1.15rem">Benefits for early planners</h3>
+    <p class="rule">Benefits for early planners</p>
     <ul class="ben">
-      <li><b>✦</b><span>One consolidated quotation for your whole list</span></li>
-      <li><b>✦</b><span>Specification sheets for every documented variety</span></li>
-      <li><b>✦</b><span>Advice on WhatsApp</span></li>
-      <li><b>✦</b><span>Pay only through approved, secure links</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Z"/><path d="M5 19 14 10"/></svg><span>One consolidated quotation for your whole list</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Z"/><path d="M5 19 14 10"/></svg><span>Specification sheets for every documented variety</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Z"/><path d="M5 19 14 10"/></svg><span>Advice on WhatsApp</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Z"/><path d="M5 19 14 10"/></svg><span>Pay only through approved, secure links</span></li>
     </ul>
     <p class="fine">Prices, quantities and any festive offer are confirmed only in the company's written quotation.</p>
   </div></div>`;
@@ -89,29 +104,36 @@
       }).catch(() => {});
   }
 
-  /* ---- snow */
+  /* ---- snow: a soft background layer BEHIND the text (hero and festive banner only).
+     Three depths: far (tiny, slow, faint), mid, near (larger, softly blurred) for a calm winter feel. */
   const btn = document.createElement("button");
   btn.className = "snowbtn"; btn.type = "button";
   const label = () => { btn.setAttribute("aria-pressed", String(on)); btn.innerHTML = `❄ <span>${on ? "Snow on" : "Snow off"}</span>`; };
   label(); document.body.appendChild(btn);
-  let cv, ctx, flakes = [], raf = 0, w = 0, h = 0, dpr = 1;
-  const host = document.querySelector(".hero") || document.body;
-  let visible = true;
-  function size() { dpr = Math.min(1.5, devicePixelRatio || 1); w = host.clientWidth; h = host.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(w < 640 ? 30 : 70, w / 16)); while (flakes.length < n) flakes.push(mk(true)); flakes.length = n; }
-  const mk = any => ({ x: Math.random() * w, y: any ? Math.random() * h : -10, r: 1 + Math.random() * 2.6, s: .4 + Math.random() * 1.1, d: Math.random() * 6.28, o: .5 + Math.random() * .5 });
-  function frame() {
-    ctx.clearRect(0, 0, w, h);
-    for (const f of flakes) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .4; if (f.y > h + 5) Object.assign(f, mk(false)); if (f.x > w + 5) f.x = -5; if (f.x < -5) f.x = w + 5;
-      ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
-    raf = requestAnimationFrame(frame);
-  }
-  function start() { if (!cv) { cv = document.createElement("canvas"); cv.id = "tksnow"; cv.setAttribute("aria-hidden", "true"); host.appendChild(cv); ctx = cv.getContext("2d"); addEventListener("resize", () => cv && size());
-      // Snow falls only over the green grass hero; it pauses when that part is scrolled out of view.
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!on) return; cancelAnimationFrame(raf); if (visible && !document.hidden) raf = requestAnimationFrame(frame); }).observe(host); }
-    cv.style.display = ""; size(); ctx.fillStyle = "#fff"; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
-  function stop() { cancelAnimationFrame(raf); raf = 0; if (cv) cv.style.display = "none"; }
-  document.addEventListener("visibilitychange", () => { if (!on) return; cancelAnimationFrame(raf); if (!document.hidden && visible) raf = requestAnimationFrame(frame); });
+  const hosts = [document.querySelector(".hero"), sec].filter(Boolean).map(el => ({ el, cv: null, ctx: null, flakes: [], w: 0, h: 0, vis: true }));
+  let raf = 0;
+  const mk = (H, any) => { const z = Math.random(); // 0 far .. 1 near
+    return { x: Math.random() * H.w, y: any ? Math.random() * H.h : -12, z, r: .6 + z * z * 3.4, s: .15 + z * .9, d: Math.random() * 6.28, o: .25 + z * .55 }; };
+  function size(H) { const dpr = Math.min(1.5, devicePixelRatio || 1); H.w = H.el.clientWidth; H.h = H.el.clientHeight;
+    H.cv.width = H.w * dpr; H.cv.height = H.h * dpr; H.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(H.w < 640 ? 34 : 80, H.w / 14) * (H.el === sec ? .6 : 1));
+    while (H.flakes.length < n) H.flakes.push(mk(H, true)); H.flakes.length = n; H.flakes.sort((a, b) => a.z - b.z); }
+  function draw(H) { const c = H.ctx; c.clearRect(0, 0, H.w, H.h);
+    for (const f of H.flakes) { f.y += f.s; f.d += .006 + f.z * .006; f.x += Math.sin(f.d) * (.15 + f.z * .35);
+      if (f.y > H.h + 8) Object.assign(f, mk(H, false)); if (f.x > H.w + 8) f.x = -8; if (f.x < -8) f.x = H.w + 8;
+      const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * (f.z > .7 ? 2.2 : 1.4));
+      g.addColorStop(0, `rgba(255,255,255,${f.o})`); g.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, f.r * (f.z > .7 ? 2.2 : 1.4), 0, 6.283); c.fill(); } }
+  function frame() { for (const H of hosts) if (H.vis && H.cv) draw(H); raf = requestAnimationFrame(frame); }
+  const anyVis = () => hosts.some(H => H.vis);
+  function start() {
+    for (const H of hosts) { if (!H.cv) { H.cv = document.createElement("canvas"); H.cv.className = "tksnow"; H.cv.setAttribute("aria-hidden", "true"); H.el.prepend(H.cv); H.ctx = H.cv.getContext("2d");
+        new IntersectionObserver(([e]) => { H.vis = e.isIntersecting; }).observe(H.el); }
+      H.cv.style.display = ""; size(H); }
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+  function stop() { cancelAnimationFrame(raf); raf = 0; hosts.forEach(H => H.cv && (H.cv.style.display = "none")); }
+  addEventListener("resize", () => { if (on) hosts.forEach(H => H.cv && size(H)); });
+  document.addEventListener("visibilitychange", () => { if (!on) return; cancelAnimationFrame(raf); if (!document.hidden && anyVis()) raf = requestAnimationFrame(frame); });
   btn.onclick = () => { on = !on; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (_) {} label(); on ? start() : stop(); };
   if (on) start();
 })();
