@@ -8,7 +8,7 @@
 window.PG = window.PG || {};
 PG.en = {
   // festive season
-  fs1: "Festive season", fs2: "Plan next season early", fs3: "Book your next-season seed list now. Our team checks availability and sends one quotation.", fs4: "Plan my next-season order", fs5: "Benefits for early planners", fs6: "One consolidated quotation for your whole list", fs7: "Specification sheets for every documented variety", fs8: "Advice on WhatsApp", fs9: "Pay only through approved, secure links", fs10: "Prices, quantities and any festive offer are confirmed only in the company's written quotation.", fs11: "Festive offer", fs12: "Snow on", fs13: "Snow off",
+  fs1: "Festive season", fs2: "Plan next season early", fs3: "Book your next-season seed list now. Our team checks availability and sends one quotation.", fs4: "Plan my next-season order", fs5: "Benefits for early planners", fs6: "One consolidated quotation for your whole list", fs7: "Specification sheets for every documented variety", fs8: "Advice on WhatsApp", fs9: "Pay only through approved, secure links", fs10: "Prices, quantities and any festive offer are confirmed only in the company's written quotation.", fs11: "Festive offer", fs12: "Snow on", fs13: "Snow off", fs14: "Season's Greetings", fs15: "Eligible varieties", fs16: "Minimum", fs17: "per variety",
   // top bar, header
   tb1: "Hybrid and select vegetable seed for Indian growers and dealers",
   tb2: "WhatsApp Business: chat with the Takoyama team",

@@ -32,6 +32,17 @@
 .fest .ben b{color:#f0d9a8;font-size:1.1rem;line-height:1}
 .fest .offer{margin-top:14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(196,165,106,.25),rgba(196,165,106,.08));border:1px solid rgba(240,217,168,.55)}
 .fest .offer small{display:block;color:#f0d9a8;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem}
+.fest .offer .oname{display:block;font-family:var(--serif,Georgia,serif);font-size:1.35rem;color:#fff;margin:4px 0}
+.fest .giftcard{position:relative;margin-top:22px;padding:22px 22px 18px;border-radius:22px;background:linear-gradient(135deg,#f6e7bf 0%,#d9b978 38%,#b8924d 62%,#efd9a2 100%);color:#1d2a20;border:0;box-shadow:0 30px 60px -24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.6);overflow:hidden}
+.fest .giftcard::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 46%,transparent 56%);background-size:250% 100%;animation:shine 4.5s linear infinite;pointer-events:none}
+.fest .giftcard small{color:#5b4216}.fest .giftcard .oname{color:#132219}.fest .giftcard .fine{color:#3f3523}
+.fest .omin{margin-top:10px;display:inline-flex;gap:6px;align-items:baseline;padding:6px 12px;border-radius:999px;background:rgba(19,34,25,.1)}
+.fest .omin b{font-size:1.2rem}
+.fest .ovs{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fest .ovs small{width:100%}
+.fest .ovs a{font-size:.8rem;padding:4px 10px;border-radius:999px;background:rgba(19,34,25,.85);color:#f5ecd2;text-decoration:none}
+.fest .oend{display:block;margin-top:10px;text-transform:none!important;letter-spacing:0!important}
+.fest .greet{display:block;font-family:var(--serif,Georgia,serif);font-style:italic;color:#f0d9a8;font-size:clamp(1.1rem,2vw,1.4rem);margin-top:16px}
 .fest .fine{font-size:.8rem;color:#b9c8b6;margin-top:14px}
 .fest .gift{position:absolute;right:-30px;top:-30px;width:180px;height:180px;opacity:.12;pointer-events:none}
 @media (max-width:820px){.fest .wrap{grid-template-columns:1fr}}
@@ -44,7 +55,7 @@
   sec.innerHTML = `<svg class="gift" viewBox="0 0 64 64" fill="none" stroke="#f0d9a8" stroke-width="2"><rect x="10" y="26" width="44" height="30" rx="3"/><rect x="6" y="18" width="52" height="10" rx="2"/><path d="M32 18v38M32 18c-6-10-18-8-14 0M32 18c6-10 18-8 14 0"/></svg>
   <div class="wrap"><div>
     <span class="ftag">✦ <span>Festive season</span></span>
-    <h2 id="fest-h">Plan next season early</h2>
+    <span class="greet">Season's Greetings</span><h2 id="fest-h" style="margin-top:4px">Plan next season early</h2>
     <p class="lead">Book your next-season seed list now. Our team checks availability and sends one quotation.</p>
     <div class="ctas" style="margin-top:20px"><button class="btn gold arrow" type="button" data-connect='{"role":"farmer","ctx":"Next-season booking (festive season)"}'>Plan my next-season order</button></div>
     <div id="fest-offers"></div>
@@ -67,7 +78,14 @@
     fetch(`${SB.url}/rest/v1/rpc/public_offers`, { method: "POST", headers: { apikey: SB.anonKey, ...(/^eyJ/.test(SB.anonKey) ? { Authorization: `Bearer ${SB.anonKey}` } : {}), "Content-Type": "application/json" }, body: "{}" })
       .then(r => r.ok ? r.json() : []).then(list => {
         if (!Array.isArray(list) || !list.length) return;
-        document.getElementById("fest-offers").innerHTML = list.slice(0, 2).map(o => `<div class="offer"><small>Festive offer</small><b>${esc(o.name)}</b><br><span>${esc(o.line || "")}</span>${o.ends_on ? `<br><small style="text-transform:none;letter-spacing:0">Until ${esc(new Date(o.ends_on).toLocaleDateString("en-IN", { day: "numeric", month: "short" }))}</small>` : ""}${o.terms ? `<div class="fine" style="margin-top:6px">${esc(o.terms)}</div>` : ""}</div>`).join("");
+        const VV = typeof V !== "undefined" ? V : [];
+        list.sort((a, b) => (b.type === "sample") - (a.type === "sample"));
+        document.getElementById("fest-offers").innerHTML = list.slice(0, 2).map(o => {
+          const vs = (o.products || []).map(id => VV.find(v => v.id === id)).filter(Boolean);
+          return `<div class="offer ${o.type === "sample" ? "giftcard" : ""}"><small>Festive offer</small><b class="oname">${esc(o.name)}</b><span>${esc(o.line || "")}</span>
+          ${o.min_qty_kg ? `<div class="omin"><span>Minimum</span> <b>${esc(o.min_qty_kg)} kg</b> <span>per variety</span></div>` : ""}
+          ${vs.length ? `<div class="ovs"><small>Eligible varieties</small>${vs.slice(0, 12).map(v => `<a href="#v-${esc(v.id)}">${esc(v.c)} · ${esc(v.n)}</a>`).join("")}${vs.length > 12 ? `<em>+${vs.length - 12}</em>` : ""}</div>` : ""}
+          ${o.ends_on ? `<small class="oend">Until ${esc(new Date(o.ends_on).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</small>` : ""}${o.terms ? `<div class="fine" style="margin-top:6px">${esc(o.terms)}</div>` : ""}</div>`; }).join("");
       }).catch(() => {});
   }
 

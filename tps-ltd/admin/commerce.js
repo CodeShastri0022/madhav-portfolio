@@ -214,7 +214,7 @@
   /* ------------------------------------------------ actions */
 
   /* ------------------------------------------------ Takoyama Select offers */
-  const BT = { digital: "Digital resource", advisory: "Advisory", operational: "Operational", loyalty: "Loyalty recognition", discount: "Discount", cashback: "Cashback", credit: "Credit" };
+  const BT = { digital: "Digital resource", advisory: "Advisory", operational: "Operational", loyalty: "Loyalty recognition", sample: "Free product sample", discount: "Discount", cashback: "Cashback", credit: "Credit" };
   const WHO = { farmer: "Farmers", dealer: "Dealers", dist: "Distributors", inst: "Institutions" };
   const liab = o => Number(o.est_unit_cost || 0) * Number(o.max_redemptions || 0);
   function offers() {
@@ -248,6 +248,10 @@
         <label>Max uses<input id="of_max" type="number" min="1" step="1" value="${o.max_redemptions ?? ""}"></label>
         <label>Budget (₹)<input id="of_budget" type="number" min="0" step="1" value="${o.budget ?? 0}"></label>
         <label>Starts<input id="of_s" type="date" value="${o.starts_on || ""}"></label><label>Ends<input id="of_e" type="date" value="${o.ends_on || ""}"></label></div>
+      <label>Minimum quantity per variety (kg, optional)<input id="of_minq" type="number" min="1" step="1" value="${o.min_qty_kg ?? ""}" placeholder="e.g. 100"></label>
+      <fieldset style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0"><legend style="font-size:0.875rem">Eligible varieties (tick only crops whose season is coming; none ticked = all)</legend>
+        <input id="of_vq" placeholder="Search crop or variety" style="width:100%;margin-bottom:6px">
+        <div id="of_vl" style="max-height:220px;overflow:auto;columns:2 200px">${(typeof V !== "undefined" ? V : []).map(v => `<label class="of_vr" data-s="${esc((v.c + " " + v.n).toLowerCase())}" style="display:flex;gap:6px;break-inside:avoid;font-size:.85rem"><input type="checkbox" class="of_v" value="${esc(v.id)}" ${(o.eligible_products || []).includes(v.id) ? "checked" : ""}> ${esc(v.c)} · ${esc(v.n)}</label>`).join("")}</div></fieldset>
       <label>Internal note (never shown to customers)<textarea id="of_note" rows="2">${esc(o.internal_note || "")}</textarea></label>
       <p id="of_err" style="color:#9b2c2c;font-size:0.875rem"></p>
       <button class="btn dark" data-c="ofsave" data-id="${o.id || ""}">Save draft</button>`;
@@ -256,7 +260,7 @@
     const g = x => $(x)?.value.trim();
     return { id: id || "", code: g("#of_code"), name: g("#of_name"), line: g("#of_line"), terms: g("#of_terms"), benefit_type: g("#of_bt"),
       who: [...document.querySelectorAll(".of_who:checked")].map(i => i.value), advance_only: $("#of_adv").checked,
-      est_unit_cost: g("#of_cost"), max_redemptions: g("#of_max"), budget: g("#of_budget"), starts_on: g("#of_s"), ends_on: g("#of_e"), internal_note: g("#of_note") };
+      est_unit_cost: g("#of_cost"), max_redemptions: g("#of_max"), budget: g("#of_budget"), starts_on: g("#of_s"), ends_on: g("#of_e"), internal_note: g("#of_note"), min_qty_kg: g("#of_minq"), products: [...document.querySelectorAll(".of_v:checked")].map(i => i.value) };
   }
   function checkOffer(p) {
     if (!/^[a-z0-9-]{3,40}$/.test(p.code || "")) return "Code: 3–40 lowercase letters, digits or dashes.";
@@ -265,6 +269,7 @@
     if (!p.who.length) return "Choose at least one customer group.";
     const cost = Number(p.est_unit_cost || 0), max = Number(p.max_redemptions || 0), bud = Number(p.budget || 0);
     if (["discount", "cashback", "credit"].includes(p.benefit_type) && !(cost > 0 && max > 0)) return "A money benefit needs a cost per use and a maximum number of uses.";
+    if (p.benefit_type === "sample" && !(cost > 0 && max > 0)) return "A free sample needs its cost per sample and a maximum number of samples.";
     if (cost > 0 && !max) return "Set a maximum number of uses for an offer that has a cost.";
     if (cost * max > bud) return `Liability ₹${cost * max} is above the budget ₹${bud}.`;
     if (p.starts_on && p.ends_on && p.ends_on < p.starts_on) return "End date is before the start date.";
@@ -298,8 +303,11 @@
       if (err) { $("#of_err").textContent = err; return true; }
       C.modal = null;
       if (demo()) { const o = id ? C.offers.find(x => String(x.id) === id) : null; const rec = { ...p, id: o?.id || Date.now(), status: "draft", est_unit_cost: Number(p.est_unit_cost || 0), budget: Number(p.budget || 0), max_redemptions: p.max_redemptions ? Number(p.max_redemptions) : null };
-        if (o) Object.assign(o, rec); else C.offers.push(rec); C.msg = "Draft saved (preview only; nothing goes live without approval)."; A.draw(); return true; }
-      await rpc("save_offer", { p }); return true;
+        if (o) Object.assign(o, rec); else C.offers.push(rec); rec.eligible_products = p.products; rec.min_qty_kg = p.min_qty_kg ? Number(p.min_qty_kg) : null; C.msg = "Draft saved (preview only; nothing goes live without approval)."; A.draw(); return true; }
+      const { products, min_qty_kg, ...rest } = p;
+      const newId = await rpc("save_offer", { p: rest });
+      if (newId) await rpc("set_offer_scope", { p_id: newId, p_products: products, p_min_qty_kg: min_qty_kg ? Number(min_qty_kg) : null });
+      return true;
     }
     if (c === "ofsub") {
       const o = C.offers.find(x => String(x.id) === id), L = liab(o), committed = C.offers.filter(x => ["live", "pending_approval"].includes(x.status) && x !== o).reduce((s, x) => s + liab(x), 0);
@@ -392,3 +400,4 @@
     nav: () => [["approvals", "Approvals", C.approvals.filter(a => a.status === "pending").length], ["commercial", "Quotations & orders"], ["payments", "Payments"], ["quality", "Catalogue quality"], ["offers", "Select offers", C.offers.filter(o => o.status === "pending_approval").length], ["funnel", "Conversion funnel"], ["security", "Security & access"]],
   };
 })();
+document.addEventListener("input", e => { if (e.target.id !== "of_vq") return; const q = e.target.value.toLowerCase().trim(); document.querySelectorAll(".of_vr").forEach(r => r.style.display = !q || r.dataset.s.includes(q) ? "" : "none"); });
