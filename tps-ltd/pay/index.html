@@ -42,7 +42,7 @@ footer a{color:var(--forest)}
 <header><img src="../img/logo-emblem-176.webp" alt=""><div><b>Takoyama Plant Science</b><small>Secure payment page · हर दाने पर विश्वास है</small></div></header>
 <main><div class="card" id="box"><p class="muted">Loading your payment request…</p></div></main>
 <footer><a href="../legal/payment-terms.html">Payment terms</a> · <a href="../legal/refund-policy.html">Refund &amp; cancellation</a> · <a href="../legal/privacy.html">Privacy</a> · <a href="../">Back to website</a></footer>
-<script src="../config.js?v=eaa7a6f"></script>
+<script src="../config.js?v=527c7f9"></script>
 <script>
 (() => {
   "use strict";
@@ -51,7 +51,7 @@ footer a{color:var(--forest)}
   const inr = (n, c) => new Intl.NumberFormat("en-IN", { style: "currency", currency: c || "INR" }).format(n);
   const qs = new URLSearchParams(location.search);
   const token = qs.get("t") || "";
-  const SB = (window.CONFIG && CONFIG.supabase) || {};
+  const SB = (typeof CONFIG !== "undefined" && CONFIG.supabase) || {};
   const ready = SB.url && SB.anonKey;
   const fn = name => SB.url.replace(/\/$/, "") + "/functions/v1/" + name;
   const head = { apikey: SB.anonKey, ...(/^eyJ/.test(SB.anonKey) ? { authorization: "Bearer " + SB.anonKey } : {}), "content-type": "application/json" };
