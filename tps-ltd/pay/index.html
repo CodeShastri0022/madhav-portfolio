@@ -42,7 +42,7 @@ footer a{color:var(--forest)}
 <header><img src="../img/logo-emblem-176.webp" alt=""><div><b>Takoyama Plant Science</b><small>Secure payment page · हर दाने पर विश्वास है</small></div></header>
 <main><div class="card" id="box"><p class="muted">Loading your payment request…</p></div></main>
 <footer><a href="../legal/payment-terms.html">Payment terms</a> · <a href="../legal/refund-policy.html">Refund &amp; cancellation</a> · <a href="../legal/privacy.html">Privacy</a> · <a href="../">Back to website</a></footer>
-<script src="../config.js?v=0412fc1"></script>
+<script src="../config.js?v=53532e6"></script>
 <script>
 (() => {
   "use strict";
@@ -105,8 +105,12 @@ footer a{color:var(--forest)}
           key: d.key_id, order_id: d.order_id, amount: d.amount, currency: d.currency, name: d.name, description: d.ref,
           theme: { color: "#1f3d2b" },
           // The browser's "success" is only a hint. Status comes from the signed webhook.
-          handler: () => poll(),
-          modal: { ondismiss: () => { btn.disabled = false; } },
+          handler: async resp => {
+            // Signature and amount are checked on the server (verify-payment), never trusted from the browser.
+            try { await fetch(fn("verify-payment"), { method: "POST", headers: head, body: JSON.stringify({ token, razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature }) }); } catch (_) {}
+            poll();
+          },
+          modal: { ondismiss: () => { btn.disabled = false; err.textContent = "Payment window closed. No money has been taken. You can try again."; } },
         });
         rz.on("payment.failed", () => { err.textContent = "The payment did not go through. No money has been taken. You can try again."; btn.disabled = false; });
         rz.open();

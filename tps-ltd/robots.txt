@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /pay/
-Sitemap: https://codeshastri0022.github.io/madhav-portfolio/tps-ltd/sitemap.xml
+Sitemap: https://takoyamaplantscience.com/sitemap.xml

@@ -92,7 +92,11 @@
   async function edge(fn, body) {
     if (demo()) { C.msg = "Preview only: this calls the " + fn + " server function."; A.draw(); return; }
     const { data, error } = await A.sb.functions.invoke(fn, { body });
-    C.msg = error ? "Not done: " + (data?.error || error.message) : (data?.ok ? "Done." : (data?.error || "Done.")); await load(); A.draw();
+    let why = data?.error;
+    // supabase-js puts the function's own answer in error.context (a Response); show its real reason.
+    if (error && !why) { try { why = (await error.context.clone().json())?.error; } catch (_) {} }
+    if (error && /MFA/i.test(why || "")) why = "Press \"Verify with authenticator\" (top of this page) and enter the 6-digit code first. " + why;
+    C.msg = error ? "Not done: " + (why || error.message) : (data?.ok === false ? "Test failed: the Key Id and the secret saved in Supabase do not match, or the key is not active in Razorpay." : data?.ok ? "Done. Connection works." : (why || "Done.")); await load(); A.draw();
   }
   const csv = rows => {
     const h = ["internal_ref", "gateway", "gateway_payment_id", "amount", "currency", "method", "status", "verified", "verified_via", "settlement_status", "reconciliation_status", "created_at"];
