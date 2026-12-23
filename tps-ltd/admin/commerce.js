@@ -69,7 +69,7 @@
     const [qs, ap, od, pr, tx, rf, gw, mx, au, aal, fac] = await Promise.all([q("quotations"), q("approvals"), q("orders"), q("payment_requests"), q("transactions"), q("refunds"),
       sb.from("gateways").select("*"), sb.from("approval_matrix").select("*"), q("commerce_audit", "at"),
       sb.auth.mfa.getAuthenticatorAssuranceLevel(), sb.auth.mfa.listFactors()]);
-    Object.assign(C, { quotes: qs.data || [], approvals: ap.data || [], orders: od.data || [], prs: pr.data || [], txs: tx.data || [], refunds: rf.data || [], gateways: gw.data || [], matrix: mx.data || [], audit: au.data || [] });
+    Object.assign(C, { quotes: qs.data || [], approvals: ap.data || [], orders: od.data || [], prs: pr.data || [], txs: tx.data || [], refunds: rf.data || [], gateways: (gw.data || []).sort((a, b) => ["razorpay", "cashfree", "payu", "ccavenue", "bank_transfer"].indexOf(a.provider) - ["razorpay", "cashfree", "payu", "ccavenue", "bank_transfer"].indexOf(b.provider)), matrix: mx.data || [], audit: au.data || [] });
     C.aal = aal.data?.currentLevel || "aal1"; C.factors = fac.data?.totp || [];
     const { data: { user } } = await sb.auth.getUser(); C.me = user?.id;
     const [of, rd, st, fn] = await Promise.all([q("offers"), q("offer_redemptions"), sb.from("settings").select("key,value").in("key", ["offers_max_liability", "offers_enabled"]),
