@@ -73,8 +73,8 @@ code{background:var(--tint);padding:1px 6px;border-radius:6px;font-size:0.8125re
 </head>
 <body>
 <div id="root"><p style="padding:40px">Loading the Takoyama dashboard…</p></div>
-<script src="../config.js?v=eaa7a6f"></script>
-<script src="../data.js?v=eaa7a6f"></script>
+<script src="../config.js?v=0a9b0b0"></script>
+<script src="../data.js?v=0a9b0b0"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
 {
@@ -85,6 +85,8 @@ const STATUS = { new: "New", assigned: "Assigned", contacted: "Contacted", follo
 const ROLE = { owner: "Owner / Super admin", ceo: "Director / Management", finance: "Finance administrator", accounts: "Accounts verification", sales: "Sales manager", regional: "Regional manager", crm: "Customer relations", catalogue: "Catalogue administrator", tech: "Technical administrator", auditor: "Read-only auditor" };
 const LANG = { en: "English", hi: "Hindi", pa: "Punjabi", mr: "Marathi", gu: "Gujarati", bn: "Bengali", ta: "Tamil", te: "Telugu", kn: "Kannada", ml: "Malayalam", or: "Odia", as: "Assamese", ur: "Urdu" };
 const sbOK = CONFIG.supabase.url && CONFIG.supabase.anonKey && window.supabase;
+// Read the link type BEFORE the client consumes the URL hash: an invite or password-reset email lands here with #...&type=invite|recovery.
+const LINK_TYPE = new URLSearchParams(location.hash.slice(1)).get("type") || new URLSearchParams(location.search).get("type") || "";
 const sb = sbOK ? window.supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.anonKey) : null;
 const S = { me: null, leads: [], staff: [], view: "overview", f: { q: "", status: "", cat: "", pri: "" }, open: null, notes: [], audit: [], demo: !sbOK };
 const fmtD = d => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -108,7 +110,8 @@ function sample() {
 async function load() {
   if (S.demo) { S.leads = sample(); S.staff = []; S.me = { name: "Sample viewer", role: "owner" }; if (window.COM) await COM.load(); return draw(); }
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return login();
+  if (!session) return login(/error_description=/.test(location.hash) ? "That email link has expired or was already used. Ask the owner to send a new invite, or use Forgot password." : "");
+  if ((LINK_TYPE === "invite" || LINK_TYPE === "recovery") && !S.pwSet) return setPassword(session);
   const { data: me } = await sb.from("staff").select("*").eq("id", session.user.id).maybeSingle();
   if (!me || !me.active) { $("#root").innerHTML = `<div class="login"><h1>No dashboard access</h1><p>This login is not on the staff list yet. Ask the owner to add you.</p><button class="btn" id="out">Sign out</button></div>`; $("#out").onclick = () => sb.auth.signOut().then(login); return; }
   S.me = me;
@@ -118,12 +121,34 @@ async function load() {
   draw();
 }
 
+// First sign-in from an invite, or a password reset: the person chooses their own password here.
+function setPassword(session) {
+  $("#root").innerHTML = `<form class="login" id="pf"><h1>${LINK_TYPE === "invite" ? "Welcome to Takoyama" : "Choose a new password"}</h1>
+    <p style="color:var(--mute);margin:0">Signed in as <b>${esc(session.user.email || "")}</b>. Choose a password of at least 10 characters. Nobody else, including the owner, will know it.</p>
+    <label>New password<input id="p1" type="password" autocomplete="new-password" minlength="10" required></label>
+    <label>Type it again<input id="p2" type="password" autocomplete="new-password" minlength="10" required></label>
+    <button class="btn dark" type="submit">Save password</button><p class="err" id="perr"></p>
+    <p style="color:var(--mute);font-size:.875rem">Next: open <b>Security &amp; access</b> and turn on two-step verification with an authenticator app. Money approvals need it.</p></form>`;
+  $("#pf").onsubmit = async e => { e.preventDefault();
+    const a = $("#p1").value, b = $("#p2").value;
+    if (a.length < 10) return void ($("#perr").textContent = "Use at least 10 characters.");
+    if (a !== b) return void ($("#perr").textContent = "The two passwords do not match.");
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) return void ($("#perr").textContent = "Could not save: " + error.message);
+    S.pwSet = true; history.replaceState(null, "", location.pathname); load(); };
+}
+
 function login(msg) {
   if (!sbOK) return setup();
   $("#root").innerHTML = `<form class="login" id="lf"><h1>Takoyama</h1><p style="color:var(--mute);margin:0">Business dashboard. Staff sign-in only.</p>
     <label>Email<input id="le" type="email" autocomplete="username" required></label>
     <label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
-    <button class="btn dark" type="submit">Sign in</button><p class="err">${esc(msg || "")}</p></form>`;
+    <button class="btn dark" type="submit">Sign in</button><p class="err" id="lerr">${esc(msg || "")}</p>
+    <button class="btn" type="button" id="lfg" style="background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;cursor:pointer">Forgot password?</button></form>`;
+  $("#lfg").onclick = async () => { const em = $("#le").value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(em)) return void ($("#lerr").textContent = "Type your email above first, then press Forgot password.");
+    await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+    $("#lerr").textContent = "If this email is on the staff list, a reset link is on its way. Open it on this device."; };
   $("#lf").onsubmit = async e => { e.preventDefault(); const { error } = await sb.auth.signInWithPassword({ email: $("#le").value, password: $("#lp").value }); if (error) login("Sign-in failed. Check the email and password."); else load(); };
 }
 
@@ -247,12 +272,12 @@ window.ADM = { S, sb, esc, fmtD, $, draw: () => draw(), staffName, CAT, ROLE };
 addEventListener("DOMContentLoaded", () => (sbOK ? load() : setup()));
 }
 </script>
-<script src="commerce.js?v=eaa7a6f"></script>
-<script src="directory.js?v=eaa7a6f"></script>
-<script src="catalog.js?v=eaa7a6f"></script>
-<script src="media.js?v=eaa7a6f"></script>
-<script src="marketing.js?v=eaa7a6f"></script>
-<script src="control.js?v=eaa7a6f"></script>
+<script src="commerce.js?v=0a9b0b0"></script>
+<script src="directory.js?v=0a9b0b0"></script>
+<script src="catalog.js?v=0a9b0b0"></script>
+<script src="media.js?v=0a9b0b0"></script>
+<script src="marketing.js?v=0a9b0b0"></script>
+<script src="control.js?v=0a9b0b0"></script>
 <script>
 /* Install as an app (Android / desktop Chrome and Edge). On iPhone: Share → Add to Home Screen.
    No offline cache on purpose: the dashboard always loads the latest version and live data. */
