@@ -25,12 +25,12 @@ PG.en = {
   c11: "Trusted by farmers and dealers", c12: "Support at every step for growers, and a network of dealers that carries the range.",
   c13: "years of experience", c14: "farmers served", c15: "dealers in the network", c16: "states covered", c17: "quality assured seed",
   // leadership
-  l1: "Mr. Sharma", l2: "Official portrait to follow", l3: "Executive leadership · Owner", l4: "Leadership rooted in experience.",
+  l1: "Director", l2: "Official portrait to follow", l3: "Executive leadership · Owner", l4: "Leadership rooted in experience.",
   l5: "Director, Takoyama Plant Science Japan Pvt. Ltd.", l6: "years of professional experience", l7: "years of agricultural field knowledge",
-  l8: "With over 30 years of professional experience and more than 25 years of field knowledge, Mr. Mahesh Chandra Sharma brings extensive insight into the seed industry, agricultural markets and evolving grower requirements.",
+  l8: "With over 30 years of professional experience and more than 25 years of field knowledge, our Director brings extensive insight into the seed industry, agricultural markets and evolving grower requirements.",
   l9: "His experience spans practical field understanding, market intelligence, product perspective and agricultural business development. As Director of Takoyama Plant Science Japan Pvt. Ltd., he contributes this understanding to the company’s product portfolio and to its relationships across the seed and farming ecosystem.",
   l10: "Seed industry expertise", l11: "Field intelligence", l12: "Market research & insight", l13: "Strategic business development", l14: "Agricultural product understanding", l15: "Industry relationships",
-  l16: "Experience. Market insight. A lasting commitment to agriculture.", l17: "Connect with Mr. Sharma", l18: "Schedule a meeting",
+  l16: "Experience. Market insight. A lasting commitment to agriculture.", l17: "Connect with the Director", l18: "Schedule a meeting",
   // catalogue
   s1: "Seed catalogue", s2: "Find the right variety for your field.",
   s3: "Search by crop or variety, filter by family and seed type, and open any card for its full specification sheet.",
@@ -116,7 +116,7 @@ PG.en = {
   e41: "Packets", e42: "Boxes", e43: "Cartons", e44: "Bulk lot", e45: "Number of seeds", e46: "Other", e47: "Trial / sample", e48: "Small pack", e49: "Standard pack", e50: "Bulk pack", e51: "Custom / not sure",
   e52: "Within 2 weeks", e53: "Within a month", e54: "Next sowing season", e55: "Flexible", e56: "Own cultivation", e57: "Resale (dealer / retailer)", e58: "Distribution", e59: "Institutional / FPO", e60: "Trial plot",
   q1: "Policies", q2: "Privacy notice", q3: "Terms of use", q4: "Refunds & cancellation", q4s: "Shipping & delivery", q4c: "Contact us", q5: "Payment terms", q6: "Track an enquiry",
-  e61: "Layout", n1: "Mr. Mahesh Chandra Sharma", n2: "Shri Mahesh Chandra Sharma", n3: "· Trust in every seed",
+  e61: "Layout", n1: "Our Director", n2: "Director (निदेशक)", n3: "· Trust in every seed",
   n4: "Available in English, हिन्दी, ਪੰਜਾਬੀ, मराठी, ગુજરાતી, বাংলা, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം, ଓଡ଼ିଆ, অসমীয়া and اردو.", n5: "Our team on WhatsApp",
   // requirement list (cart) and Takoyama Select
   // how ordering works

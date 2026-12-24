@@ -24,7 +24,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.1}
 input,select,textarea{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 12px;font-size:0.9375rem;width:100%}
 textarea{padding:10px 12px}
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
-aside{background:var(--forest2);color:#dfe6d9;padding:22px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside{background:var(--forest2);color:#dfe6d9;padding:22px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+aside>*{flex-shrink:0}
 aside .b{font-family:var(--serif);font-size:1.625rem;color:var(--gold);padding:0 10px}
 aside small{display:block;color:var(--sage);padding:0 10px 22px;font-size:0.75rem}
 aside button{background:none;border:0;text-align:left;padding:11px 12px;border-radius:10px;color:#dfe6d9;cursor:pointer;font-weight:600;display:flex;justify-content:space-between}
@@ -68,13 +69,13 @@ tr.l{cursor:pointer}tr.l:hover td{background:#f8f8f1}
 .login h1{font-size:2.125rem}.err{color:#9b3a22;font-size:0.875rem}
 .setup ol{padding-left:20px}.setup li{margin-bottom:8px}
 code{background:var(--tint);padding:1px 6px;border-radius:6px;font-size:0.8125rem;white-space:nowrap}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}aside small,aside .who{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.row2,.filters{grid-template-columns:minmax(0,1fr)}}
-</style>
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}aside small,aside .who .wn{display:none}aside .who{margin:0 0 0 auto;padding:0;border:0}aside .who #out{margin:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.row2,.filters{grid-template-columns:minmax(0,1fr)}}
+.who #out{display:block;margin-top:8px;color:var(--ink,#16261b)}</style>
 </head>
 <body>
 <div id="root"><p style="padding:40px">Loading the Takoyama dashboard…</p></div>
-<script src="../config.js?v=0a9b0b0"></script>
-<script src="../data.js?v=0a9b0b0"></script>
+<script src="../config.js?v=c86135b"></script>
+<script src="../data.js?v=c86135b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
 {
@@ -156,7 +157,7 @@ function setup() {
   $("#root").innerHTML = `<div class="login setup" style="max-width:680px"><h1>Connect the dashboard</h1>
   <p>The dashboard is ready, but no Supabase project is connected yet, so no real enquiries are stored. Until then every enquiry goes to WhatsApp with its reference number.</p>
   <ol><li>Create a free project at supabase.com.</li><li>Open SQL Editor and run <code>supabase/schema.sql</code>, then <code>supabase/commerce.sql</code>.</li>
-  <li>In Authentication, add a user for Mr. Sharma and each staff member, then add each one to the <code>staff</code> table with a role: owner, ceo, finance, accounts, sales, regional, crm, catalogue, tech or auditor.</li><li>Every owner, finance and accounts user turns on two-step verification in Security &amp; access before approving money.</li>
+  <li>In Authentication, add a user for the Director and each staff member, then add each one to the <code>staff</code> table with a role: owner, ceo, finance, accounts, sales, regional, crm, catalogue, tech or auditor.</li><li>Every owner, finance and accounts user turns on two-step verification in Security &amp; access before approving money.</li>
   <li>Copy the Project URL and anon public key into <code>config.js</code> under <code>supabase</code>.</li></ol>
   <button class="btn dark" id="demo">Preview with sample data</button></div>`;
   $("#demo").onclick = () => { S.demo = true; load(); };
@@ -200,7 +201,7 @@ function draw() {
   }
   $("#root").innerHTML = `<div class="app"><aside><span class="b">Takoyama</span><small>Business dashboard</small>
     ${nav.map(([k, v, n]) => `<button data-v="${k}" aria-pressed="${S.view === k}">${v}${n ? `<i>${n}</i>` : ""}</button>`).join("")}
-    <div class="who">${esc(S.me.name)}<br>${esc(ROLE[S.me.role] || S.me.role)}${S.demo ? "" : `<br><button class="btn" id="out" style="margin-top:8px">Sign out</button>`}</div></aside>
+    <div class="who"><span class="wn">${esc(S.me.name)}<br>${esc(ROLE[S.me.role] || S.me.role)}</span>${S.demo ? "" : `<button class="btn" id="out">Sign out</button>`}</div></aside>
     <main>${S.demo ? `<div class="banner"><b>Sample data.</b> These are not real enquiries. Connect Supabase in config.js to see live leads.</div>` : ""}
     <div class="top"><h1>${{ overview: "Overview", leads: "Enquiries", meetings: "Appointments", team: "Team & routing" }[S.view] || (window.COM ? COM.title(S.view) : "")}</h1>${S.demo ? "" : `<button class="btn" id="rl">Refresh</button>`}</div>${body}</main></div>
     ${window.COM ? COM.modal() : ""}<div class="drawer ${S.open ? "on" : ""}" id="dw"><div class="s" data-x></div><div class="p" id="dp">${S.open ? drawer() : ""}</div></div>`;
@@ -272,12 +273,14 @@ window.ADM = { S, sb, esc, fmtD, $, draw: () => draw(), staffName, CAT, ROLE };
 addEventListener("DOMContentLoaded", () => (sbOK ? load() : setup()));
 }
 </script>
-<script src="commerce.js?v=0a9b0b0"></script>
-<script src="directory.js?v=0a9b0b0"></script>
-<script src="catalog.js?v=0a9b0b0"></script>
-<script src="media.js?v=0a9b0b0"></script>
-<script src="marketing.js?v=0a9b0b0"></script>
-<script src="control.js?v=0a9b0b0"></script>
+<script src="commerce.js?v=c86135b"></script>
+<script src="directory.js?v=c86135b"></script>
+<script src="catalog.js?v=c86135b"></script>
+<script src="media.js?v=c86135b"></script>
+<script src="marketing.js?v=c86135b"></script>
+<script src="foundation.js?v=c86135b"></script>
+<script src="control.js?v=c86135b"></script>
+<script src="lang.js?v=c86135b"></script>
 <script>
 /* Install as an app (Android / desktop Chrome and Edge). On iPhone: Share → Add to Home Screen.
    No offline cache on purpose: the dashboard always loads the latest version and live data. */

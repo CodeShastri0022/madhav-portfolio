@@ -131,7 +131,7 @@ function setup() {
   $("#root").innerHTML = `<div class="login setup" style="max-width:680px"><h1>Connect the dashboard</h1>
   <p>The dashboard is ready, but no Supabase project is connected yet, so no real enquiries are stored. Until then every enquiry goes to WhatsApp with its reference number.</p>
   <ol><li>Create a free project at supabase.com.</li><li>Open SQL Editor and run <code>supabase/schema.sql</code>, then <code>supabase/commerce.sql</code>.</li>
-  <li>In Authentication, add a user for Mr. Sharma and each staff member, then add each one to the <code>staff</code> table with a role: owner, ceo, finance, accounts, sales, regional, crm, catalogue, tech or auditor.</li><li>Every owner, finance and accounts user turns on two-step verification in Security &amp; access before approving money.</li>
+  <li>In Authentication, add a user for Director and each staff member, then add each one to the <code>staff</code> table with a role: owner, ceo, finance, accounts, sales, regional, crm, catalogue, tech or auditor.</li><li>Every owner, finance and accounts user turns on two-step verification in Security &amp; access before approving money.</li>
   <li>Copy the Project URL and anon public key into <code>config.js</code> under <code>supabase</code>.</li></ol>
   <button class="btn dark" id="demo">Preview with sample data</button></div>`;
   $("#demo").onclick = () => { S.demo = true; load(); };

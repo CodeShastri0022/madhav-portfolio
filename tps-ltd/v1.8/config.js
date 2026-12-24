@@ -25,10 +25,10 @@ const CONFIG = {
 
   /* Leadership and team directory. Only show names the company has approved.
      showTeamDirectory: false hides these cards on the website until the owner decides
-     to show staff names and positions. Mr. Sharma's own profile stays visible. */
+     to show staff names and positions. the Director's own profile stays visible. */
   showTeamDirectory: false,
   leaders: [
-    { role: "Director", name: "Shri Mahesh Chandra Sharma", note: "Business proposals, partnerships and strategic enquiries" },
+    { role: "Director", name: "Director (निदेशक)", note: "Business proposals, partnerships and strategic enquiries" },
     { role: "CEO / Managing Director", name: null },
     { role: "Business Head", name: null },
     { role: "Dealer & Distribution Head", name: null },

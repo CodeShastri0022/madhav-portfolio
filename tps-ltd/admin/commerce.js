@@ -7,7 +7,7 @@
   const $ = s => document.querySelector(s);
   const inr = n => n == null ? "" : "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
   const C = { quotes: [], approvals: [], orders: [], prs: [], txs: [], refunds: [], gateways: [], matrix: [], audit: [], aal: "aal1", factors: [], modal: null, msg: "", txf: { q: "", gw: "", st: "" }, offers: [], reds: [], funnel: null, cap: 0, offersOn: false };
-  const KIND = { quotation: "Quotation", advance: "Advance payment", refund: "Refund", order_confirm: "Order confirmation", gateway_change: "Gateway change", product_publish: "Catalogue update", offer_publish: "Offer publication" };
+  const KIND = { quotation: "Quotation", advance: "Advance payment", refund: "Refund", order_confirm: "Order confirmation", gateway_change: "Gateway change", product_publish: "Catalogue update", offer_publish: "Offer publication", pack_publish: "New or changed pack", price_change: "Price", stock_adjust: "Stock correction" };
   const ORD = { under_review: "Under commercial review", awaiting_team: "Awaiting team confirmation", awaiting_management: "Awaiting management approval", quotation_issued: "Quotation issued", advance_requested: "Advance payment requested", payment_pending_verification: "Payment verification pending", payment_verified: "Payment verified", confirmed: "Order confirmed", processing: "Processing", dispatched: "Dispatched", completed: "Completed", on_hold: "On hold", cancelled: "Cancelled" };
   const NEXT = { confirmed: "processing", processing: "dispatched", dispatched: "completed" };
   const role = () => A.S.me?.role;
@@ -108,7 +108,7 @@
   function approvals() {
     const open = C.approvals.filter(a => ["pending", "more_info"].includes(a.status)), done = C.approvals.filter(a => !["pending", "more_info"].includes(a.status));
     const row = a => { const mine = a.requested_by === C.me && !demo(); const rule = C.matrix.find(m => m.kind === a.kind); const allowed = rule?.approver_roles.includes(role());
-      return `<tr><td><b>${esc(KIND[a.kind])}</b><br><small style="color:var(--mute)">${esc(a.payload?.ref || a.payload?.payment_ref || a.subject_id)}${a.payload?.order_ref ? " · " + esc(a.payload.order_ref) : ""}</small></td>
+      return `<tr><td><b>${esc(KIND[a.kind])}</b><br><small style="color:var(--mute)">${esc(a.payload?.ref || a.payload?.payment_ref || [a.payload?.list, a.payload?.sku || a.payload?.location_name, a.payload?.lot, a.payload?.kind && a.payload.kind + " " + a.payload.qty].filter(Boolean).join(" · ") || a.subject_id)}${a.payload?.order_ref ? " · " + esc(a.payload.order_ref) : ""}</small></td>
       <td>${a.amount != null ? inr(a.amount) : "—"}${a.payload?.percentage ? `<br><small>${a.payload.percentage}% of quotation</small>` : ""}</td><td>${esc(a.reason || "")}</td><td>${fmtD(a.created_at)}</td>
       <td>${rule?.needs_mfa ? pill("MFA", "high") : ""} ${esc((rule?.approver_roles || []).map(r => A.ROLE[r]).join(", "))}</td>
       <td>${mine ? `<small>Your request. Another approver must decide.</small>` : allowed ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn dark" data-c="dec" data-id="${a.id}" data-d="approved">Approve</button><button class="btn" data-c="dec" data-id="${a.id}" data-d="changes_requested">Ask changes</button><button class="btn" data-c="dec" data-id="${a.id}" data-d="rejected">Reject</button></div>` : `<small>Not your approval</small>`}</td></tr>`; };
@@ -116,7 +116,7 @@
       <h3 style="font-family:var(--serif);font-size:1.375rem;margin:8px 0">Waiting for a decision (${open.length})</h3>
       ${open.length ? `<div class="scroll"><table><tr><th>Request</th><th>Amount</th><th>Reason</th><th>Raised</th><th>Who can approve</th><th></th></tr>${open.map(row).join("")}</table></div>` : empty("Nothing is waiting.")}
       <h3 style="font-family:var(--serif);font-size:1.375rem;margin:20px 0 8px">Decided</h3>
-      ${done.length ? `<div class="scroll"><table><tr><th>Request</th><th>Amount</th><th>Decision</th><th>When</th><th>Note</th></tr>${done.slice(0, 50).map(a => `<tr><td>${esc(KIND[a.kind])} · ${esc(a.payload?.ref || a.payload?.payment_ref || a.subject_id)}</td><td>${a.amount != null ? inr(a.amount) : "—"}</td><td>${pill(a.status, a.status === "approved" ? "converted" : a.status === "rejected" ? "high" : "")}</td><td>${a.decided_at ? fmtD(a.decided_at) : ""}</td><td>${esc(a.decision_note || "")}</td></tr>`).join("")}</table></div>` : empty("No decisions yet.")}`;
+      ${done.length ? `<div class="scroll"><table><tr><th>Request</th><th>Amount</th><th>Decision</th><th>When</th><th>Note</th></tr>${done.slice(0, 50).map(a => `<tr><td>${esc(KIND[a.kind])} · ${esc(a.payload?.ref || a.payload?.payment_ref || [a.payload?.list, a.payload?.sku || a.payload?.location_name, a.payload?.lot, a.payload?.kind && a.payload.kind + " " + a.payload.qty].filter(Boolean).join(" · ") || a.subject_id)}</td><td>${a.amount != null ? inr(a.amount) : "—"}</td><td>${pill(a.status, a.status === "approved" ? "converted" : a.status === "rejected" ? "high" : "")}</td><td>${a.decided_at ? fmtD(a.decided_at) : ""}</td><td>${esc(a.decision_note || "")}</td></tr>`).join("")}</table></div>` : empty("No decisions yet.")}`;
   }
 
   function commercial() {
@@ -192,7 +192,11 @@
   }
   const open = (title, body) => { C.modal = { title, body }; A.draw(); };
   const opts = () => V.map(v => `<option value="${esc(v.id)}">${esc(v.c)} · ${esc(v.n)}</option>`).join("");
-  const itemRow = () => `<div class="g2 qi" style="grid-template-columns:2fr 1fr 1fr 1fr;margin-top:8px"><select class="qp">${opts()}</select><input class="qq" type="number" min="0" step="any" placeholder="Qty"><select class="qu">${["kg", "g", "seeds", "packet", "box", "carton", "bulk_lot", "custom"].map(u => `<option>${u}</option>`).join("")}</select><input class="qr" type="number" min="0" step="any" placeholder="Rate ₹"></div>`;
+  // Approved packs of the chosen variety come first; a pack is the only unit that can be reserved from stock.
+  const packsOf = pid => (window.FND?.packs || []).filter(p => p.active && p.product_id === pid);
+  const unitOpts = pid => packsOf(pid).map(p => `<option value="pack:${p.id}">pack: ${esc(p.label)}</option>`).join("") + ["kg", "g", "seeds", "packet", "box", "carton", "bulk_lot", "custom"].map(u => `<option>${u}</option>`).join("");
+  document.addEventListener("change", e => { if (e.target.matches?.(".qp")) e.target.closest(".qi").querySelector(".qu").innerHTML = unitOpts(e.target.value); });
+  const itemRow = () => `<div class="g2 qi" style="grid-template-columns:2fr 1fr 1fr 1fr;margin-top:8px"><select class="qp">${opts()}</select><input class="qq" type="number" min="0" step="any" placeholder="Qty"><select class="qu">${unitOpts(V[0]?.id)}</select><input class="qr" type="number" min="0" step="any" placeholder="Rate ₹"></div>`;
 
   function quotePrint(q) {
     const valid = ["approved", "issued"].includes(q.status);
@@ -338,7 +342,7 @@
     }
     if (c === "qadd") { $("#qitems").insertAdjacentHTML("beforeend", itemRow()); return true; }
     if (c === "qsave") {
-      const items = [...document.querySelectorAll(".qi")].map(r => ({ product_id: r.querySelector(".qp").value, name: (V.find(v => v.id === r.querySelector(".qp").value) || {}).n, qty: +r.querySelector(".qq").value, unit: r.querySelector(".qu").value, unit_price: +r.querySelector(".qr").value })).filter(i => i.qty > 0);
+      const items = [...document.querySelectorAll(".qi")].map(r => ({ product_id: r.querySelector(".qp").value, name: (V.find(v => v.id === r.querySelector(".qp").value) || {}).n, qty: +r.querySelector(".qq").value, unit: r.querySelector(".qu").value, unit_price: +r.querySelector(".qr").value })).map(i => { const p = i.unit.startsWith("pack:") && packsOf(i.product_id).find(x => "pack:" + x.id === i.unit); return p ? { ...i, pack_id: p.id, unit: "pack", name: `${i.name} (${p.label}, ${p.sku_code})` } : i; }).filter(i => i.qty > 0);
       if (!items.length || !$("#qn").value.trim()) { alert("Add the customer name and at least one item with a quantity."); return true; }
       C.modal = null;
       await rpc("submit_quotation", { p_enquiry_id: $("#qe")?.value ? +$("#qe").value : null, p_customer: { name: $("#qn").value.trim(), state: $("#qs").value.trim() }, p_items: items, p_tax: +$("#qt").value || 0, p_logistics: +$("#ql").value || 0, p_discount: +$("#qd").value || 0, p_valid_days: +$("#qv").value || 15, p_payment_terms: $("#qpt").value, p_special_terms: $("#qst").value, p_delivery_note: $("#qdn").value, p_replaces: null });
@@ -400,6 +404,7 @@
 
   const VIEWS = { approvals: ["Approval centre", approvals], commercial: ["Quotations & orders", commercial], payments: ["Payment control centre", payments], quality: ["Catalogue quality", quality], offers: ["Takoyama Select offers", offers], funnel: ["Conversion funnel", funnel], security: ["Security & access", security] };
   window.COM = {
+    data: C,
     has: v => v in VIEWS, title: v => VIEWS[v]?.[0], view: v => { const html = VIEWS[v][1](); C.msg = ""; return html; }, modal, click, load,
     nav: () => [["approvals", "Approvals", C.approvals.filter(a => a.status === "pending").length], ["commercial", "Quotations & orders"], ["payments", "Payments"], ["quality", "Catalogue quality"], ["offers", "Select offers", C.offers.filter(o => o.status === "pending_approval").length], ["funnel", "Conversion funnel"], ["security", "Security & access"]],
   };
