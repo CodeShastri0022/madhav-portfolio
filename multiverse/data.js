@@ -12,6 +12,7 @@ export const LIVE_APPS = {
   shadowlan: { name: "shadowlan", href: APP("shadowlan/web/") },
   kv: { name: "kv-engine playground", href: APP("kv-engine/") },
   llm: { name: "LLM Security Gateway", href: APP("llm-security-gateway/web/") },
+  secrets: { name: "Secrets Scanner", href: APP("secrets-scanner/web/") },
   jwt: { name: "JWT Attack Lab", href: APP("jwt-attack-lab/web/") },
   x509: { name: "X.509 Certificate Analyser", href: APP("x509-analyser/web/") },
   iam: { name: "IAM Policy Simulator", href: APP("iam-policy-simulator/web/") },
@@ -44,7 +45,6 @@ export const QUEUE = [
   { id: "A15", name: "CloudTrail Auditor", sec: "4.1", desc: "Replays synthetic CloudTrail events to spot console logins without MFA, root use, disabled logging and unusual regions." },
   { id: "A16", name: "IAM Attack-Path Graph", sec: "4.2", desc: "Models AWS privilege escalation (PassRole, policy edits, role chaining) as a graph and finds the path to admin." },
   { id: "A17", name: "Cloud Misconfiguration Scanner", sec: "4.2", desc: "Audits a synthetic AWS account export: public S3 buckets, open security groups, unencrypted volumes and exposed keys." },
-  { id: "A19", name: "Secrets Scanner", sec: "3.3", desc: "Finds leaked keys in files and git history with patterns plus entropy, and shows why each match is or is not a real secret." },
   { id: "A20", name: "VAPT Report Generator", sec: "5.1", desc: "Turns structured findings into a pentest report with CVSS, evidence, impact and remediation, exportable as Markdown." },
   { id: "A21", name: "Linux Hardening Auditor", sec: "5.3", desc: "Audits sshd_config, sysctl and file permissions against common hardening benchmarks and writes the fixes." },
 ];
@@ -79,7 +79,7 @@ export const SECTIONS = [
     items: [
       { n: "3.1", title: "AI-assisted threat & log anomaly triage engine", status: "partial", text: "LogSentry runs YAML detection rules over auth and web logs with evidence for every alert. The ML anomaly layer is next.", links: [L("logsentry")], queue: Q("A09") },
       { n: "3.2", title: "Network traffic & lateral movement detection", status: "partial", text: "NetFlow Inspector reads PCAP and PCAPNG and detects port scans, DNS tunnelling and C2 beaconing.", links: [L("netflow")], queue: Q("A10") },
-      { n: "3.3", title: "Vulnerability management & CVSS prioritisation", status: "planned", queue: Q("A11", "A19") },
+      { n: "3.3", title: "Vulnerability management & CVSS prioritisation", status: "partial", text: "Secrets Scanner finds leaked keys in code and git history and explains every match with checksum, entropy and placeholder evidence. CVSS prioritisation is next.", links: [L("secrets")], queue: Q("A11") },
       { n: "3.4", title: "Detection rules, ATT&CK mapping & incident timelines", status: "partial", text: "14 detections across the two security tools, each mapped to an ATT&CK technique, with 134 automated tests.", links: [{ label: "Security case studies", href: "../security/" }], queue: Q("A12", "A13", "A14") },
     ],
   },
@@ -132,7 +132,7 @@ export const SECTIONS = [
 /** Skills matrix for 1.3: discipline → what it shows, with the app that proves it. */
 export const MATRIX = [
   ["Offensive", [["Algorithm confusion and weak-secret attacks on JWTs", "jwt"], ["AES-GCM nonce-reuse forgery (Joux's attack)", "crypto"], ["ReDoS from catastrophic backtracking", "regex"], ["TLS chain and host-name failure analysis", "x509"]]],
-  ["Defensive", [["PCAP detectors: scans, DNS tunnelling, beaconing", "netflow"], ["Rule-based log detection with evidence", "logsentry"], ["Signed webhooks, replay protection, SSRF guard", "signalpost"]]],
+  ["Defensive", [["PCAP detectors: scans, DNS tunnelling, beaconing", "netflow"], ["Rule-based log detection with evidence", "logsentry"], ["Secret detection in code and git history, with checksums", "secrets"], ["Signed webhooks, replay protection, SSRF guard", "signalpost"]]],
   ["Cloud", [["AWS IAM evaluation: SCPs, boundaries, conditions", "iam"], ["Pod Security Standards, RBAC, automatic hardening", "k8s"]]],
   ["AI security", [["Prompt-injection defence in layers, measured on a held-out set", "llm"]]],
   ["ML & automation", [["Autodiff engine and neural network from scratch", "nn"], ["Backtesting with overfitting control", "backtest"], ["Monte Carlo and numerical methods", "options"]]],

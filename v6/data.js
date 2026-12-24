@@ -52,23 +52,23 @@ export const BTECH = {
 export const CONTRIB = [
   { t: "I build for real users", d: "Built and deployed the company's public website: 77 varieties in 13 Indian languages, with an enquiry and quotation flow. Behind it is a private business dashboard with role-based access and two-person approval for sensitive changes. Razorpay is integrated in test mode and not taking real payments yet.", link: "https://takoyamaplantscience.com", cta: "Takoyama Plant Science ↗" },
   { t: "I ship working software, not slides", d: "Every project here runs in the browser on its own code, from a Redis-protocol server in C++ to a Raft visualiser.", link: "../apps/", cta: "Open the apps" },
-  { t: "I test what I build", d: "The eleven JavaScript projects carry 193 automated tests between them, run in CI on Node 20, 22 and 24.", link: null },
+  { t: "I test what I build", d: "The twelve JavaScript projects carry 219 automated tests between them, run in CI on Node 20, 22 and 24.", link: null },
   { t: "I measure honestly", d: "The LLM Security Gateway reports its held-out results, misses included, instead of a perfect number.", link: "../apps/llm-security-gateway/web/", cta: "See the gateway" },
   { t: "I learn in the open", d: "Every topic I studied for these projects is a commit on a public study branch, with the sources I read.", link: "https://github.com/CodeShastri0022/madhav-portfolio/commits/study", cta: "Study branch ↗" },
   { t: "I think like attacker and defender", d: "VAPT training on one side; detection, hardening and safe defaults in the tools on the other.", link: null },
   { t: "I lead and show up", d: "Core Head then Mentor of the college media club, festival coordinator, and NCC cadet at the Cariappa Parade Ground.", link: null },
 ];
 
-export const PICKS = ["llm", "netflow", "jwt", "iam", "logsentry", "raft"].map((k) => ({ id: k, ...LIVE_APPS[k] }));
+export const PICKS = ["llm", "netflow", "jwt", "iam", "logsentry", "secrets"].map((k) => ({ id: k, ...LIVE_APPS[k] }));
 export const PICK_TEXT = {
   llm: "Layered defence for LLM apps: injection detection that decodes hidden text, PII tokens, tool permissions with provenance.",
   netflow: "Open a packet capture and get flows, top talkers and alerts for scans, DNS tunnelling and beaconing.",
   jwt: "Verify JSON Web Tokens and test for weak secrets and algorithm confusion, against RFC 8725.",
   iam: "Evaluate AWS IAM policies the documented way, with SCPs, boundaries and conditions.",
   logsentry: "Rule-based detection over auth and web logs, with evidence for every alert.",
-  raft: "Raft leader election and replication while you crash servers and split the network.",
+  secrets: "Finds leaked keys in code and git history, and shows the evidence behind every match.",
 };
-export const PICK_TAG = { llm: "AI security", netflow: "Network security", jwt: "AppSec", iam: "Cloud security", logsentry: "Detection", raft: "Distributed systems" };
+export const PICK_TAG = { llm: "AI security", netflow: "Network security", jwt: "AppSec", iam: "Cloud security", logsentry: "Detection", secrets: "AppSec" };
 
 export const WORKED = [
   { role: "Software and Network Analyst Intern", org: "Takoyama Plant Science Japan Pvt. Ltd., Delhi", when: "Jun – Jul 2026",

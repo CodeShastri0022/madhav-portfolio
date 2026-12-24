@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secrets Scanner</title>
+<meta name="description" content="Finds leaked API keys, tokens and passwords in code and git history, and explains why each match is or is not a real secret. Runs entirely in your browser.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a08;--panel:#0b1411;--panel2:#0f1b17;--line:#1d2f28;--ink:#e6f2ec;--mute:#8fa89d;--em:#34d399;--em2:#10b981;--warn:#f5b748;--bad:#f87171;--info:#7cc4f5;
+ --mono:"JetBrains Mono",ui-monospace,monospace;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,rgba(16,185,129,.12),transparent 60%),radial-gradient(700px 400px at -10% 20%,rgba(52,211,153,.06),transparent 60%)}
+a{color:var(--em)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(14px,3vw,28px)}
+header{padding:28px 0 8px}
+.kick{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
+h1{font-size:clamp(30px,6vw,54px);margin:8px 0 10px;letter-spacing:-.02em}
+.lede{color:var(--mute);max-width:72ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0 4px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font:700 22px "Space Grotesk",sans-serif}
+.kpi span{font-size:12px;color:var(--mute)}
+nav.tabs{position:sticky;top:0;z-index:5;background:rgba(5,10,8,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:14px}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:none;min-height:46px;padding:0 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer;border-radius:0}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--em)}
+main{padding:20px 0 40px}
+.tab[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:980px){.grid.scan{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:18px;margin-bottom:10px}
+.lbl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin:12px 0 5px}
+textarea,input,select{width:100%;font:13px/1.5 var(--mono);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
+textarea{min-height:240px;resize:vertical;white-space:pre;overflow:auto;tab-size:2}
+input[type=text]{min-height:44px;font-size:16px}
+input[type=range]{padding:0;min-height:32px;accent-color:var(--em2);background:none;border:0}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+button,.btn{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:transform .2s var(--ease),border-color .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--em2)}
+button:active{transform:scale(.98)}
+button.main{background:var(--em2);border-color:var(--em2);color:#03110b}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.files{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.files button{flex:none;font:500 12px var(--mono);min-height:40px;padding:6px 10px;border-radius:999px}
+.files button[aria-pressed=true]{border-color:var(--em);color:var(--em);background:rgba(16,185,129,.08)}
+.files .n{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;font-size:11px;background:rgba(248,113,113,.18);color:var(--bad)}
+.files .n.z{background:rgba(52,211,153,.12);color:var(--em)}
+.ms{font:12px var(--mono);color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:0 0 6px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{font:600 12px var(--mono);padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.pill.critical{color:var(--bad);border-color:rgba(248,113,113,.5)}.pill.high{color:#fb923c;border-color:rgba(251,146,60,.5)}.pill.medium{color:var(--warn);border-color:rgba(245,183,72,.5)}
+.find{border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:10px;overflow:hidden;animation:in .45s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.find>summary{list-style:none;cursor:pointer;padding:12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:56px}
+.find>summary::-webkit-details-marker{display:none}
+.sev{width:10px;align-self:stretch;border-radius:4px}
+.sev.critical{background:var(--bad)}.sev.high{background:#fb923c}.sev.medium{background:var(--warn)}.sev.low,.sev.dismissed{background:var(--line)}
+.find h3{font-size:15px}
+.find .where{font:12px var(--mono);color:var(--mute);word-break:break-all}
+.score{font:700 13px var(--mono);text-align:right}
+.meter{width:64px;height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--em2)}
+.body{padding:0 12px 12px 32px}
+.secret{font:13px var(--mono);background:#07100d;border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:pre}
+ul.ev{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:14px}
+ul.ev li{padding-left:22px;position:relative}
+ul.ev li::before{position:absolute;left:0;font:700 13px var(--mono)}
+ul.ev li.pro::before{content:"+";color:var(--bad)}
+ul.ev li.con::before{content:"−";color:var(--em)}
+.fix{margin-top:10px;font-size:13px;color:var(--mute);border-left:2px solid var(--em2);padding-left:10px}
+.empty{color:var(--mute);text-align:center;padding:28px 10px;border:1px dashed var(--line);border-radius:10px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-height:44px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--em2)}
+.drop{border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
+.drop.on{border-color:var(--em);color:var(--em)}
+/* history */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.cm{position:relative;margin-bottom:14px}
+.cm::before{content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--em2)}
+.cm.leak::before{border-color:var(--bad);background:rgba(248,113,113,.25)}
+.cm.fixc::before{border-color:var(--warn)}
+.cm .h{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.cm code{font:600 12px var(--mono);color:var(--em)}
+.cm .tag{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;display:inline-block;margin:2px 0}
+.tag.leak{background:rgba(248,113,113,.15);color:var(--bad)}.tag.gone{background:rgba(245,183,72,.15);color:var(--warn)}
+.warnbox{border:1px solid rgba(245,183,72,.45);background:rgba(245,183,72,.06);border-radius:10px;padding:12px;font-size:14px;margin-bottom:12px}
+/* accuracy */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:12px}
+td.num{font:600 14px var(--mono);text-align:right}
+.bars{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:90px 1fr 56px;gap:8px;align-items:center;font-size:13px}
+.bar .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--em2);border-radius:0 4px 4px 0;transition:width .5s var(--ease)}
+.bar .t i.r{background:var(--info)}
+/* checksum */
+.steps{display:grid;gap:8px;margin-top:12px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
+.step b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(16,185,129,.15);color:var(--em);font:600 12px var(--mono)}
+.step code{font:13px var(--mono);word-break:break-all}
+.tok{font:15px var(--mono);word-break:break-all;line-height:1.8}
+.tok .p{color:var(--info)}.tok .b{color:var(--ink)}.tok .c{color:var(--em);text-decoration:underline;text-underline-offset:4px}.tok .c.x{color:var(--bad)}
+.verdict{font:700 14px var(--mono);margin-top:10px}
+.prose{max-width:76ch}
+.prose h2{font-size:20px;margin:22px 0 8px}
+.prose p,.prose li{color:#c7d8cf}
+.prose code{font:13px var(--mono);color:var(--em)}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="kick">AppSec · secret detection</div>
+  <h1>Secrets Scanner</h1>
+  <p class="lede">Finds leaked API keys, tokens and passwords in code and in git history. Every match comes with the evidence for and against it being real: checksums, entropy, where the file lives and whether the value is a placeholder. Everything runs in your browser; nothing you paste is sent anywhere.</p>
+  <div class="kpis" id="kpis" aria-label="Measured results"></div>
+</header>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" aria-controls="t-scan" id="b-scan">Scan code</button>
+  <button role="tab" aria-selected="false" aria-controls="t-hist" id="b-hist">Git history</button>
+  <button role="tab" aria-selected="false" aria-controls="t-sum" id="b-sum">Checksum lab</button>
+  <button role="tab" aria-selected="false" aria-controls="t-acc" id="b-acc">Measured accuracy</button>
+  <button role="tab" aria-selected="false" aria-controls="t-how" id="b-how">How it works</button>
+</div></nav>
+
+<main class="wrap">
+  <section class="tab" id="t-scan" role="tabpanel" aria-labelledby="b-scan">
+    <div class="grid scan">
+      <div class="card">
+        <h2>A sample repository</h2>
+        <div class="files" id="files" aria-label="Files"></div>
+        <div class="lbl"><label for="path">Path</label><span class="ms">the path changes how a match is judged</span></div>
+        <input type="text" id="path" spellcheck="false" autocomplete="off">
+        <div class="lbl"><label for="code">Contents</label><span class="ms" id="live">scans as you type</span></div>
+        <textarea id="code" spellcheck="false" autocomplete="off"></textarea>
+        <div class="lbl"><label for="thr">Report threshold</label><span class="ms" id="thrv">0.50</span></div>
+        <input type="range" id="thr" min="0.2" max="0.9" step="0.05" value="0.5">
+        <div class="drop" id="drop">Drop your own files here, or <label class="btn" style="min-height:36px;padding:4px 10px">choose files<input type="file" id="pick" multiple hidden></label>. They are read locally and never uploaded.</div>
+      </div>
+      <div class="card" aria-live="polite">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Findings</h2><label class="toggle"><input type="checkbox" id="showDis"> show dismissed</label></div>
+        <div class="sum" id="sum"></div>
+        <div id="out"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-hist" role="tabpanel" aria-labelledby="b-hist" hidden>
+    <div class="grid scan">
+      <div class="card">
+        <h2>Deleting a secret doesn't remove it</h2>
+        <p class="note">Every clone keeps every old commit. This scans each commit's added lines, oldest first, and follows each secret forward to see whether a later commit removed it. Paste the output of <code>git log -p</code> from your own repository to try it.</p>
+        <div class="lbl"><label for="log">git log -p</label><button id="resetLog" style="min-height:32px;padding:2px 10px;font-size:12px">sample</button></div>
+        <textarea id="log" spellcheck="false" autocomplete="off" style="min-height:320px"></textarea>
+      </div>
+      <div class="card" aria-live="polite">
+        <h2>Timeline</h2>
+        <div id="hout"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-sum" role="tabpanel" aria-labelledby="b-sum" hidden>
+    <div class="card" style="max-width:820px">
+      <h2>Is that GitHub token real, or made up?</h2>
+      <p class="note">Since 2021 GitHub tokens end in a 6-character checksum: the CRC-32 of the 30 random characters, written in base62. A token with the wrong checksum was never issued, so the scanner can dismiss copy-paste examples in docs without guessing, and is far more confident about the ones that pass.</p>
+      <div class="lbl"><label for="tokin">Token</label><span class="row" style="gap:6px"><button id="tokValid" style="min-height:32px;padding:2px 10px;font-size:12px">valid example</button><button id="tokBad" style="min-height:32px;padding:2px 10px;font-size:12px">made-up example</button></span></div>
+      <input type="text" id="tokin" spellcheck="false" autocomplete="off">
+      <div id="sout"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-acc" role="tabpanel" aria-labelledby="b-acc" hidden>
+    <div class="grid scan">
+      <div class="card">
+        <h2>On labelled examples</h2>
+        <p class="note">DEV is what the rules were tuned on. HOLDOUT was written later in different styles and only measured, never tuned on. All values are synthetic and generated in your browser.</p>
+        <div class="lbl"><label for="thr2">Threshold</label><span class="ms" id="thr2v">0.50</span></div>
+        <input type="range" id="thr2" min="0.2" max="0.9" step="0.05" value="0.5">
+        <div id="acc"></div>
+      </div>
+      <div class="card">
+        <h2>What it gets wrong</h2>
+        <div id="misses"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab prose" id="t-how" role="tabpanel" aria-labelledby="b-how" hidden>
+    <h2>1. Find candidates</h2>
+    <p>Sixteen rules match known formats: AWS, GitHub, Stripe, Slack, Google, OpenAI, Anthropic, SendGrid and npm keys, private keys, JWTs, database URLs with passwords, and generic <code>password = "…"</code> style assignments. Each rule has a starting confidence. A known prefix like <code>sk_live_</code> starts high; a generic assignment starts low.</p>
+    <h2>2. Weigh the evidence</h2>
+    <p>Each rule then looks closer and records reasons for and against:</p>
+    <ul>
+      <li><b>Checksums.</b> GitHub tokens carry a CRC-32. A wrong one means the token was never issued.</li>
+      <li><b>Decoding.</b> JWTs are decoded: expired, unsigned or <code>alg: none</code> tokens count against.</li>
+      <li><b>Entropy.</b> Shannon entropy in bits per character. Random keys sit above 4; words and patterns sit far lower.</li>
+      <li><b>Placeholders.</b> <code>changeme</code>, <code>&lt;your-key&gt;</code>, <code>${SECRET}</code>, <code>process.env</code>, runs like <code>abcd</code> or <code>1111</code>.</li>
+      <li><b>Location.</b> <code>.env</code> and <code>id_rsa</code> raise confidence. Tests, docs and <code>.example</code> files lower it, but critical keys are reported anyway.</li>
+      <li><b>Databases.</b> URLs pointing at <code>localhost</code> with a default password are development settings.</li>
+    </ul>
+    <h2>3. Decide, and show the working</h2>
+    <p>Score = starting confidence + adjustments, clamped to 0–1. At or above the threshold it's a finding; below, it's dismissed, with its reasons still visible. Each secret is reported once, by its most specific rule.</p>
+    <h2>4. Follow history</h2>
+    <p>For <code>git log -p</code>, every added line in every commit is scanned oldest first. When a later commit deletes the line, the finding is marked "removed, still in history": the key must be rotated, because deleting it protects nothing.</p>
+    <h2>Use it in CI</h2>
+    <p><code>node src/cli.js .</code> scans a folder, <code>--git</code> scans history, <code>--sarif</code> writes a report GitHub code scanning shows on pull requests, and the exit code is 1 when anything is found.</p>
+    <h2>Limits</h2>
+    <p>Pattern scanning can't know whether a key is still active; only the provider can, and this tool never contacts providers. A secret split across lines or built at run time will be missed. Generic assignments depend on the variable name, so <code>vault_db_pass</code> is missed today (it's one of the two HOLDOUT misses).</p>
+  </section>
+</main>
+
+<footer class="wrap">Part of <a href="https://github.com/CodeShastri0022/engineering-apps">engineering-apps</a> by Madhav Sharma. MIT licence. Sample keys are generated in your browser and were never issued by any provider.</footer>
+
+<script type="module">
+import { scanText } from "../src/scanner.js";
+import { scanHistory } from "../src/history.js";
+import { evaluate } from "../src/evaluate.js";
+import { DEV, HOLDOUT } from "../src/dataset.js";
+import { crc32, base62, githubChecksumOk } from "../src/checks.js";
+import { RULES } from "../src/rules.js";
+import { REPO, HISTORY, CHECKSUM_EXAMPLES } from "./samples.js";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Tabs
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function show(btn) {
+  for (const b of tabs) { const on = b === btn; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $("#" + b.getAttribute("aria-controls")).hidden = !on; }
+  history.replaceState(null, "", "#" + btn.id.slice(2));
+}
+tabs.forEach((b, i) => {
+  b.addEventListener("click", () => show(b));
+  b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n); } });
+});
+const start = tabs.find((b) => "#" + b.id.slice(2) === location.hash); if (start) show(start);
+
+// KPIs
+const kd = evaluate(HOLDOUT);
+$("#kpis").innerHTML = [
+  [RULES.length, "detection rules"],
+  [kd.precision.toFixed(2), "HOLDOUT precision"],
+  [kd.recall.toFixed(2), "HOLDOUT recall"],
+  ["0", "requests sent anywhere"],
+].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+
+// Scan tab
+const files = REPO.map((f) => ({ ...f }));
+let cur = 0;
+const FIX = {
+  "private-key": "Revoke the key pair, generate a new one and keep it in a secrets manager or CI secret.",
+  "aws-access-key": "Deactivate the key in IAM now, then check CloudTrail for use you don't recognise.",
+  "aws-secret-key": "Deactivate the key in IAM now, then check CloudTrail for use you don't recognise.",
+  "github-token": "Revoke it in GitHub settings; GitHub may already have revoked it if it was public.",
+  "github-fine-grained": "Revoke it in GitHub settings and issue a new token with the smallest scope.",
+  "stripe-key": "Roll the key in the Stripe dashboard; live keys can create charges and refunds.",
+  "db-url": "Change the database password and read it from an environment variable.",
+  "jwt": "Rotate the signing key if this token grants access, or let it expire.",
+};
+const fixFor = (f) => FIX[f.rule] || "Rotate it with the provider, then load it from an environment variable or secrets manager.";
+
+function renderFiles() {
+  $("#files").innerHTML = files.map((f, i) => {
+    const n = scanText(f.text, { file: f.path, threshold: +$("#thr").value }).findings.length;
+    return `<button aria-pressed="${i === cur}" data-i="${i}">${esc(f.path)} <span class="n ${n ? "" : "z"}">${n}</span></button>`;
+  }).join("");
+}
+$("#files").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; cur = +b.dataset.i; load(); });
+
+function card(f, dis) {
+  const fix = dis ? "" : `<p class="fix">${esc(fixFor(f))}</p>`;
+  return `<details class="find"${dis ? "" : " open"}><summary><span class="sev ${dis ? "dismissed" : f.severity}"></span>
+    <span><h3>${esc(f.name)}${dis ? ' <span class="ms">dismissed</span>' : ""}</h3><span class="where">${esc(f.file)}:${f.line}:${f.col} · ${f.severity} · entropy ${f.entropy}</span></span>
+    <span class="score">${f.score.toFixed(2)}<span class="meter"><i style="width:${f.score * 100}%"></i></span></span></summary>
+    <div class="body"><div class="secret">${esc(f.snippet)}</div><ul class="ev">${f.pro.map((p) => `<li class="pro">${esc(p)}</li>`).join("")}${f.con.map((c) => `<li class="con">${esc(c)}</li>`).join("")}</ul>${fix}</div></details>`;
+}
+
+function run() {
+  files[cur].path = $("#path").value || "input";
+  files[cur].text = $("#code").value;
+  const thr = +$("#thr").value;
+  $("#thrv").textContent = thr.toFixed(2);
+  const { findings, dismissed } = scanText(files[cur].text, { file: files[cur].path, threshold: thr });
+  const c = (s) => findings.filter((f) => f.severity === s).length;
+  $("#sum").innerHTML = `<span class="pill critical">${c("critical")} critical</span><span class="pill high">${c("high")} high</span><span class="pill medium">${c("medium")} medium</span><span class="pill">${dismissed.length} dismissed</span>`;
+  const dis = $("#showDis").checked ? dismissed : [];
+  $("#out").innerHTML = findings.length || dis.length
+    ? findings.map((f) => card(f, false)).join("") + dis.map((f) => card(f, true)).join("")
+    : `<div class="empty">No secrets found in this file.${dismissed.length ? ` ${dismissed.length} match${dismissed.length > 1 ? "es were" : " was"} dismissed: tick "show dismissed" to see why.` : ""}</div>`;
+  renderFiles();
+}
+function load() { $("#path").value = files[cur].path; $("#code").value = files[cur].text; run(); }
+let t; for (const id of ["#code", "#path"]) $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(run, 120); });
+$("#thr").addEventListener("input", run);
+$("#showDis").addEventListener("change", run);
+
+async function addFiles(list) {
+  for (const f of list) {
+    if (f.size > 1_000_000) continue;
+    files.push({ path: f.webkitRelativePath || f.name, text: await f.text() });
+  }
+  cur = files.length - 1; load();
+}
+$("#pick").addEventListener("change", (e) => addFiles(e.target.files));
+const drop = $("#drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("on"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("on"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("on"); addFiles(e.dataTransfer.files); });
+load();
+
+// History tab
+function runHist() {
+  let hits;
+  try { hits = scanHistory($("#log").value); } catch (e) { $("#hout").innerHTML = `<div class="empty">Couldn't read that log: ${esc(e.message)}</div>`; return; }
+  const gone = hits.filter((h) => h.status === "removed");
+  const head = gone.length ? `<div class="warnbox"><b>${gone.length} secret${gone.length > 1 ? "s were" : " was"} deleted but ${gone.length > 1 ? "are" : "is"} still in history.</b> Anyone with a clone can still read ${gone.length > 1 ? "them" : "it"}. Rotate ${gone.length > 1 ? "them" : "it"} first; rewriting history comes second, if at all.</div>` : "";
+  if (!hits.length) { $("#hout").innerHTML = `<div class="empty">No secrets found in this history.</div>`; return; }
+  const bySha = new Map();
+  for (const h of hits) { if (!bySha.has(h.sha)) bySha.set(h.sha, { ...h, list: [] }); bySha.get(h.sha).list.push(h); }
+  const removedIn = new Map(); for (const h of gone) removedIn.set(h.removedIn, [...(removedIn.get(h.removedIn) || []), h]);
+  const commits = []; const re = /^commit ([0-9a-f]{7,40})\nAuthor:\s*(.*?)\s*(?:<[^>]*>)?\nDate:\s*(.*)\n\n\s+(.*)$/gm;
+  for (const m of $("#log").value.matchAll(re)) commits.push({ sha: m[1].slice(0, 7), author: m[2], date: m[3], subject: m[4] });
+  $("#hout").innerHTML = head + `<div class="tl">` + commits.map((c) => {
+    const leaks = bySha.get(c.sha)?.list || [], rm = removedIn.get(c.sha) || [];
+    const cls = leaks.length ? "leak" : rm.length ? "fixc" : "";
+    return `<div class="cm ${cls}"><div class="h"><code>${c.sha}</code><b>${esc(c.subject)}</b></div><div class="ms">${esc(c.author)} · ${esc(c.date.replace(/ \+\d{4}$/, ""))}</div>
+      ${leaks.map((h) => `<div style="margin-top:6px"><span class="tag leak">adds ${esc(h.name)}</span> <span class="ms">${esc(h.file)}:${h.line} · ${esc(h.masked)}</span>${h.status === "removed" ? ` <span class="tag gone">removed in ${h.removedIn}, still in history</span>` : ""}</div>`).join("")}
+      ${rm.map((h) => `<div style="margin-top:6px"><span class="tag gone">removes ${esc(h.name)} from ${esc(h.file)}</span> <span class="ms">the old commit still has it</span></div>`).join("")}</div>`;
+  }).join("") + `</div>`;
+}
+$("#log").value = HISTORY;
+let th; $("#log").addEventListener("input", () => { clearTimeout(th); th = setTimeout(runHist, 200); });
+$("#resetLog").addEventListener("click", () => { $("#log").value = HISTORY; runHist(); });
+runHist();
+
+// Checksum lab
+function runSum() {
+  const v = $("#tokin").value.trim();
+  const m = /^(gh[pousr]_)([A-Za-z0-9]{30})([A-Za-z0-9]{6})$/.exec(v);
+  if (!m) { $("#sout").innerHTML = `<p class="ms" style="margin-top:12px">${v ? "Not in the new GitHub format: a prefix like ghp_ then exactly 36 letters and digits." : "Paste a token, or pick an example."}</p>`; return; }
+  const c = crc32(m[2]), want = base62(c, 6), ok = githubChecksumOk(v);
+  $("#sout").innerHTML = `<p class="tok" style="margin-top:12px"><span class="p">${m[1]}</span><span class="b">${m[2]}</span><span class="c ${ok ? "" : "x"}">${m[3]}</span></p>
+  <div class="steps">
+    <div class="step"><b>1</b><div>Split it: prefix <code>${m[1]}</code> (${{ p: "personal access token", o: "OAuth", u: "user-to-server", s: "server-to-server", r: "refresh" }[m[1][2]]}), 30 random characters, and the last 6.</div></div>
+    <div class="step"><b>2</b><div>CRC-32 of the 30 characters: <code>0x${c.toString(16).padStart(8, "0")}</code> = <code>${c}</code></div></div>
+    <div class="step"><b>3</b><div>Written in base62 (0–9, A–Z, a–z), padded to 6: <code>${want}</code></div></div>
+    <div class="step"><b>4</b><div>Compare with the last 6 characters: <code>${m[3]}</code></div></div>
+  </div>
+  <p class="verdict" style="color:${ok ? "var(--bad)" : "var(--em)"}">${ok ? "Checksum matches: this has the structure of a real token. Treat it as live." : "Checksum is wrong: GitHub never issued this token. Safe to treat as an example."}</p>`;
+}
+$("#tokin").addEventListener("input", runSum);
+$("#tokValid").addEventListener("click", () => { $("#tokin").value = CHECKSUM_EXAMPLES.valid; runSum(); });
+$("#tokBad").addEventListener("click", () => { $("#tokin").value = CHECKSUM_EXAMPLES.invalid; runSum(); });
+$("#tokin").value = CHECKSUM_EXAMPLES.invalid; runSum();
+
+// Accuracy tab
+function runAcc() {
+  const thr = +$("#thr2").value; $("#thr2v").textContent = thr.toFixed(2);
+  const rows = [["DEV", evaluate(DEV, { threshold: thr })], ["HOLDOUT", evaluate(HOLDOUT, { threshold: thr })]];
+  $("#acc").innerHTML = `<table><thead><tr><th>Set</th><th style="text-align:right">Precision</th><th style="text-align:right">Recall</th><th style="text-align:right">TP</th><th style="text-align:right">FP</th><th style="text-align:right">FN</th><th style="text-align:right">TN</th></tr></thead><tbody>
+    ${rows.map(([n, r]) => `<tr><td>${n}</td><td class="num">${r.precision.toFixed(3)}</td><td class="num">${r.recall.toFixed(3)}</td><td class="num">${r.tp}</td><td class="num">${r.fp}</td><td class="num">${r.fn}</td><td class="num">${r.tn}</td></tr>`).join("")}</tbody></table>
+    <div class="bars">${rows.map(([n, r]) => `<div class="bar"><span>${n} precision</span><span class="t"><i style="width:${r.precision * 100}%"></i></span><span class="ms">${(r.precision * 100).toFixed(0)}%</span></div><div class="bar"><span>${n} recall</span><span class="t"><i class="r" style="width:${r.recall * 100}%"></i></span><span class="ms">${(r.recall * 100).toFixed(0)}%</span></div>`).join("")}</div>
+    <p class="ms" style="margin-top:10px">Move the threshold: lower finds more real secrets and more false alarms; higher the reverse. The default is 0.50.</p>`;
+  const h = rows[1][1], d = rows[0][1];
+  const li = (a) => a.length ? `<ul class="ev">${a.map((x) => `<li class="con">${esc(x)}</li>`).join("")}</ul>` : `<p class="ms">None at this threshold.</p>`;
+  $("#misses").innerHTML = `<h3 style="font-size:15px">HOLDOUT misses</h3>${li(h.misses)}<h3 style="font-size:15px;margin-top:14px">HOLDOUT false alarms</h3>${li(h.falseAlarms)}<h3 style="font-size:15px;margin-top:14px">DEV misses and false alarms</h3>${li([...d.misses, ...d.falseAlarms])}
+  <p class="fix">At 0.50, the two HOLDOUT misses are real gaps: the generic rule doesn't know the name <code>pass</code>, and a JWT alone in a <code>.txt</code> file scores just under the line. They stay unfixed on purpose: tuning on HOLDOUT would make its numbers meaningless.</p>`;
+}
+$("#thr2").addEventListener("input", runAcc);
+runAcc();
+</script>
+</body>
+</html>
