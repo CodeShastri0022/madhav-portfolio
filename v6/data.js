@@ -50,6 +50,7 @@ export const BTECH = {
 
 /** What I contribute to a team, with where to see it. */
 export const CONTRIB = [
+  { t: "I build for real users", d: "Built and deployed the company's public website: 77 varieties in 13 Indian languages, with an enquiry and quotation flow. Behind it is a private business dashboard with role-based access and two-person approval for sensitive changes. Razorpay is integrated in test mode and not taking real payments yet.", link: "https://takoyamaplantscience.com", cta: "Takoyama Plant Science ↗" },
   { t: "I ship working software, not slides", d: "Every project here runs in the browser on its own code, from a Redis-protocol server in C++ to a Raft visualiser.", link: "../apps/", cta: "Open the apps" },
   { t: "I test what I build", d: "The eleven JavaScript projects carry 193 automated tests between them, run in CI on Node 20, 22 and 24.", link: null },
   { t: "I measure honestly", d: "The LLM Security Gateway reports its held-out results, misses included, instead of a perfect number.", link: "../apps/llm-security-gateway/web/", cta: "See the gateway" },

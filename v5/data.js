@@ -210,6 +210,8 @@ export const CODEX = {
 
 /** Experience, newest first. All from the resume. */
 export const EXPERIENCE = [
+  { when: "Dec 2026 – present", role: "Website and business dashboard (built and deployed)", org: "Takoyama Plant Science · takoyamaplantscience.com",
+    body: "Built and deployed the company's public website: 77 varieties in 13 Indian languages, with an enquiry and quotation flow. Behind it is a private business dashboard with role-based access and two-person approval for sensitive changes. Razorpay is integrated in test mode and not taking real payments yet." },
   { when: "Jun 2026 – Jul 2026", role: "Software and Network Analyst Intern", org: "Takoyama Plant Science Japan Pvt. Ltd., Delhi",
     body: "Hybrid role across software development, testing and maintenance, front-end and UI/UX work, network monitoring and system administration. Completion letter dated 3 August 2026." },
   { when: "Jun 2025 – Sep 2025", role: "Cybersecurity Intern ([[VAPT]])", org: "Software Technology Parks of India (STPI), Noida",
