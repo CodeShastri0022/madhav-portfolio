@@ -75,7 +75,7 @@ export const PILLARS = [
       "Built a basic vulnerability scanner that detects [[XSS]] and [[SQL injection]] weaknesses.",
       "Seventeen browser apps on this site, from a storage engine to a [[Raft]] consensus visualiser.",
     ],
-    apps: ["kv", "raft", "regex", "signalpost"], src: "resume",
+    apps: ["kv", "raft", "regex", "signalpost", "mittiverse"], src: "resume",
   },
   {
     n: "04", id: "cloud-data", name: "Cloud, data and ML", hue: "#a7f3d0",
@@ -148,13 +148,15 @@ const APP_DESC = {
   "regex": "A Thompson NFA regex engine drawn state by state, raced against a backtracking engine to show catastrophic backtracking. Checked against the browser's own RegExp on 3,000 random patterns.",
   "nn": "An autodiff engine and neural network with no ML library. Train it live and watch the decision boundary bend, with gradients checked against finite differences and NumPy.",
   "backtest": "Backtest trading rules with costs and no look-ahead, then an overfitting lab that scores a parameter grid out of sample and applies the deflated Sharpe ratio. Tested against pandas.",
-  "k8s": "Checks manifests against every Pod Security Standards control, flags risky RBAC, and writes a hardened manifest with a diff that it audits again."
+  "k8s": "Checks manifests against every Pod Security Standards control, flags risky RBAC, and writes a hardened manifest with a diff that it audits again.",
+  "mittiverse": "A 3D farming world that opens in the browser and installs like an app. Fly over a map of India shaped from real elevation data, land near any of 3,210 tehsils and blocks, drive a tractor, grow crops and play farming quizzes. The villages and farmers are fictional."
 };
 
 const PILLAR_OF_APP = {
   netflow: "defense", logsentry: "defense", x509: "defense", signalpost: "software", shadowlan: "defense", kv: "software",
   llm: "defense", secrets: "defense", jwt: "offense", crypto: "offense", raft: "software", regex: "software",
   iam: "cloud-data", k8s: "cloud-data", nn: "cloud-data", options: "cloud-data", backtest: "cloud-data",
+  mittiverse: "software",
 };
 const PILLAR_OF_SECTION = (sec) =>
   sec.startsWith("2") ? "offense" : sec.startsWith("3") ? "defense" : sec.startsWith("4") ? "cloud-data" : "offense";

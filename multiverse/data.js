@@ -23,6 +23,7 @@ export const LIVE_APPS = {
   options: { name: "Options Pricer", href: APP("options-pricer/web/") },
   backtest: { name: "Strategy Backtester", href: APP("strategy-backtester/web/") },
   raft: { name: "Raft Consensus Visualiser", href: APP("raft-visualiser/web/") },
+  mittiverse: { name: "MITTIVERSE", href: "https://takoyamaplantscience.online/" },
 };
 const L = (k) => ({ label: LIVE_APPS[k].name, href: LIVE_APPS[k].href });
 
