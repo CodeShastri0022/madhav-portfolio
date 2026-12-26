@@ -8,6 +8,7 @@ A single-page portfolio for pitching creator and influencer teams. It's static H
 - `index.html`: the whole site (hero, featured Instagram edits, feed, services, reel anatomy, why hire, process, contact).
 - `magic/index.html`: the magical edition, the same content recast as a candlelit spellbook. The end of each edition has a mode switch that asks before switching.
 - A "Beyond the edit" / "Master works" section in both editions links to the apps in `apps/`, plus MITTIVERSE, which is hosted at https://takoyamaplantscience.online (data in the `tomes` array).
+- `apps/banner-generator/web/`: public demo of the Takoyama banner generator. It stamps SAMPLE on every banner and leaves out the director design and photo; the company's working copy lives in its dashboard.
 - A "2027 series" roadmap in both editions lists shipped and upcoming milestones (data in the `series` array); update a row as each milestone merges.
 - `security/index.html`: network security and systems showcase (case studies for netflow-inspector, logsentry, kv-engine and orderbook), linked from the apps section of both editions.
 - `404.html`, `favicon.svg`, `og.png` (link preview image), `site.webmanifest`, `robots.txt`, `sitemap.xml`.

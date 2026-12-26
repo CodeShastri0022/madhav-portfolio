@@ -418,9 +418,9 @@ footer i{color:var(--gold2)}
   <div class="vhead">
     <div>
       <h2>The master works</h2>
-      <p class="lede">Beyond the editing desk, I build engineering tools. Eighteen of my projects run live in your browser, each on the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, the rest as JavaScript, most with their own test suites. Files and text you open stay on your device.</p>
+      <p class="lede">Beyond the editing desk, I build engineering tools. Nineteen of my projects run live in your browser, each on the project's own code: the Python tools through Pyodide, the C++ server core through WebAssembly, the rest as JavaScript, most with their own test suites. Files and text you open stay on your device.</p>
     </div>
-    <div class="vstats"><div><b>18</b>working apps</div><div><b>3</b>languages</div><div><b>0</b>files uploaded</div></div>
+    <div class="vstats"><div><b>19</b>working apps</div><div><b>3</b>languages</div><div><b>0</b>files uploaded</div></div>
   </div>
   <div class="tomes" id="tomes"></div>
   <a class="sec" href="https://takoyamaplantscience.com"><span><b>A commission: Takoyama Plant Science</b>Built and deployed the company's public website: 77 varieties in 13 Indian languages, with an enquiry and quotation flow. Behind it is a private business dashboard with role-based access and two-person approval for sensitive changes. Razorpay is integrated in test mode and not taking real payments yet.</span><i>Visit the live site ✦</i></a>
@@ -573,6 +573,7 @@ $('feedg').innerHTML=posts.map(([k,t,d,u],i)=>`<a class="post parch" href="${u}"
 /* master works */
 const A='../apps/';
 const sig={
+ban:'<rect x="5" y="4" width="22" height="32" rx="2" fill="none" stroke="#f4d98a" stroke-width="1.6"/><path d="M10 21v-6a6 6 0 0 1 12 0v6z" fill="none" stroke="#f4d98a" stroke-width="1.6"/><path d="M10 27h12M10 31h7" stroke="#f4d98a" stroke-width="1.6"/><path d="M31 10h4v26H22" fill="none" stroke="#f4d98a" stroke-width="1.4" stroke-dasharray="3 2"/>',
 farm:'<path d="M3 34h34M6 34c4-6 8-6 14-6s10 0 14 6" fill="none" stroke="#f4d98a" stroke-width="1.6"/><path d="M20 28V12M20 18c-6 0-8-4-8-8 6 0 8 4 8 8zM20 22c6 0 8-4 8-8-6 0-8 4-8 8z" fill="none" stroke="#f4d98a" stroke-width="1.6"/><circle cx="32" cy="8" r="3" fill="#f4d98a"/>',
 net:'<circle cx="20" cy="20" r="17" fill="none" stroke="#f4d98a" stroke-width="1.5"/><circle cx="20" cy="8" r="3" fill="#f4d98a"/><circle cx="9" cy="27" r="3" fill="#f4d98a"/><circle cx="31" cy="27" r="3" fill="#f4d98a"/><path d="M20 8 L9 27 L31 27Z" fill="none" stroke="#f4d98a" stroke-width="1.2"/>',
 log:'<path d="M10 6 h16 l6 6 v22 h-22z" fill="none" stroke="#f4d98a" stroke-width="1.6"/><path d="M14 16h14M14 21h14M14 26h9" stroke="#f4d98a" stroke-width="1.4"/><circle cx="29" cy="29" r="5" fill="#120d1c" stroke="#f4d98a" stroke-width="1.6"/><path d="M33 33 l4 4" stroke="#f4d98a" stroke-width="2"/>',
@@ -594,6 +595,7 @@ k8s:'<circle cx="20" cy="20" r="15" fill="none" stroke="#f4d98a" stroke-width="1
 };
 const tomes=[
  ['farm','#2f7d32','3D game and web app · JavaScript, three.js','MITTIVERSE','A 3D farming world that opens in the browser and installs like an app. Fly over a map of India shaped from real elevation data, land near any of 3,210 tehsils and blocks, drive a tractor, grow crops and play farming quizzes. The villages and farmers are fictional.','https://takoyamaplantscience.online/'],
+ ['ban','#8a6a1f','Design tool · JavaScript, Canvas','Banner Generator','A banner studio for a seed company that runs in the browser. Pick any of 77 crop varieties, choose Hindi or English and one of 12 sizes, and it draws the banner on canvas with a QR code and a fine-line seal unique to that variety. Built for Takoyama Plant Science; the demo marks every banner as a sample.','banner-generator/web/'],
  ['net','#0a7a66','Network security · Python','NetFlow Inspector','Open a .pcap or .pcapng capture to see traffic over time, top talkers and flows, plus alerts for port scans, DNS tunnelling and C2 beaconing.','netflow-inspector/'],
  ['log','#c8371e','Detection engineering · Python','LogSentry','Scan Linux auth logs and web access logs with YAML rules for brute force, password spraying, root shells, path traversal and injection, with evidence for every alert.','logsentry/'],
  ['hook','#b8326e','Network security · Python','signalpost','A webhook relay that defends itself: signed messages, replay protection, an SSRF guard, jittered retries and a hash-chained audit log, with six attack and failure scenarios to run live.','signalpost/web/'],
